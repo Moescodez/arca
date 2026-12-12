@@ -1,0 +1,131 @@
+//@version=6
+// ARCA VOLMAN census v1: OUTCOME-BLIND data check for VOLMAN-INDEX-v2 (docs/research/vol_managed/SPEC_v2_TV.json).
+// Native display only: the results table shows dates, counts and clock times, never prices, returns or volatility.
+// Nothing is exported. Two windows only: W1 = first bar .. 2022-10-31 (v2 study window) and W2 = 2024-11-01 .. 2025-12-31
+// (exploratory recent window). Bars in the sealed index span 2022-11-01 .. 2024-10-31 and from 2026-01-01 on are ignored
+// entirely: no count, no roll check and no comparison reaches into them.
+// Use on a DAILY chart of CME_MINI:ES1! (then CME_MINI:NQ1!), extended hours, with the full history loaded.
+indicator("ARCA VOLMAN census v1", overlay = true, max_bars_back = 5000)
+
+ET = "America/New_York"
+W1_END = 20221031
+W2_START = 20241101
+W2_END = 20251231
+// Trading-day date (a Globex daily bar starts the previous evening, so "time" would give the prior calendar date).
+d8 = year(time_tradingday, "UTC") * 10000 + month(time_tradingday, "UTC") * 100 + dayofmonth(time_tradingday, "UTC")
+inW1 = d8 <= W1_END
+inW2 = d8 >= W2_START and d8 <= W2_END
+inWin = inW1 or inW2
+prevInSame = (inW1 and inW1[1]) or (inW2 and inW2[1])   // the previous bar is in the same window (never a sealed bar)
+
+// Same-contract series (back-adjusted) and raw continuous series; settlement-as-close variants.
+adjC = request.security(ticker.modify(syminfo.tickerid, backadjustment = backadjustment.on), "D", close, lookahead = barmerge.lookahead_off)
+rawC = request.security(ticker.modify(syminfo.tickerid, backadjustment = backadjustment.off), "D", close, lookahead = barmerge.lookahead_off)
+setC = request.security(ticker.modify(syminfo.tickerid, backadjustment = backadjustment.off, settlement_as_close = settlement_as_close.on), "D", close, lookahead = barmerge.lookahead_off)
+lstC = request.security(ticker.modify(syminfo.tickerid, backadjustment = backadjustment.off, settlement_as_close = settlement_as_close.off), "D", close, lookahead = barmerge.lookahead_off)
+mesC = request.security("CME_MINI:MES1!", "D", close, lookahead = barmerge.lookahead_off)
+
+var int firstD = na
+var int lastD = na
+var int nBars = 0
+var int nGap = 0          // calendar gaps > 4 days between consecutive bars (holiday runs excluded by size)
+var int nRoll = 0         // offset changes between raw and back-adjusted series
+var int nRollOdd = 0      // offset changes outside Mar/Jun/Sep/Dec
+var int nSetDiff = 0      // bars where settlement close differs from last-trade close by > 1 tick
+var int nZeroVol = 0
+var int nFlat = 0         // high == low
+var int mesFirst = na
+var int yMin = na
+var int yMax = na
+var int yr = na
+var int yN = 0
+var int openHm0 = na      // bar-open clock time (ET, hhmm) at the start
+var int openHmLast = na
+var int nOpenChange = 0
+var int firstOpenChangeD = na
+var int lastOpenChangeD = na
+var int closeHmLast = na
+var int w2First = na
+var int w2Last = na
+var int w2Bars = 0
+var int w2Roll = 0
+var int w2SetDiff = 0
+
+if inWin and barstate.isconfirmed
+    if na(firstD)
+        firstD := d8
+    if inW2
+        w2First := na(w2First) ? d8 : w2First
+        w2Last := d8
+        w2Bars += 1
+        if not na(setC) and not na(lstC) and math.abs(setC - lstC) > syminfo.mintick
+            w2SetDiff += 1
+    if not na(lastD) and prevInSame
+        gapDays = (time_tradingday - time_tradingday[1]) / 86400000.0
+        if gapDays > 4.5
+            nGap += 1
+        off0 = rawC[1] - adjC[1]
+        off1 = rawC - adjC
+        if not na(off0) and not na(off1) and math.abs(off1 - off0) > syminfo.mintick / 2
+            nRoll += 1
+            w2Roll += inW2 ? 1 : 0
+            m = month(time_tradingday, "UTC")
+            if not (m == 3 or m == 6 or m == 9 or m == 12)
+                nRollOdd += 1
+    lastD := d8
+    nBars += 1
+    if not na(setC) and not na(lstC) and math.abs(setC - lstC) > syminfo.mintick
+        nSetDiff += 1
+    if volume == 0
+        nZeroVol += 1
+    if high == low
+        nFlat += 1
+    if na(mesFirst) and not na(mesC)
+        mesFirst := d8
+    hm = hour(time, ET) * 100 + minute(time, ET)
+    if na(openHm0)
+        openHm0 := hm
+    else if hm != openHmLast
+        nOpenChange += 1
+        firstOpenChangeD := na(firstOpenChangeD) ? d8 : firstOpenChangeD
+        lastOpenChangeD := d8
+    openHmLast := hm
+    closeHmLast := hour(time_close, ET) * 100 + minute(time_close, ET)
+    y = year(time_tradingday, "UTC")
+    if not na(yr) and y != yr
+        yMin := na(yMin) ? yN : math.min(yMin, yN)
+        yMax := na(yMax) ? yN : math.max(yMax, yN)
+        yN := 0
+    yr := y
+    yN += 1
+
+w1Bars = nBars - w2Bars
+evalYears = w1Bars > 252 ? (w1Bars - 252) / 252.0 : 0.0
+verdict = evalYears >= 20 ? "FEASIBLE (>= 20 evaluated years)" : "NOT FEASIBLE (< 20 evaluated years)"
+
+var table t = table.new(position.top_right, 2, 21, bgcolor = color.new(color.white, 0), border_width = 1)
+cell(int r, string k, string v) =>
+    table.cell(t, 0, r, k, text_size = size.small)
+    table.cell(t, 1, r, v, text_size = size.small)
+if barstate.islast
+    cell(0, "ARCA VOLMAN census v1", syminfo.tickerid)
+    cell(1, "First bar (trading day)", str.tostring(firstD))
+    cell(2, "W1 bars (first .. 2022-10-31)", str.tostring(w1Bars))
+    cell(3, "W2 first / last / bars (2024-11-01 .. 2025-12-31)", str.tostring(w2First) + " / " + str.tostring(w2Last) + " / " + str.tostring(w2Bars))
+    cell(4, "W1 evaluated years after 252 warm-up", str.tostring(evalYears, "#.#"))
+    cell(5, "Census verdict", verdict)
+    cell(6, "Bars per calendar year min / max (incl. partial first year)", str.tostring(yMin) + " / " + str.tostring(yMax))
+    cell(7, "Calendar gaps > 4 days", str.tostring(nGap))
+    cell(8, "Roll offset changes (total)", str.tostring(nRoll))
+    cell(9, "Roll changes outside H/M/U/Z months", str.tostring(nRollOdd))
+    cell(10, "Settlement != last close (> 1 tick)", str.tostring(nSetDiff))
+    cell(11, "Zero-volume bars / high==low bars", str.tostring(nZeroVol) + " / " + str.tostring(nFlat))
+    cell(12, "Bar-open time ET at start (hhmm)", str.tostring(openHm0))
+    cell(13, "Bar-open time ET at end (hhmm)", str.tostring(openHmLast))
+    cell(14, "Bar-open time changes (count)", str.tostring(nOpenChange))
+    cell(15, "First / last open-time change", str.tostring(firstOpenChangeD) + " / " + str.tostring(lastOpenChangeD))
+    cell(16, "Bar close time ET at end (hhmm)", str.tostring(closeHmLast))
+    cell(17, "MES1! first daily bar", str.tostring(mesFirst))
+    cell(18, "W2 roll offset changes", str.tostring(w2Roll))
+    cell(19, "W2 settlement != last close", str.tostring(w2SetDiff))
+    cell(20, "Last bar counted (any window)", str.tostring(lastD))

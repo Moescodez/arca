@@ -1,0 +1,130 @@
+//@version=6
+strategy("ARCA D1 event counts", overlay=true, pyramiding=500, initial_capital=1000000, default_qty_type=strategy.fixed, default_qty_value=1)
+// Engineering event counts only (no P/L, no returns): trades per year for draft H4/H5 rules on back-adjusted daily bars,
+// mean holding days, and entries by volatility tercile; month-ends for H6. Counts from cStart only.
+cStart = input.int(19990701, "Count from (yyyymmdd)")
+cEnd = input.int(20121231, "Count to (yyyymmdd)")
+ET = "America/New_York"
+[o, h, l, c] = request.security(ticker.modify(syminfo.tickerid, backadjustment = backadjustment.on), timeframe.period, [open, high, low, close], lookahead = barmerge.lookahead_off)
+d8 = year(time, ET) * 10000 + month(time, ET) * 100 + dayofmonth(time, ET)
+inC = d8 >= cStart and d8 <= cEnd
+tr = math.max(h - l, math.abs(h - c[1]), math.abs(l - c[1]))
+atr = ta.rma(tr, 20)
+vp = ta.percentrank(atr / c, 252)
+ll5 = ta.lowest(l, 5)[1]
+hh5 = ta.highest(h, 5)[1]
+sma5 = ta.sma(c, 5)
+sma50 = ta.sma(c, 50)
+sma100 = ta.sma(c, 100)
+var ctr = array.new_int(1, 0)
+emit(string s) =>
+    array.set(ctr, 0, array.get(ctr, 0) + 1)
+    strategy.entry("R" + str.tostring(array.get(ctr, 0)), strategy.long, qty = 1, comment = s)
+if strategy.position_size > 0
+    strategy.close_all()
+// ---- H4 state per lookback: 0 flat, 1 long, -1 short; pending entry next bar
+var array<int> pos = array.from(0, 0)
+var array<int> pend = array.from(0, 0)
+var array<float> stp = array.from(0.0, 0.0)
+var array<float> ext = array.from(0.0, 0.0)
+var array<int> held = array.from(0, 0)
+var array<int> nT = array.from(0, 0)
+var array<int> dH = array.from(0, 0)
+var array<int> vt = array.from(0, 0, 0, 0, 0, 0)
+NS = array.from(20, 55)
+hh20 = ta.highest(h, 20)[1]
+ll20 = ta.lowest(l, 20)[1]
+hh55 = ta.highest(h, 55)[1]
+ll55 = ta.lowest(l, 55)[1]
+ll10 = ta.lowest(l, 10)[1]
+hh10 = ta.highest(h, 10)[1]
+ll27 = ta.lowest(l, 27)[1]
+hh27 = ta.highest(h, 27)[1]
+// ---- H5 state
+var int p5 = 0
+var int pend5 = 0
+var float stp5 = 0.0
+var int held5 = 0
+var int n5 = 0
+var int d5 = 0
+var array<int> vt5 = array.from(0, 0, 0)
+var int toms = 0
+var float mn = na
+var int yr = na
+y = year(time, ET)
+if not na(yr) and y != yr and inC[1]
+    emit("C|" + str.tostring(yr) + "|a=" + str.tostring(array.get(nT, 0)) + "," + str.tostring(array.get(dH, 0)) + "|b=" + str.tostring(array.get(nT, 1)) + "," + str.tostring(array.get(dH, 1)) + "|p=" + str.tostring(n5) + "," + str.tostring(d5) + "|m=" + str.tostring(toms) + "|E")
+    emit("V|" + str.tostring(yr) + "|a=" + str.tostring(array.get(vt, 0)) + "," + str.tostring(array.get(vt, 1)) + "," + str.tostring(array.get(vt, 2)) + "|b=" + str.tostring(array.get(vt, 3)) + "," + str.tostring(array.get(vt, 4)) + "," + str.tostring(array.get(vt, 5)) + "|p=" + str.tostring(array.get(vt5, 0)) + "," + str.tostring(array.get(vt5, 1)) + "," + str.tostring(array.get(vt5, 2)) + "|mn=" + str.tostring(mn, "#.#") + "|E")
+    for k = 0 to 1
+        array.set(nT, k, 0)
+        array.set(dH, k, 0)
+    for k = 0 to 5
+        array.set(vt, k, 0)
+    for k = 0 to 2
+        array.set(vt5, k, 0)
+    n5 := 0
+    d5 := 0
+    toms := 0
+    mn := na
+yr := y
+mn := na(mn) ? c : math.min(mn, c)
+if inC and month(time, ET) != month(time[1], ET)
+    toms += 1
+tercile = na(vp) ? -1 : vp < 33.34 ? 0 : vp < 66.67 ? 1 : 2
+// ---- H4
+for k = 0 to 1
+    int N = array.get(NS, k)
+    float hiN = k == 0 ? hh20 : hh55
+    float loN = k == 0 ? ll20 : ll55
+    float loX = k == 0 ? ll10 : ll27
+    float hiX = k == 0 ? hh10 : hh27
+    if array.get(pend, k) != 0 and not na(atr)
+        int d = array.get(pend, k)
+        array.set(pos, k, d)
+        array.set(stp, k, o - d * 2 * atr[1])
+        array.set(ext, k, d == 1 ? h : l)
+        array.set(held, k, 0)
+        array.set(pend, k, 0)
+        if inC
+            array.set(nT, k, array.get(nT, k) + 1)
+            if tercile >= 0
+                array.set(vt, k * 3 + tercile, array.get(vt, k * 3 + tercile) + 1)
+    int p = array.get(pos, k)
+    if p != 0
+        array.set(held, k, array.get(held, k) + 1)
+        array.set(ext, k, p == 1 ? math.max(array.get(ext, k), h) : math.min(array.get(ext, k), l))
+        float trail = array.get(ext, k) - p * 3 * atr
+        float s = p == 1 ? math.max(array.get(stp, k), trail) : math.min(array.get(stp, k), trail)
+        bool out = p == 1 ? (l <= s or c < loX) : (h >= s or c > hiX)
+        array.set(stp, k, s)
+        if out
+            if inC
+                array.set(dH, k, array.get(dH, k) + array.get(held, k))
+            array.set(pos, k, 0)
+    if array.get(pos, k) == 0 and not na(hiN) and not na(atr)
+        if c > hiN
+            array.set(pend, k, 1)
+        else if c < loN
+            array.set(pend, k, -1)
+// ---- H5
+if pend5 != 0 and not na(atr)
+    p5 := pend5
+    stp5 := o - p5 * 2 * atr[1]
+    held5 := 0
+    pend5 := 0
+    if inC
+        n5 += 1
+        if tercile >= 0
+            array.set(vt5, tercile, array.get(vt5, tercile) + 1)
+if p5 != 0
+    held5 += 1
+    bool out5 = (p5 == 1 ? l <= stp5 : h >= stp5) or (p5 == 1 ? c > sma5 : c < sma5) or held5 >= 10
+    if out5
+        if inC
+            d5 += held5
+        p5 := 0
+if p5 == 0 and not na(sma100)
+    if c > sma100 and sma50 > sma100 and c < ll5
+        pend5 := 1
+    else if c < sma100 and sma50 < sma100 and c > hh5
+        pend5 := -1

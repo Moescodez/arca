@@ -1,0 +1,131 @@
+# FULL-CYCLE1 — Required field contract per pipeline stage.
+# Missing fields are reported with module + suggested fix command.
+
+scan_record:
+  module: src/journal/records.py
+  fix_command: "python main.py scan-universe custom --tickers {ticker}"
+  fields:
+    - path: ticker
+      required: true
+    - path: current_price
+      required: true
+    - path: research_classification
+      aliases: [classification, research_board_summary.research_classification]
+    - path: analyst_reports.technical.technical_grade
+      label: technical_grade
+    - path: analyst_reports.fundamentals.foundation_label
+      label: fundamentals_label
+    - path: analyst_reports.catalyst_quartr.catalyst_label
+      label: catalyst_label
+    - path: analyst_reports.risk.risk_label
+      label: risk_label
+    - path: source_confidence_score
+      label: source_confidence
+    - path: data_coverage
+      optional: true
+    - path: risk_plan.target_price
+      label: target_price
+    - path: risk_plan.invalidation_price
+      label: invalidation_price
+      aliases: [risk_plan.invalidation_level]
+    - path: risk_plan.risk_reward_ratio
+      label: estimated_rr
+      aliases: [risk_plan.rr_ratio, risk_plan.estimated_rr]
+    - path: analyst_reports.backtest.backtest_edge_label
+      label: backtest_edge_label
+    - path: block_reasons
+      aliases: [top5_block_reasons, risk_plan.block_reasons]
+
+company_research_packet:
+  module: src/research/research_packet.py
+  fix_command: "python main.py company-research-packet --ticker {ticker}"
+  fields:
+    - path: ticker
+    - path: company_profile
+    - path: automatic_evidence
+      aliases: [auto_evidence]
+    - path: manual_notes
+    - path: strategy_rules_excerpt
+      label: strategy_rules
+    - path: automatic_evidence.risk_plan
+      label: risk_plan
+    - path: source_agreement
+    - path: data_coverage
+    - path: hard_gate_status
+    - path: blocked_reasons
+    - path: thesis_draft.thesis_summary
+      label: thesis_summary
+
+ai_evaluation:
+  module: src/research/ai_research_evaluator.py
+  fix_command: "python main.py ai-research-evaluate --ticker {ticker} --rules-only"
+  fields:
+    - path: ticker
+    - path: evaluation_mode
+      label: mode
+      aliases: [mode]
+    - path: final_research_label
+    - path: can_be_promoted
+    - path: hard_gate_respected
+    - path: evidence_strengths
+    - path: evidence_weaknesses
+    - path: missing_data
+    - path: manual_review_questions
+    - path: guardrail_warnings
+
+dashboard:
+  module: src/app/research_dashboard.py
+  fix_command: "python main.py full-cycle-run --tickers {ticker} --safe --fast"
+  panels:
+    - id: source_health
+      payload_path: source_health_snapshot
+    - id: data_coverage
+      payload_path: datafill_panels
+    - id: top5
+      payload_path: top5_candidates
+    - id: blocked_candidates
+      payload_path: blocked_candidates
+    - id: market_summary
+      payload_path: market_context
+    - id: company_research_link
+      payload_path: rows
+    - id: ai_evaluation
+      route: "/research/{ticker}"
+      payload_path: ai_evaluation
+    - id: risk_plan
+      route: "/research/{ticker}"
+      payload_path: summary_row.risk_status
+
+handoffs:
+  - id: datafill_to_scan
+    source: data/cache/multi_source/{ticker}_price.json
+    destination: research_board record current_price
+    fix_command: "python main.py datafill-run --tickers {ticker} --safe"
+  - id: tv_to_fundamentals
+    source: data/cache/tv_equivalent/{ticker}_hub.json
+    destination: record fundamentals_snapshot
+    fix_command: "python main.py refresh-tv-equivalent-data --tickers {ticker}"
+  - id: risk_plan_to_packet
+    source: data/research/companies/{ticker}/risk_plan.json
+    destination: llm_research_packet automatic_evidence.risk_plan
+    fix_command: "python main.py build-risk-plans --tickers {ticker}"
+  - id: packet_to_ai
+    source: data/research/companies/{ticker}/llm_research_packet.json
+    destination: data/research/companies/{ticker}/ai_evaluation.json
+    fix_command: "python main.py ai-research-evaluate --ticker {ticker} --rules-only"
+  - id: ai_to_dashboard
+    source: data/research/companies/{ticker}/ai_evaluation.json
+    destination: /research/{ticker} ai_evaluation panel
+    fix_command: "python main.py ai-research-evaluate --ticker {ticker} --rules-only"
+  - id: evidence_to_top5
+    source: reports/research_board_full_latest.json
+    destination: reports/top5_research_candidates_latest.json
+    fix_command: "python main.py top5-dashboard --latest"
+  - id: blocked_to_dashboard
+    source: reports/research_board_full_latest.json
+    destination: /research blocked_candidates panel
+    fix_command: "python main.py full-cycle-run --safe --fast"
+  - id: source_health_to_panel
+    source: reports/source_health_latest.json
+    destination: /research source_health panel
+    fix_command: "python main.py source-health-check"

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arca Desk</title>
+<link rel="stylesheet" href="/ui/desk.css">
+<script src="/ui/desk.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>Arca Desk</h1>
+  <p class="banner">Manual execution only. No orders are placed. Nothing here is a validated strategy; model figures are not forecasts.
+    TradingView is for viewing; enter what you see as manual observations.</p>
+</header>
+<main>
+  <section id="context"><h2>Market context</h2><div class="out" id="context-out">Loading…</div></section>
+
+  <section id="observe"><h2>Record an observation</h2>
+    <form id="obs-form">
+      <label>Item <select name="key" id="obs-key"></select></label>
+      <label>Value <input name="value" required></label>
+      <label>Observed at (local time, blank = now) <input name="observed_at" type="datetime-local"></label>
+      <button type="submit">Save observation</button>
+    </form>
+    <div class="out" id="obs-out"></div>
+  </section>
+
+  <section id="checklist"><h2>Setup checklist</h2>
+    <form id="chk-form">
+      <label>Underlying <select name="underlying"><option>TQQQ</option><option>SQQQ</option></select></label>
+      <label>Structure <select name="structure"><option value="long_call">long call</option><option value="long_put">long put</option></select></label>
+      <label>Premium (optional) <input name="premium" type="number" step="0.01" min="0"></label>
+      <label>Contracts (optional) <input name="quantity" type="number" step="1" min="1"></label>
+      <label>Days to expiry (optional) <input name="days_to_expiry" type="number" step="1" min="0"></label>
+      <button type="submit">Evaluate</button>
+      <button type="button" id="chk-webull">Evaluate with Webull levels</button>
+    </form>
+    <div class="out" id="chk-out"></div>
+  </section>
+
+  <section id="risk"><h2>Risk and option check</h2>
+    <form id="risk-form">
+      <label>Mode <select name="mode"><option value="live">LIVE ($5 limit)</option><option value="paper">PAPER ($50 technical)</option></select></label>
+      <label>Structure <select name="structure"><option value="long_call">long call</option><option value="long_put">long put</option></select></label>
+      <label>Premium <input name="premium" type="number" step="0.01" min="0.01" required></label>
+      <label>Contracts <input name="quantity" type="number" step="1" min="1"></label>
+      <label>Days to expiry <input name="days_to_expiry" type="number" step="1" min="0"></label>
+      <label>Underlying price <input name="spot" type="number" step="0.01"></label>
+      <label>Strike <input name="strike" type="number" step="0.5"></label>
+      <label>IV (e.g. 0.65) <input name="iv" type="number" step="0.01"></label>
+      <button type="submit">Check</button>
+    </form>
+    <div class="out" id="risk-out"></div>
+  </section>
+
+  <section id="plan"><h2>Plan a trade (journal)</h2>
+    <form id="plan-form">
+      <label>Mode <select name="mode"><option>LIVE</option><option>PAPER</option></select></label>
+      <label>Underlying <select name="underlying"><option>TQQQ</option><option>SQQQ</option></select></label>
+      <label>Structure <select name="structure"><option value="long_call">long call</option><option value="long_put">long put</option></select></label>
+      <label>OCC symbol <input name="occ_symbol" placeholder="TQQQ261218C00080000" required></label>
+      <label>Contracts <input name="quantity" type="number" step="1" min="1" value="1" required></label>
+      <label>Limit price <input name="limit_price" type="number" step="0.01" min="0.01" required></label>
+      <label>Quote bid <input name="bid" type="number" step="0.01" min="0.01" required></label>
+      <label>Quote ask <input name="ask" type="number" step="0.01" min="0.01" required></label>
+      <label>Quote time (local, blank = now) <input name="quote_time" type="datetime-local"></label>
+      <label>Stop premium (information only) <input name="stop_premium" type="number" step="0.01"></label>
+      <label>Target premium <input name="target_premium" type="number" step="0.01"></label>
+      <label>Setup tags (comma separated) <input name="setup_tags"></label>
+      <label>Conviction <select name="conviction"><option value="">not set</option><option value="1">1 low</option><option value="2">2 medium</option><option value="3">3 high</option></select></label>
+      <label class="wide">Why this conviction <input name="conviction_reason"></label>
+      <label class="wide">Thesis (no account details) <textarea name="thesis" rows="2"></textarea></label>
+      <button type="submit">Record plan</button>
+    </form>
+    <div class="out" id="plan-out"></div>
+  </section>
+
+  <section id="trades"><h2>Trades</h2>
+    <form id="fill-form">
+      <label>Action <select name="action"><option value="entry">entry</option><option value="exit">exit</option><option value="cancel">cancel</option></select></label>
+      <label>Trade ID <input name="trade_id" placeholder="L-20261124-001" required></label>
+      <label>Contracts <input name="quantity" type="number" step="1" min="1"></label>
+      <label>Average price <input name="avg_price" type="number" step="0.01" min="0.01"></label>
+      <label>Fill time (local, blank = now) <input name="fill_time" type="datetime-local"></label>
+      <label>Exit reason <select name="reason"><option>target</option><option>stop</option><option>time</option><option>discretion</option><option value="before_expiry_close">before expiry close</option></select></label>
+      <label>Fees reported (optional) <input name="fees_usd" type="number" step="0.01" min="0"></label>
+      <label class="wide">Cancel reason / paper fill rule <input name="text"></label>
+      <button type="submit">Record</button>
+    </form>
+    <div class="out" id="fill-out"></div>
+    <h3>Review a closed trade</h3>
+    <form id="review-form">
+      <label>Trade ID <input name="trade_id" required></label>
+      <label>Highest option price while open (MFE) <input name="mfe_premium" type="number" step="0.01" min="0"></label>
+      <label>Lowest option price while open (MAE) <input name="mae_premium" type="number" step="0.01" min="0"></label>
+      <label class="wide">Mistake tags <select name="mistake_tags" id="mistake-tags" multiple size="5"></select></label>
+      <label class="wide">Notes (no account details) <textarea name="notes" rows="2"></textarea></label>
+      <button type="submit">Save review</button>
+    </form>
+    <div class="out" id="review-out"></div>
+    <div class="out" id="journal-out"></div>
+  </section>
+
+  <section id="webull"><h2>Webull quotes and order flow (read-only, shown only, never stored)</h2>
+    <div class="out" id="wb-status"></div>
+    <form id="wb-form">
+      <label>Request <select name="action">
+        <option value="stock_snapshot">Snapshot: QQQ / TQQQ / SQQQ</option>
+        <option value="option_contracts">Option contracts (TQQQ or SQQQ)</option>
+        <option value="option_snapshot">Option quotes (OCC symbols)</option>
+        <option value="footprint">Order flow: footprint, buy/sell volume per bar (QQQ / TQQQ / SQQQ)</option>
+        <option value="trade_ticks">Order flow: latest trades (one symbol)</option>
+        <option value="capital_flow">Order flow: capital flow by order size (one symbol)</option>
+        <option value="auction_imbalance">Order flow: Nasdaq auction imbalance (one symbol)</option>
+        <option value="futures_footprint">Futures: footprint (e.g. MNQZ6)</option>
+        <option value="futures_ticks">Futures: latest trades (one contract)</option>
+        <option value="futures_depth">Futures: order book depth (one contract)</option></select></label>
+      <label>Symbols (comma separated) <input name="symbols" placeholder="QQQ,TQQQ or TQQQ261218C00080000"></label>
+      <label>Underlying <select name="underlying"><option>TQQQ</option><option>SQQQ</option></select></label>
+      <label>Expiry (optional) <input name="expiry" type="date"></label>
+      <label>Type (optional) <select name="option_type"><option value="">any</option><option>CALL</option><option>PUT</option></select></label>
+      <label>Order-flow symbol or contract <input name="symbol" placeholder="QQQ or MNQZ6"></label>
+      <label>Bar size <select name="timespan"><option>M1</option><option>M5</option><option>M15</option><option>S15</option><option>S5</option></select></label>
+      <label>Count (optional) <input name="count" type="number" min="1" max="1200"></label>
+      <label>Session <select name="session"><option>RTH</option><option>PRE</option><option>ATH</option></select></label>
+      <label>Auction <select name="auction"><option value="PRE_CLOSE">closing</option><option value="PRE_OPEN">opening</option></select></label>
+      <button type="submit">Fetch from Webull</button>
+    </form>
+    <div class="out" id="wb-out"></div>
+  </section>
+
+  <section id="sec"><h2>SEC 8-K filings: event risk for the Nasdaq-100 heavyweights (shown only, never stored)</h2>
+    <div class="row"><button type="button" id="sec-btn">Check today's and yesterday's 8-Ks</button>
+      <label>Tickers (optional, comma separated) <input id="sec-tickers" placeholder="AAPL,MSFT,NVDA"></label></div>
+    <div class="out" id="sec-out"></div>
+  </section>
+
+  <section id="perf"><h2>Performance</h2>
+    <div class="row"><button data-mode="LIVE" class="perf-btn">LIVE</button><button data-mode="PAPER" class="perf-btn">PAPER</button></div>
+    <div class="out" id="perf-out"></div>
+  </section>
+</main>
+</body>
+</html>

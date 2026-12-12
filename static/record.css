@@ -1,0 +1,21 @@
+.record-block{margin:26px 0}
+.record-block h2{margin-bottom:6px}
+.record-block table{width:100%;border-collapse:collapse;font-size:13px}
+.record-block th,.record-block td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.record-block td.num,.record-block th.num{text-align:right;font-variant-numeric:tabular-nums}
+.record-block td.gain{color:var(--gain)}
+.record-block td.loss{color:var(--loss)}
+.record-block td.small{color:var(--ink-2);font-size:12px;max-width:260px}
+.record-block .scroll{overflow-x:auto}
+#answers{display:block;max-width:1100px}
+#answers dt{font-weight:600;color:var(--ink);margin-top:12px}
+#answers dd{margin:4px 0 0;text-align:left;color:var(--ink-2)}
+#answers ul{margin:4px 0 0;padding-left:18px}
+form.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:8px 0}
+form.filters label.check{display:flex;gap:6px;align-items:center}
+.record-block td .kind{color:var(--ink-3);font-size:11px;white-space:normal;min-width:110px;margin-left:auto}
+.record-block td{white-space:nowrap}
+.record-block td.small{white-space:normal;min-width:190px}
+.record-block td.id{font-size:12px;color:var(--ink-2)}
+tr.model-head td{background:var(--raise);font-weight:600;color:var(--ink)}
+#status.bad{color:var(--loss)}

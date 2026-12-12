@@ -1,0 +1,5 @@
+{
+  "new_trials_on_hold": true,
+  "hold_source": "docs/TAKEOVER_CHECKPOINT.md: Owner hold 2026-11-13",
+  "note": "Only change after explicit owner release. Engineering work does not lift the hold."
+}

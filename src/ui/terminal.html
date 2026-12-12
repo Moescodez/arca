@@ -1,0 +1,126 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arca</title><link rel="stylesheet" href="/static/strategy_evidence.css?v=3"><link rel="stylesheet" href="/static/terminal.css?v=3"></head><body>
+<header class="top"><a class="brand" href="#home">Arca</a><nav aria-label="Primary"><a href="#home" data-nav="home">Home</a><a href="#research" data-nav="research">Research</a><a href="#strategies" data-nav="strategies">Strategies</a><a href="#library" data-nav="library">Library</a><a href="#settings" data-nav="settings">Settings</a></nav></header>
+<main>
+
+<div data-view="home">
+<section class="intro"><h1>Where research stands</h1><p id="scope-note" class="lede"></p><p><a class="cta" href="#research">Start research</a></p><dl id="library-stats" class="stats"></dl></section>
+<section><div class="grid">
+<div class="card w7"><h3 id="home-candidate-title">Leading candidate</h3><p class="cap" id="home-candidate-note"></p><div class="legend"><span><span class="key line"></span>Base (1 tick)</span><span><span class="key line stress"></span>Stress (3 ticks)</span></div><div class="chart" id="home-candidate"></div><p class="cap link-row"><a href="#strategies">Open full charts</a></p></div>
+<div class="card w5"><h3>System readiness</h3><p class="cap">What can run right now.</p><ul class="ready" id="home-readiness"></ul></div>
+<div class="card w7"><h3>Next permitted action</h3><p id="autonomy-next">Checking the next permitted action…</p><p id="native-readiness" class="cap" role="status"></p></div>
+<div class="card w5"><h3>Recent findings</h3><div id="autonomy-findings" class="findings"></div></div>
+</div>
+<details><summary>Autonomy scorecard</summary><div id="autonomy-metrics" class="metrics"></div><pre id="autonomy-detail"></pre></details></section>
+</div>
+
+<div data-view="research" hidden>
+<section><h1>Research</h1><p class="lede">Ask a question, choose what to test, confirm the limits, and review the real results here.</p><p><a href="/research/futures/replay">Step through a session in Replay</a></p>
+<form id="run-form" class="steps">
+<fieldset><legend><span>1</span>Objective</legend><label class="wide">What do you want to find out?<textarea id="run-objective" maxlength="2000" rows="2" required minlength="10">Which MNQ setups with a confirmed hourly trend stay profitable after fees and slippage?</textarea></label></fieldset>
+<fieldset><legend><span>2</span>Market and timeframes</legend>
+<div class="fields"><label>Market<select id="run-market"><option value="MNQ">MNQ, Micro Nasdaq</option><option disabled>MES, not set up yet</option><option disabled>M2K, not set up yet</option></select></label>
+<div class="choices" role="group" aria-label="Entry timeframe"><b>Entry timeframe</b><label class="check"><input type="checkbox" name="run-tf" value="5" checked>5 minutes</label><label class="check"><input type="checkbox" name="run-tf" value="15" checked>15 minutes</label></div>
+<div class="choices" role="group" aria-label="Setups"><b>Setups, all need a confirmed 1h trend and 15m structure</b><label class="check"><input type="checkbox" name="run-family" value="OR_RETEST" checked>Opening-range retest</label><label class="check"><input type="checkbox" name="run-family" value="TREND_PULLBACK" checked>Trend pullback</label><label class="check"><input type="checkbox" name="run-family" value="STRUCTURE_RECLAIM" checked>Failed-breakout reclaim</label></div>
+<div class="choices" role="group" aria-label="Exit"><b>Exit target</b><label class="check"><input type="checkbox" name="run-exit" value="2R" checked>2R</label><label class="check"><input type="checkbox" name="run-exit" value="3R" checked>3R</label></div></div>
+</fieldset>
+<fieldset><legend><span>3</span>Confirm data and limits</legend><dl id="run-limits" class="limits"></dl><label class="check wide"><input id="run-approve" type="checkbox" required>Approve this run. It uses saved data only, spends $0 and places no orders.</label></fieldset>
+<button class="primary" id="run-start">Run Research</button></form>
+<p id="run-message" role="status"></p></section>
+
+<section id="run-results" hidden><div class="head"><h2>Results</h2><label class="inline">Run<select id="run-job"></select></label></div>
+<p id="run-state" role="status" aria-live="polite"></p><progress id="run-progress" max="1" value="0"></progress>
+<div class="row spaced"><button type="button" id="run-pause">Pause</button><button type="button" id="run-resume">Resume</button><button type="button" id="run-cancel">Cancel</button><a id="run-report" hidden>Download saved report</a></div>
+<p id="run-summary" class="verdict"></p><div class="table-wrap" id="run-table"></div>
+<p class="sub spaced">Simulated results on development data that has already been studied. Net is after fees at one and three ticks of adverse slippage per side; at three ticks the entry price limit cancels many fills. Drawdown is the conservative intrabar bound. Account limits use frozen research thresholds ($1,000 daily, $2,000 trailing), not current vendor rules. None of this is independent validation, and a best row chosen from a batch is selection-biased.</p></section>
+
+<section id="tv-packets" aria-labelledby="tv-title"><h2 id="tv-title">Test in TradingView</h2><p class="sub">Prepare in Arca, test in TradingView yourself, record the summary here, then analyze with Arca's own data. Arca never reads or downloads TradingView data.</p><div id="tv-packet"><p class="sub">Loading packets…</p></div></section>
+
+<details class="more"><summary>More ways to run</summary>
+<section><div class="segments" role="group" aria-label="Research mode"><button type="button" data-mode="ask" aria-pressed="true">Ask local AI</button><button type="button" data-mode="backtest" aria-pressed="false">Run one backtest</button><button type="button" data-mode="batch" aria-pressed="false">Custom batch</button></div></section>
+
+<section data-panel="ask"><p id="local-ai-status" class="sub">Checking local model…</p>
+<form id="local-ai-form"><label class="wide">What do you want to find out?<textarea id="local-objective" maxlength="2000" rows="3">Investigate promising MNQ strategies using 5m/15m entries with confirmed 1h market structure, realistic execution costs, and Topstep-style account constraints.</textarea></label>
+<label>What it may do<select id="local-mode"><option value="local_replay">One registered local development backtest</option><option value="native_development" hidden>Native development test with local fallback</option><option value="reuse_verified">Review verified native results only</option></select></label>
+<label>Reuse a saved result (optional)<select id="local-saved"><option value="">Let AI select an unanswered preset</option></select></label>
+<label>Time limit, seconds<input id="local-seconds" type="number" min="30" max="600" value="600"></label>
+<label>Maximum model calls<input id="local-calls" type="number" min="6" max="12" value="8"></label>
+<label class="check"><input id="local-stress" type="checkbox" checked>Include one adverse 3-tick cost scenario</label>
+<label class="check wide"><input id="local-approve" type="checkbox" required>Approve one experiment, 512 MiB engine worker, 32 MiB admitted input, local inference only, $0 API spend</label>
+<button class="primary">Start local AI research</button></form><p id="local-ai-message" role="status"></p>
+<details><summary>What the AI can and cannot do</summary><p>The model selects an existing preset and calls validated tools. It cannot access a shell, arbitrary files, sealed data, brokers, or paid APIs. Model explanations are suggestions; saved engine metrics and evidence labels remain authoritative. New strategy/code changes stop for approval.</p><p><strong>TradingView access:</strong> existing verified native results are connected. A bounded native development workflow is implemented. The background service must pass its own macOS authorization check; otherwise it uses the approved local fallback. Native look-ahead uncertainty blocks promotion. No broker access.</p><pre id="local-ai-benchmark"></pre></details></section>
+
+<section data-panel="backtest" hidden><form id="research-form">
+<label>Market<select id="instrument"><option>MNQ</option><option disabled>MES — preset not registered</option><option disabled>M2K — preset not registered</option><option disabled>NQ — preset not registered</option><option disabled>ES — preset not registered</option><option disabled>RTY — preset not registered</option></select></label>
+<label>Entry timeframe<select id="timeframe"><option value="5">5 minutes</option><option value="15">15 minutes</option><option disabled>30 minutes — not registered</option><option disabled>1 hour — not registered</option></select></label>
+<label>Trend confirmation<select><option>Last completed 1h candle</option></select></label>
+<label>Strategy family<select id="family"><option value="OR_RETEST">Opening-range breakout/retest</option><option value="TREND_PULLBACK">Trend pullback</option><option value="STRUCTURE_RECLAIM">Failed-breakout structure reclaim</option></select></label>
+<label>Exit<select id="exit"><option>2R</option><option>3R</option></select></label>
+<label>Historical dataset<select id="dataset"></select></label>
+<label>Action<select id="mode"><option value="reuse_verified">Reuse verified native result</option><option value="local_replay">Run local minute replay</option></select></label>
+<button class="primary" id="run" disabled>Run research</button></form>
+<p id="data-status" class="sub">Checking admitted history…</p>
+<details><summary>Rules, costs and account constraints</summary><p id="policy">Existing native results are verified and reused. Local replay uses conservative next-minute IOC fills, 1 adverse tick and $1.22 round-turn commission per contract; it is a separate implementation, not native execution parity. Autonomous batches require explicit approval in the batch form.</p><p>Signals: completed entry candles; hourly close &gt; EMA20 &gt; EMA50 with rising EMA50 for longs (reverse for shorts), confirmed 15m structure. Fixed 2R/3R, 15:45 flat, two trades/session. $250 maximum planned risk; $500 research daily cap; $2,000 EOD trailing loss floor on a $50K scenario. Native costs: 1/3 adverse ticks on market/stop fills.</p><p><a href="/api/futures-research/specification" target="_blank">Read the complete signal specification</a>. Local execution differences and exact source/data hashes are saved before replay. Native stop distances and R expectancy are unavailable when absent from exports.</p></details></section>
+
+<section data-panel="batch" hidden><form id="objective-form">
+<label class="wide">Research objective<input id="objective" value="Find robust MNQ intraday strategies with realistic costs and account constraints" required minlength="10"></label>
+<label>What it may do<select id="auto-mode"><option value="reuse_verified">Review existing verified native results</option><option value="local_replay">Execute registered local development presets</option></select></label>
+<label>Maximum experiments<input id="auto-count" type="number" value="1" min="1" max="12"></label>
+<label>Total compute seconds<input id="auto-seconds" type="number" value="120" min="10" max="600"></label>
+<label>Worker memory MiB<input id="auto-memory" type="number" value="512" min="256" max="768"></label>
+<label>Maximum admitted input MiB<input id="auto-data" type="number" value="32" min="1" max="64"></label>
+<label>Start after minutes<input id="auto-delay" type="number" value="0" min="0" max="10080"></label>
+<label class="check wide"><input id="auto-approve" type="checkbox" required>Approve this bounded budget; API spending $0</label>
+<button class="primary">Start batch</button></form>
+<details><summary>How a batch behaves</summary><p>The controller selects unreviewed registered presets in fixed order, checks admitted data, evaluates results and saves evidence without further prompts. It uses local deterministic reasoning, with no model calls or charges. Objective prose is recorded; this version only supports the displayed registered MNQ presets. The Mac must be awake and the application service running. Pause stops the active worker; resume retains the original budget. No automatic strategy mutation or independent-validation promotion.</p></details></section>
+
+</details>
+
+<p id="state" role="status" aria-live="polite"></p>
+<section id="result" hidden><h2>Strategy report</h2><p id="result-label" class="sub"></p><p id="evidence-status" class="sub" role="status"></p><div id="metrics" class="metrics"></div><p id="risk"></p><p id="limitations" class="sub"></p><a id="download">Download saved report</a>
+<h3 class="spaced">Monthly net performance</h3><div id="months" class="scroll"></div><h3 class="spaced">First trade example</h3><p id="chart-note" class="sub"></p><svg id="chart" class="trade-example" role="img" aria-label="Entry and exit prices for the first trade"></svg><div id="trades" class="scroll"></div>
+<details><summary>Evidence provenance</summary><pre id="provenance"></pre></details></section>
+
+<section><details><summary>All research jobs</summary><p id="controller-status" class="sub" role="status"></p><div id="controller-jobs"></div></details></section>
+</div>
+
+<div data-view="strategies" hidden>
+<section id="investigation" hidden></section>
+<section aria-labelledby="library-title"><div class="head"><h1 id="library-title">Strategies</h1><div id="product-filter" class="segments" role="group" aria-label="Filter by market"></div></div>
+<p class="sub">Net result after modeled fees at one tick of slippage per side (<span class="key base"></span>base) and three ticks (<span class="key stress"></span>stress). Select a row to open it.</p>
+<div class="table-wrap"><table id="library-table"><thead><tr><th>Strategy</th><th class="num">Trades</th><th class="plot">Net after costs</th><th class="num">Base</th><th class="num">Stress</th><th class="num">PF</th><th class="num">Worst DD</th><th>Evidence</th></tr></thead><tbody></tbody></table></div>
+<details id="no-fills"><summary></summary><p class="sub" id="no-fills-list"></p></details></section>
+<section id="detail" aria-live="polite"></section>
+<section id="analytics"><div class="head"><h2>Charts</h2><label class="inline">Strategy<select id="analytics-strategy"></select></label></div><div id="analytics-detail" aria-live="polite"></div></section>
+<section aria-labelledby="overlap-title"><h2 id="overlap-title">Do the survivors lose together?</h2><p class="sub" id="overlap-note"></p><div id="overlap"></div></section>
+<section><h2>Registered presets and TradingView comparison</h2><p class="sub">Recent controller reviews, the 12 verified native presets, and the trade-by-trade local and native comparison.</p>
+<details open><summary>Candidate reviews from recent research jobs</summary><div id="candidate-reviews"></div></details>
+<details><summary>Verified native results, development rankings</summary><p class="sub">All 12 requested configurations already completed in TradingView. Open one to verify and save its report; no native backtest is rerun.</p><div id="native-rankings" class="scroll"></div></details>
+<details><summary>Local and TradingView comparison</summary><p id="parity-state">Loading the saved comparison…</p><p class="sub">Reproduction confirms a local calculation is repeatable. It does not establish native parity or independent strategy validation.</p><div id="parity-trades" class="scroll"></div><div id="parity-checks"></div></details></section>
+</div>
+
+<div data-view="library" hidden>
+<section><h1>Library</h1><p class="lede">Past research and the data it may use.</p>
+<div class="grid">
+<div class="card w12"><h3>Search research memory</h3><form id="memory-form" class="row"><input id="memory-query" value="MNQ" maxlength="200" aria-label="Search research memory"><button class="primary">Search</button></form><pre id="memory-result"></pre></div>
+<div class="card w12"><h3>Saved results</h3><p class="cap">Ranked by net within each execution mode. Different fill models are not comparable.</p><div id="saved"></div></div>
+<div class="card w12"><h3>Admitted datasets</h3><p class="cap">History the engine may use. All of it is development data that has already been studied.</p><div id="library-datasets" class="scroll"></div></div>
+</div></section>
+</div>
+
+<div data-view="settings" hidden>
+<section><h1>Settings</h1><p class="lede">System status, backups, and tools that still need supervision.</p>
+<div class="grid">
+<div class="card w12"><h3>Experimental</h3><label class="check"><input id="exp-native" type="checkbox">Show the supervised TradingView run in Ask local AI</label><p class="cap spaced">Leave this off unless you are at the Mac. It stays unavailable while TradingView reports a session to restore.</p></div>
+<div class="card w6"><h3>Backups</h3><div id="library-backup"></div></div>
+<div class="card w6"><h3>Forward collection</h3><div id="library-forward"></div></div>
+<div class="card w12" id="tradingview-desktop"><h3>TradingView Desktop <span class="tag">Supervised</span></h3><p id="desktop-status" role="status">Checking independent macOS connector…</p>
+<div class="row"><button type="button" data-desktop-action="open">Open TradingView</button><button type="button" data-desktop-action="capture">Capture evidence</button><button type="button" data-desktop-action="observe">Inspect connection</button><button type="button" data-desktop-action="ai-observe">Ask local AI to inspect</button></div>
+<p class="cap spaced">Observer v3 provides verified read-only window observation and capture. The bounded workflow reuses guarded host controls and requires existing authorization in its own launch context. A supervised native demonstration is verified; existing native results and discrepancy reports remain available.</p>
+<div id="desktop-captures"></div><details><summary>Capabilities and latest action evidence</summary><pre id="desktop-detail"></pre></details></div>
+<div class="card w6"><h3>Local AI and compute</h3><p class="cap">Local inference only, with no paid fallback. One engine worker uses one CPU thread with a 512 MiB job budget. Qwen inference uses two CPU threads and a 4K context. Only the admitted MNQ development snapshot is available to research tools.</p><p class="links"><a href="/api/futures-research/local-ai">Local AI diagnostics</a><a href="/api/futures-research/catalog">Permitted data and presets</a><a href="/api/futures-research/native-capability">Native launch check</a></p></div>
+<div class="card w6"><h3>Older workspaces <span class="tag">Experimental</span></h3><p class="cap">Stock and options research that has not moved into Arca. These pages still use the older design.</p><p class="links"><a href="/app">Ticker workspace</a><a href="/research">Research dashboard</a><a href="/research/market-pulse">Market pulse</a><a href="/research/journal">Journal</a><a href="/research/assistant">Assistant</a><a href="/research/supervisor">Supervisor</a></p></div>
+</div></section>
+</div>
+
+</main><div id="tooltip" role="status" hidden></div>
+<script src="/static/futures_research.js?v=1" defer></script><script src="/static/strategy_evidence.js?v=5" defer></script><script src="/static/tradingview_packets.js?v=6" defer></script><script src="/static/research_autonomy.js?v=1" defer></script><script src="/static/futures_controller.js?v=2" defer></script><script src="/static/local_ai.js?v=1" defer></script><script src="/static/tradingview_desktop.js?v=1" defer></script><script src="/static/research_run.js?v=3" defer></script><script src="/static/research_investigation.js?v=1" defer></script><script src="/static/terminal.js?v=2" defer></script></body></html>

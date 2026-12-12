@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  governance-core:
+    name: Lint + access guard + paper-tracking pipeline
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OMP_NUM_THREADS: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: .github/workflows/ci.yml
+
+      # Only what these two suites import (measured locally), so the job stays fast.
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest ruff==0.17.6 pandas numpy scipy requests python-dotenv PyYAML yfinance vaderSentiment
+
+      # src/cyborg/app.py is hash-pinned by the exit-trial spec and is kept byte-identical, so it is not linted here.
+      - name: Ruff
+        run: >
+          ruff check src/data_acquisition/protected.py src/cyborg tests/test_protected_*.py tests/test_cyborg_*.py
+          --extend-exclude src/cyborg/app.py,tests/test_cyborg_app.py
+
+      - name: Access guard tests (protected windows)
+        run: python -m pytest tests/test_protected_*.py -q
+
+      - name: Paper-tracking pipeline tests (CYBORG)
+        run: python -m pytest tests/test_cyborg_*.py -q

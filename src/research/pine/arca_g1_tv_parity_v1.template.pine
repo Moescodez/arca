@@ -1,0 +1,140 @@
+//@version=6
+// TV-MGC-G1-PARITY-v1. ENGINEERING VERIFICATION ONLY, not a strategy trial: G1 stays CLOSED_NO_TIMING_EDGE.
+// G1 (Asia range, London breakout) from GOLD-SESSION-HYPOTHESES-v1, translated from src/backtest/gold/session_hypotheses.G1
+// and session_engine for TradingView signal parity against ARCA's saved run TF-GOLD-SESSION-G1-v1.
+// Differences by design: 1 contract (no equity/volume sizing caps), TradingView's own MGC1! data and roll.
+// Causal: every input is complete before the signal bar ends; no request.security, no order-fill recalculation.
+// Research only; no alerts, no broker calls. Disabled by default: coverage receipt and source readback come first.
+strategy("ARCA G1 TV parity v1", overlay=true, initial_capital=50000, currency=currency.USD, pyramiding=0, default_qty_type=strategy.fixed, default_qty_value=1, commission_type=strategy.commission.cash_per_contract, commission_value=0.96, slippage=1, backtest_fill_limits_assumption=1, calc_on_order_fills=false, calc_on_every_tick=false, process_orders_on_close=false, use_bar_magnifier=true, margin_long=0, margin_short=0)
+execute = input.bool(false, "Execute registered study")
+auditMode = input.bool(false, "Coverage receipt only: no orders")
+string ET = "America/New_York"
+string LON = "Europe/London"
+float TICK = 0.1
+int MS5 = 300000
+// ARCA's G1 sessions for 2025 minus its GAP_RULE exclusions (roll and early-close sessions were never eligible).
+var array<int> eligible = array.from(/*ELIGIBLE*/)
+int ELIGIBLE_COUNT = /*COUNT*/
+f_floor(float p) => math.floor(p / TICK + 1e-9) * TICK
+f_ceil(float p) => math.ceil(p / TICK - 1e-9) * TICK
+// session_engine.away: stop rounded away from the entry; toward: target rounded toward the entry.
+f_away(float p, float entry) => p < entry ? f_floor(p) : f_ceil(p)
+f_toward(float p, float entry) => p > entry ? f_floor(p) : f_ceil(p)
+f_tick(float p) => math.round(p / TICK) * TICK
+bool validChart = syminfo.root == "MGC" and timeframe.isminutes and timeframe.multiplier == 5 and chart.is_standard
+// A session runs 18:00 ET of the prior day to 17:00 ET; its date is the ET date of (bar start + 6 h).
+int st = time + 21600000
+int sy = year(st, ET)
+int sm = month(st, ET)
+int sd = dayofmonth(st, ET)
+int sess = sy * 10000 + sm * 100 + sd
+int so = timestamp(ET, sy, sm, sd, 18, 0) - 86400000
+int a07 = timestamp(LON, sy, sm, sd, 7, 0)
+int a08 = timestamp(LON, sy, sm, sd, 8, 0)
+int a10 = timestamp(LON, sy, sm, sd, 10, 0)
+int x815 = timestamp(ET, sy, sm, sd, 8, 15)
+
+// ---- session state (all from completed bars of earlier sessions, or of this session before the signal) ----
+var int curSess = 0
+var float sHigh = na
+var float sLow = na
+var float sClose = na
+var string sContract = ""
+var float prevClose = na
+var string prevContract = ""
+var array<float> trs = array.new_float()
+var float atr20 = na
+var float aHigh = na
+var float aLow = na
+var int aBars = 0
+var int wBars = 0
+var bool decided = false
+// coverage receipt counters (eligible sessions only)
+var int covSessions = 0
+var int covAtr = 0
+var int covPartial = 0
+var bool curEligible = false
+var bool curAtr = false
+var int curExpected = 0
+
+if validChart and sess != curSess
+    if curSess != 0
+        // session_engine._atr: true range uses the prior session's last close only when both share a contract.
+        bool same = not na(prevClose) and prevContract != "" and prevContract == sContract
+        float tr = same ? math.max(sHigh, prevClose) - math.min(sLow, prevClose) : sHigh - sLow
+        array.push(trs, tr)
+        prevClose := sClose
+        prevContract := sContract
+        if curEligible
+            covSessions += 1
+            covAtr += curAtr ? 1 : 0
+            covPartial += wBars < curExpected ? 1 : 0
+    curSess := sess
+    int n = array.size(trs)
+    atr20 := n >= 20 ? array.avg(array.slice(trs, n - 20, n)) : na
+    sHigh := high
+    sLow := low
+    aHigh := na
+    aLow := na
+    aBars := 0
+    wBars := 0
+    decided := false
+    curEligible := array.includes(eligible, sess)
+    curAtr := not na(atr20)
+    curExpected := int((x815 - so) / MS5)
+else if validChart
+    sHigh := math.max(sHigh, high)
+    sLow := math.min(sLow, low)
+if validChart
+    sClose := close
+    sContract := syminfo.current_contract
+    if time >= so and time + MS5 <= x815
+        wBars += 1
+    // Asia range: minutes from 18:00 ET (prior day) up to 07:00 London, i.e. 5m bars ending by 07:00 London.
+    if time >= so and time + MS5 <= a07
+        aHigh := na(aHigh) ? high : math.max(aHigh, high)
+        aLow := na(aLow) ? low : math.min(aLow, low)
+        aBars += 1
+
+// ---- G1 signal: first 5m bar ending in (08:05, 10:00] London closing >= 1 tick beyond the Asia range ----
+bool window = validChart and time > a08 and time + MS5 <= a10
+var int sigDir = 0
+if window and curEligible and not decided and not auditMode
+    if na(atr20) or na(aHigh)
+        decided := true
+    else
+        float hours = (a07 - so) / 3600000.0
+        if aHigh - aLow > 1.5 * atr20 * hours / 23
+            decided := true                     // FILTER_WIDE_ASIA
+        else
+            int d = close >= aHigh + TICK - 1e-9 ? 1 : close <= aLow - TICK + 1e-9 ? -1 : 0
+            if d != 0
+                decided := true
+                float mid = (aHigh + aLow) / 2
+                float planEntry = f_tick(close + d * TICK)
+                float stop = f_away(mid, planEntry)
+                float tgt = f_toward(planEntry + 2 * (planEntry - stop), planEntry)
+                string tag = "G1 d=" + str.tostring(d) + " se=" + str.tostring(time + MS5) + " hi=" + str.tostring(aHigh) + " lo=" + str.tostring(aLow) + " st=" + str.tostring(stop) + " pe=" + str.tostring(planEntry) + " atr=" + str.tostring(atr20, "#.####") + " ct=" + syminfo.current_contract
+                if execute
+                    strategy.entry("G1", d == 1 ? strategy.long : strategy.short, comment=tag)
+                    strategy.exit("G1x", "G1", stop=stop, limit=tgt, comment_loss="STOP", comment_profit="TARGET")
+                sigDir := d
+
+// After the fill: the 2R target from the actual entry (open + 1 tick slippage), as session_engine does.
+if execute and strategy.position_size != 0 and not na(strategy.position_avg_price)
+    float e = strategy.position_avg_price
+    int pd = strategy.position_size > 0 ? 1 : -1
+    float midStop = f_away((aHigh + aLow) / 2, e)
+    strategy.exit("G1x", "G1", stop=midStop, limit=f_toward(e + 2 * (e - midStop), e), comment_loss="STOP", comment_profit="TARGET")
+    // Time exit: close of the last minute starting before 08:15 ET (the close of the 5m bar ending at 08:15);
+    // if TradingView has no bar ending exactly then, the first bar ending after it.
+    if time + MS5 >= x815
+        strategy.close("G1", comment="TIME", immediately=true)
+
+// Timestamp-only coverage certification in the same native calculation range; no prices or outcomes.
+if auditMode and barstate.islast
+    int sessions = covSessions + (curEligible ? 1 : 0)
+    int atrOk = covAtr + (curEligible and curAtr ? 1 : 0)
+    int partial = covPartial + (curEligible and wBars < curExpected ? 1 : 0)
+    bool ok = validChart and sessions == ELIGIBLE_COUNT and atrOk == ELIGIBLE_COUNT
+    runtime.error("COVERAGE_RECEIPT " + (ok ? "PASS" : "FAIL") + " sessions=" + str.tostring(sessions) + " atr=" + str.tostring(atrOk) + " partial=" + str.tostring(partial) + " expected=" + str.tostring(ELIGIBLE_COUNT))

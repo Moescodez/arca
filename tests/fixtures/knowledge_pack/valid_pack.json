@@ -1,0 +1,194 @@
+{
+  "schema_version": "thesisforge_knowledge_pack_v3",
+  "pack_id": "PACK.VWAP.001",
+  "generated_at": "2025-01-03T00:00:00Z",
+  "mode": "research_only",
+  "trusted_registry_sha256": "07e23e870b94c3b85c9a85cfa5d126bc4fc696524bc9b96c3f2fc64ca32b46e4",
+  "source_bindings": [
+    {
+      "source_id": "SRC.VWAP.001",
+      "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "CLAIM.VWAP.001",
+      "label": "DEFINITION",
+      "claim_contract": {
+        "claim_kind": "research_definition",
+        "text_role": "untrusted_display_only",
+        "actionability": "non_actionable_research",
+        "execution_effect": "none",
+        "may_direct_orders": false,
+        "may_grant_trading_authority": false
+      },
+      "text": "Session VWAP resets at the declared session boundary.",
+      "citations": [
+        {
+          "source_id": "SRC.VWAP.001",
+          "citation_id": "CIT.VWAP.001",
+          "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "evidence_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      ],
+      "evidence_type": "definition",
+      "scope": "Intraday equities during the declared regular session.",
+      "evidence_strength": "Weak",
+      "limitations": [
+        "The fixture source is not empirical evidence."
+      ],
+      "information_cutoff": "2025-01-02T00:00:00Z"
+    }
+  ],
+  "hypotheses": [
+    {
+      "hypothesis_id": "HYP.VWAP.001",
+      "title": "Session VWAP context candidate",
+      "source_claim_ids": [
+        "CLAIM.VWAP.001"
+      ],
+      "claim_class": "HYPOTHESIS",
+      "instrument_universe": [
+        "QQQ"
+      ],
+      "timestamp_semantics": {
+        "decision_timestamp_rule": "Evaluate after the selected five-minute bar closes.",
+        "decision_timestamp_basis": "bar_close",
+        "feature_availability_rule": "Use only bars whose close timestamp is no later than the decision timestamp.",
+        "feature_cutoff_relation": "at_or_before_decision",
+        "feature_min_offset_bars": -77,
+        "feature_max_offset_bars": 0,
+        "label_availability_rule": "Measure the label only after the declared horizon closes.",
+        "label_availability_relation": "strictly_after_decision",
+        "label_min_offset_bars": 6,
+        "label_max_offset_bars": 6,
+        "timezone": "America/New_York",
+        "session_calendar": "XNYS",
+        "bar_close_policy": "available_at_recorded_close",
+        "no_future_data": true
+      },
+      "timeframe_session": {
+        "timeframe": "5m",
+        "session": "regular",
+        "holding_horizon": "six completed five-minute bars"
+      },
+      "setup_definition": "The completed bar closes above the causally accumulated regular-session VWAP.",
+      "trigger_definition": "The next completed bar remains above the frozen VWAP value.",
+      "confirmation_definition": "Relative volume measured from prior comparable bars exceeds the preregistered threshold.",
+      "invalidation_definition": "Invalidate when a completed bar closes below the frozen VWAP reference.",
+      "outcome": {
+        "label": "Six-bar forward return after costs",
+        "horizon": "six completed five-minute bars",
+        "maximum_label_horizon_bars": 6,
+        "measurement_timestamp_rule": "Measure after the sixth future bar has closed."
+      },
+      "evaluation_assumptions": {
+        "entry_for_replay": "Research replay uses the next bar open after the trigger timestamp.",
+        "exit_evaluation_rule": "Research replay evaluates at the sixth completed bar close.",
+        "research_only": true
+      },
+      "data_requirements": [
+        {
+          "dataset_id": "DATA.QQQ.5M",
+          "fields": [
+            "timestamp",
+            "open",
+            "high",
+            "low",
+            "close",
+            "volume"
+          ],
+          "granularity": "five-minute aggregate bars",
+          "source_ids": [
+            "SRC.VWAP.001"
+          ],
+          "availability_lag": "bar close plus recorded ingestion delay",
+          "timestamp_field": "timestamp",
+          "timezone": "America/New_York",
+          "session_calendar": "XNYS",
+          "session_scope": "regular",
+          "adjustment_policy": "Point-in-time split adjustment policy must be frozen.",
+          "point_in_time_required": true,
+          "prohibited_proxies": [
+            "daily rolling VWAP proxy"
+          ]
+        }
+      ],
+      "expected_mechanism": "A sustained displacement from the session benchmark may identify short-horizon directional persistence.",
+      "competing_explanations": [
+        "Simple momentum explains the same observation.",
+        "Time-of-day volume seasonality explains the association."
+      ],
+      "metrics": {
+        "primary": "Net expectancy in R",
+        "secondary": [
+          "Hit rate",
+          "Profit factor"
+        ],
+        "risk": [
+          "Maximum drawdown",
+          "Maximum adverse excursion"
+        ]
+      },
+      "baselines": [
+        "Time-matched unconditional returns",
+        "Simple price momentum"
+      ],
+      "ablations": [
+        "Remove relative-volume confirmation"
+      ],
+      "cost_scenarios": [
+        "Five basis points per side",
+        "Twenty-five basis points per side"
+      ],
+      "chronological_split": {
+        "method": "expanding_chronological_three_way",
+        "partition_order": [
+          "development",
+          "validation",
+          "holdout"
+        ],
+        "development_fraction": 0.5,
+        "validation_fraction": 0.25,
+        "holdout_fraction": 0.25,
+        "purge_bars": 6,
+        "embargo_bars": 6,
+        "holdout_access": "sealed_until_candidate_frozen",
+        "rules_frozen_before_holdout": true
+      },
+      "minimum_sample": 100,
+      "uncertainty_method": "Block bootstrap confidence interval fixed before evaluation.",
+      "multiple_testing_family": "One VWAP threshold and one relative-volume threshold declared before evaluation.",
+      "pass_threshold": {
+        "metric": "Holdout net expectancy in R",
+        "operator": ">",
+        "value": 0.0,
+        "evaluation_split": "holdout"
+      },
+      "rejection_rules": [
+        {
+          "rule_id": "REJECT.VWAP.001",
+          "condition": "Reject when holdout net expectancy is not above zero after the declared cost stress.",
+          "action": "REJECT",
+          "locked_before_evaluation": true
+        }
+      ],
+      "known_limitations": [
+        "Aggregate bars cannot establish true order flow."
+      ],
+      "module_mapping": [
+        "src/research/future_vwap_hypothesis.py"
+      ],
+      "status": "PROPOSED_RESEARCH"
+    }
+  ],
+  "authority": {
+    "research_only": true,
+    "may_override_evidence_gates": false,
+    "may_change_production_rules": false,
+    "may_place_orders": false,
+    "may_control_broker_or_evaluation_accounts": false,
+    "evaluation_account_authorized": false,
+    "live_trading_authorized": false
+  }
+}

@@ -1,0 +1,632 @@
+//@version=6
+// RUN COPY: identical to arca_wedge_validation_v1.pine (sha 7ba2027955f3001c...); only title and input defaults differ. VALIDATION on NQ1! 2011-11-21..2019-10-31 (never used by ARCA).
+// ARCA WEDGE VALIDATION v1 (2026-11-17). Census v3 detection, unchanged, plus a conservative simulated execution layer for
+// two candidates selected after C2. This is a NEW validation, not proof.
+//   A: RISING_WEDGE (short) confirmed with RVOL >= 1.5 at the confirmation bar.
+//   B: FALLING_WEDGE (long) confirmed with the 30-minute VWAP slope ((vwap - vwap[6]) * d) > 0 at the confirmation bar.
+// Execution, simulated in-script with one contract per event (the marker trades only carry the records):
+//   entry: the next bar's open plus 1 tick against the trade. No trade if that bar is in another session, if the entry
+//     is at or through the stop, or if it is at or through the target (each counted).
+//   stop: the census invalidation level. A gap through it fills at the open minus 1 tick; a touch fills at the stop
+//     minus 1 tick.
+//   target: the census target level, filled only when traded through by 1 tick. Stop first when both are in one bar.
+//   time exit: the close of the 12th bar held, or the session's last bar, minus 1 tick.
+//   cost: costPts per round turn (default 0.225 points = $4.50 on NQ).
+//   R = (direction x (exit - entry) - cost) / |entry - stop|.
+// Twins: for every candidate signal, a twin starts at a seeded random bar 1..24 later in the same session, with the same
+// direction and the same stop and target distances, executed identically (K=T, pair Q).
+// ARCA PATTERN CENSUS v3 (2026-11-17): census v2 detection unchanged, plus (1) the entry close and the exit close in O
+// (",c<close at confirmation>,x<close at horizon or session end>") so R can be measured from the real entry, and (2) a
+// matched random-twin benchmark: for each CONFIRMED record, a twin starts at a seeded random bar 1..24 bars later in the
+// same session, with the same direction and the same stop/target distances from that bar's close, scored identically
+// (P=RAND_<pattern>@<original confirmation time>). Twins that would cross the session are recorded as S=DROPPED.
+// Source label: ARCA_CAUSAL. These are ARCA's own rules and do not reproduce TradingView's "All Chart Patterns".
+// - Purpose: count every formation. Each formation is ARMED, then CONFIRMED, FAILED or EXPIRED (or expired at session end).
+//   Indicator context is recorded when it becomes identifiable (A) and when it confirms (G), and the later path is
+//   scored separately (O).
+// - Output: one marker trade per lifecycle record, numbered N=1,2,3... with no gaps and closed by |E. The entry comment carries the record, and the marker closes on the
+//   next bar. Marker P&L means nothing. Read the List of trades export, not the performance summary.
+// - Causality: completed 5m bars only; pivots usable only after their 2nd right-hand bar; formations never span
+//   sessions; no higher-timeframe requests; no real-time state. O is filled only after its horizon has passed
+//   and is never fed back into detection.
+// - Markers close by their own id (close_entries_rule="ANY"). Under the default FIFO rule, closes were
+//   re-paired with older entries and markers accumulated to the pyramiding cap (run b6f01fec; MCP mechanics test 2026-11-17).
+// - Order flow: not used. Volume on OANDA:XAUUSD is broker tick volume, so RVOL there is a proxy.
+strategy("ARCA wedge validation run NQ", overlay=true, initial_capital=50000, currency=currency.USD, pyramiding=500, close_entries_rule="ANY",
+     default_qty_type=strategy.fixed, default_qty_value=1, commission_type=strategy.commission.cash_per_contract,
+     commission_value=0, slippage=0, backtest_fill_limits_assumption=1, calc_on_order_fills=false,
+     calc_on_every_tick=false, process_orders_on_close=false, use_bar_magnifier=false, margin_long=0, margin_short=0)
+
+execute   = input.bool(true, "Emit census markers (approved range only)")
+fromDate  = input.time(timestamp("21 Nov 2011 00:00 -0500"), "From")
+toDate    = input.time(timestamp("01 Nov 2019 00:00 -0400"), "To (exclusive)")
+family    = input.string("auto", "Market family", options=["auto", "index", "gold"])
+TOLA      = input.float(0.25, "Tolerance (ATR)")
+SEP       = input.int(4, "Minimum pivot separation (bars)")
+MAXB      = input.int(24, "Pivot-formation life (bars)")
+FLAGB     = input.int(6, "Flag consolidation and life (bars)")
+POLEB     = input.int(12, "Pole (bars)")
+POLEA     = input.float(2.0, "Pole minimum (ATR)")
+RETR      = input.float(0.5, "Flag maximum retracement")
+ZONEA     = input.float(0.10, "Level zone half-width (ATR)")
+SWEEPB    = input.int(3, "Sweep window (bars)")
+RETESTB   = input.int(6, "Retest window (bars)")
+RECTA     = input.float(1.0, "Rectangle minimum height (ATR)")
+HORIZON   = input.int(12, "Outcome horizon (bars)")
+twinsOn   = input.bool(false, "Census random twins (off here)")
+censusOut = input.bool(false, "Emit census records (off here)")
+costPts   = input.float(0.225, "Round-turn cost (points)")
+holdBars  = input.int(12, "Maximum bars held")
+rvolMin   = input.float(1.5, "Candidate A: RVOL minimum")
+auditBars = input.string("", "Bar audit: up to 50 bar-close times yyyyMMddHHmm (ET), comma-separated")
+
+string ET = "America/New_York"
+string fam = family != "auto" ? family : (syminfo.root == "MNQ" or syminfo.root == "NQ") ? "index" : "gold"
+bool validChart = timeframe.isminutes and timeframe.multiplier == 5 and chart.is_standard
+int d8 = year(time, ET) * 10000 + month(time, ET) * 100 + dayofmonth(time, ET)
+bool protectedDay = fam == "index" ? ((d8 >= 20221101 and d8 <= 20241031) or d8 >= 20260105) : d8 >= 20260701
+bool canEmit = execute and validChart and time >= fromDate and time < toDate and not protectedDay
+
+// session: index = the calendar date of an RTH chart; gold = the 18:00-17:00 ET day (G1 convention)
+int st = fam == "gold" ? time + 21600000 : time
+int sessKey = year(st, ET) * 10000 + month(st, ET) * 100 + dayofmonth(st, ET)
+bool newSess = ta.change(sessKey) != 0
+int m = hour(time, ET) * 60 + minute(time, ET)
+int OR0 = fam == "index" ? 570 : -1
+int OR1 = fam == "index" ? 585 : -1
+
+// ------------------------------------------------------------------------------------------------- indicators (causal)
+float atr = ta.atr(14)
+float rsi = ta.rsi(close, 14)
+float vw = ta.vwap(hlc3)
+float vwSlope = vw - vw[6]
+float e20 = ta.ema(close, 20)
+float e200 = ta.ema(close, 200)
+float atrRank = ta.percentrank(atr, 100)
+float volAvg20 = ta.sma(volume, 20)
+var matrix<float> slotVol = matrix.new<float>(288, 20, na)
+var array<int> slotN = array.new<int>(288, 0)
+int slot = math.floor(((m + 1440 - (fam == "gold" ? 1080 : 0)) % 1440) / 5)
+float rvol = na
+if array.get(slotN, slot) >= 20
+    float med = array.median(matrix.row(slotVol, slot))
+    rvol := med > 0 ? volume / med : na
+// the baseline is updated after rvol is read, so the current bar never enters its own baseline
+for j = 0 to 18
+    matrix.set(slotVol, slot, j, matrix.get(slotVol, slot, j + 1))
+matrix.set(slotVol, slot, 19, volume)
+array.set(slotN, slot, array.get(slotN, slot) + 1)
+
+f_n(float x, int dp) => na(x) ? "na" : str.tostring(x, dp == 0 ? "#" : dp == 1 ? "#.#" : "#.##")
+string featNow = "rv" + f_n(rvol, 2) + ",vr" + f_n(volume / volAvg20, 2) + ",r" + f_n(rsi, 1) + ",rs" + f_n(rsi - rsi[3], 1) + ",vw" + f_n((close - vw) / atr, 2) + ",vs" + f_n((vw - vw[6]) / atr, 2) + ",ea" + (e20 > e200 ? "1" : "-1") + ",es" + f_n((e20 - e20[3]) / atr, 2) + ",ap" + f_n(atrRank, 0) + ",m" + str.tostring(m)
+f_t(int t) => str.format_time(t, "yyyyMMddHHmm", ET)
+
+// ------------------------------------------------------------------------------------------------- formation state
+type Form
+    string pat
+    int dir
+    int armT
+    int armI
+    float up = na
+    float dn = na
+    float inval = na
+    float height = 0.0
+    bool lines = false
+    int h1i = 0
+    float h1p = na
+    int h2i = 0
+    float h2p = na
+    int l1i = 0
+    float l1p = na
+    int l2i = 0
+    float l2p = na
+    int bars = 0
+    float level = na
+    string lvName = ""
+    float ext = na
+    float zone = 0.0
+    string featA = ""
+
+type Track
+    string pat
+    int dir
+    int armT
+    int confT
+    float conf
+    float brk
+    float inval
+    float tgt
+    float atrC
+    string featA
+    string featG
+    int n = 0
+    float mfe = 0.0
+    float mae = 0.0
+    string first = "NONE"
+    int firstN = 0
+    string h6 = "na"
+    string h12 = "na"
+    float xc = na
+
+type Twin
+    string pat
+    int dir
+    int at
+    int sess
+    float risk
+    float rew
+
+var array<Form> armed = array.new<Form>()
+var array<Track> tracks = array.new<Track>()
+var array<Twin> twins = array.new<Twin>()
+
+type Exec
+    string kind
+    string pat
+    int dir
+    int sigT
+    int sess
+    float stop
+    float tgt
+    string pair
+    string featS
+    int state = 0
+    float entry = na
+    int entryT = 0
+    int n = 0
+
+type XTwin
+    string pat
+    int dir
+    int at
+    int sess
+    float sd
+    float td
+    string pair
+    string featS
+
+var array<Exec> execs = array.new<Exec>()
+var array<XTwin> xtwins = array.new<XTwin>()
+var array<int> xcount = array.from(0, 0, 0, 0)   // [candidate signals, twin starts, twins dropped, skips]
+var array<string> keys = array.new<string>()
+var array<int> hiI = array.new<int>()
+var array<float> hiP = array.new<float>()
+var array<int> loI = array.new<int>()
+var array<float> loP = array.new<float>()
+var array<string> openMarks = array.new<string>()
+var array<int> ctr = array.from(0, 0)       // [markers emitted, formations armed]
+var float prevHi = na
+var float prevLo = na
+var float curHi = na
+var float curLo = na
+var float orHi = na
+var float orLo = na
+
+// close last bar's markers, then emit new ones
+if array.size(openMarks) > 0
+    for id in openMarks
+        strategy.close(id, comment="M_EXIT")
+    array.clear(openMarks)
+
+f_emit(string rec) =>
+    if canEmit
+        array.set(ctr, 0, array.get(ctr, 0) + 1)
+        string id = "M" + str.tostring(array.get(ctr, 0))
+        strategy.entry(id, strategy.long, qty=1, comment="WV1|N=" + str.tostring(array.get(ctr, 0)) + "|" + rec + "|E")
+        array.push(openMarks, id)
+
+f_mark(string rec) =>
+    if canEmit and censusOut
+        array.set(ctr, 0, array.get(ctr, 0) + 1)
+        string id = "M" + str.tostring(array.get(ctr, 0))
+        // N = gap-free sequence number of emitted records; |E closes the record, so truncation is detectable
+        strategy.entry(id, strategy.long, qty=1, comment="PC2|N=" + str.tostring(array.get(ctr, 0)) + "|" + rec + "|E")
+        array.push(openMarks, id)
+
+f_rec(Form f, string state, int dir, int resT, float brk, float inv, float tgt) =>
+    "P=" + f.pat + "|S=" + state + "|D=" + str.tostring(dir) + "|A=" + f_t(f.armT) + "|R=" + f_t(resT) + "|B=" + f_n(brk, 2) + "|I=" + f_n(inv, 2) + "|T=" + f_n(tgt, 2) + "|F=" + f.featA
+
+f_track(Form f, string pat, int dir, float brk, float inv, float tgt) =>
+    array.push(tracks, Track.new(pat, dir, f.armT, time_close, close, brk, inv, tgt, atr, f.featA, featNow))
+    bool candA = pat == "RISING_WEDGE" and dir == -1 and not na(rvol) and rvol >= rvolMin
+    bool candB = pat == "FALLING_WEDGE" and dir == 1 and not na(vwSlope) and vwSlope * dir > 0
+    if (candA or candB) and math.abs(close - inv) > 0 and math.abs(tgt - close) > 0
+        string tag = candA ? "A_RW_RVOL" : "B_FW_VWAPSLOPE"
+        string pr = tag + "@" + f_t(time_close)
+        array.push(execs, Exec.new("C", tag, dir, time_close, sessKey, inv, tgt, pr, featNow))
+        array.set(xcount, 0, array.get(xcount, 0) + 1)
+        int kx = int(math.floor(math.random(1, 25, 20261119)))
+        array.push(xtwins, XTwin.new(tag, dir, bar_index + kx, sessKey, math.abs(close - inv), math.abs(tgt - close), pr, featNow))
+    float rk = math.abs(close - inv)
+    float rw = math.abs(tgt - close)
+    if twinsOn and rk > 0 and rw > 0
+        int k = int(math.floor(math.random(1, 25, 20261117)))
+        array.push(twins, Twin.new(pat + "@" + f_t(time_close), dir, bar_index + k, sessKey, rk, rw))
+
+f_finish(Track t, string why) =>
+    string o = "O=" + why + "," + t.first + "," + str.tostring(t.firstN) + ",h6" + t.h6 + ",h12" + t.h12 + ",mfe" + f_n(t.mfe / t.atrC, 2) + ",mae" + f_n(t.mae / t.atrC, 2) + ",n" + str.tostring(t.n) + ",c" + str.tostring(t.conf) + ",x" + str.tostring(t.xc)
+    f_mark("P=" + t.pat + "|S=CONFIRMED|D=" + str.tostring(t.dir) + "|A=" + f_t(t.armT) + "|R=" + f_t(t.confT) + "|B=" + f_n(t.brk, 2) + "|I=" + f_n(t.inval, 2) + "|T=" + f_n(t.tgt, 2) + "|F=" + t.featA + "|G=" + t.featG + "|" + o)
+
+// bar audit (verification only): TradingView's own bar and indicator values at listed bar-close times
+var array<string> auditList = str.split(auditBars, ",")
+if array.size(auditList) > 0 and array.size(auditList) <= 50 and array.includes(auditList, f_t(time_close))
+    f_mark("P=BAR|S=AUDIT|D=0|A=" + f_t(time_close) + "|R=" + f_t(time_close) + "|O=" + str.tostring(open) + "|H=" + str.tostring(high) + "|L=" + str.tostring(low) + "|C=" + str.tostring(close) + "|V=" + str.tostring(volume) + "|X=" + str.tostring(atr) + "|F=" + featNow)
+
+// ------------------------------------------------------------------------------------------------- session change
+if newSess
+    for f in armed
+        f_mark(f_rec(f, "EXPIRED_SESSION_END", f.dir, time_close[1], na, na, na))
+    for t in tracks
+        f_finish(t, "SESSION_END")
+    for tw in twins
+        f_mark("P=RAND_" + tw.pat + "|S=DROPPED|D=" + str.tostring(tw.dir) + "|A=" + f_t(time_close[1]) + "|R=" + f_t(time_close[1]) + "|B=na|I=na|T=na|F=")
+    array.clear(twins)
+    array.clear(armed)
+    array.clear(tracks)
+    array.clear(keys)
+    array.clear(hiI)
+    array.clear(hiP)
+    array.clear(loI)
+    array.clear(loP)
+    prevHi := curHi
+    prevLo := curLo
+    curHi := na
+    curLo := na
+    orHi := na
+    orLo := na
+curHi := na(curHi) ? high : math.max(curHi, high)
+curLo := na(curLo) ? low : math.min(curLo, low)
+if m >= OR0 and m < OR1
+    orHi := na(orHi) ? high : math.max(orHi, high)
+    orLo := na(orLo) ? low : math.min(orLo, low)
+
+// ------------------------------------------------------------------------------------------------- simulated execution (A/B candidates and their twins)
+float TK = syminfo.mintick
+f_xrec(Exec e, string reason, float xp, int xt) =>
+    float risk = math.abs(e.entry - e.stop)
+    float r = na(e.entry) or na(xp) or risk <= 0 ? na : (e.dir * (xp - e.entry) - costPts) / risk
+    f_emit("K=" + e.kind + "|P=" + e.pat + "|D=" + str.tostring(e.dir) + "|S=" + f_t(e.sigT) + "|EN=" + (e.entryT == 0 ? "na" : f_t(e.entryT)) + "|EP=" + str.tostring(e.entry) + "|SP=" + str.tostring(e.stop) + "|TP=" + str.tostring(e.tgt) + "|XT=" + f_t(xt) + "|XP=" + str.tostring(xp) + "|XR=" + reason + "|n=" + str.tostring(e.n) + "|R=" + str.tostring(r, "#.####") + "|Q=" + e.pair + "|F=" + e.featS)
+
+if newSess
+    // anything still pending or open belongs to the finished session
+    if array.size(execs) > 0
+        for k = array.size(execs) - 1 to 0
+            Exec e = array.get(execs, k)
+            if e.state == 0
+                array.set(xcount, 3, array.get(xcount, 3) + 1)
+                f_xrec(e, "SKIP_SESSION", na, time_close[1])
+            else
+                f_xrec(e, "SESSION_END", close[1] - e.dir * TK, time_close[1])
+            array.remove(execs, k)
+    for tw in xtwins
+        array.set(xcount, 2, array.get(xcount, 2) + 1)
+        f_emit("K=T|P=" + tw.pat + "|D=" + str.tostring(tw.dir) + "|S=na|XR=DROPPED|Q=" + tw.pair + "|F=")
+    array.clear(xtwins)
+
+if array.size(execs) > 0
+    for k = array.size(execs) - 1 to 0
+        Exec e = array.get(execs, k)
+        bool done = false
+        if e.state == 0
+            float ent = open + e.dir * TK
+            if e.dir * (ent - e.stop) <= 0
+                e.entry := ent
+                f_xrec(e, "SKIP_GAP_STOP", na, time_close)
+                array.set(xcount, 3, array.get(xcount, 3) + 1)
+                done := true
+            else if e.dir * (e.tgt - ent) <= 0
+                e.entry := ent
+                f_xrec(e, "SKIP_GAP_TARGET", na, time_close)
+                array.set(xcount, 3, array.get(xcount, 3) + 1)
+                done := true
+            else
+                e.state := 1
+                e.entry := ent
+                e.entryT := time
+        if not done and e.state == 1
+            e.n += 1
+            bool gapStop = e.n > 1 and e.dir * (open - e.stop) <= 0
+            bool stopHit = e.dir == 1 ? low <= e.stop : high >= e.stop
+            bool tgtHit = e.dir == 1 ? high >= e.tgt + TK : low <= e.tgt - TK
+            if gapStop
+                f_xrec(e, "STOP_GAP", open - e.dir * TK, time_close)
+                done := true
+            else if stopHit
+                f_xrec(e, "STOP", e.stop - e.dir * TK, time_close)
+                done := true
+            else if tgtHit
+                f_xrec(e, "TARGET", e.tgt, time_close)
+                done := true
+            else if e.n >= holdBars
+                f_xrec(e, "TIME", close - e.dir * TK, time_close)
+                done := true
+            else if m >= 970
+                f_xrec(e, "SESSION_END", close - e.dir * TK, time_close)
+                done := true
+        if done
+            array.remove(execs, k)
+
+// twins start at their bar (entered on the next bar's open)
+if array.size(xtwins) > 0
+    for k = array.size(xtwins) - 1 to 0
+        XTwin tw = array.get(xtwins, k)
+        if bar_index >= tw.at
+            if tw.sess == sessKey
+                array.push(execs, Exec.new("T", tw.pat, tw.dir, time_close, sessKey, close - tw.dir * tw.sd, close + tw.dir * tw.td, tw.pair, featNow))
+                array.set(xcount, 1, array.get(xcount, 1) + 1)
+            else
+                array.set(xcount, 2, array.get(xcount, 2) + 1)
+                f_emit("K=T|P=" + tw.pat + "|D=" + str.tostring(tw.dir) + "|S=na|XR=DROPPED|Q=" + tw.pair + "|F=")
+            array.remove(xtwins, k)
+
+// ------------------------------------------------------------------------------------------------- outcome tracks (scoring only)
+if array.size(tracks) > 0
+    for k = array.size(tracks) - 1 to 0
+        Track t = array.get(tracks, k)
+        t.n += 1
+        t.xc := close
+        float fav = t.dir == 1 ? high - t.conf : t.conf - low
+        float adv = t.dir == 1 ? t.conf - low : high - t.conf
+        t.mfe := math.max(t.mfe, fav)
+        t.mae := math.max(t.mae, adv)
+        if t.first == "NONE"
+            bool hitInv = t.dir == 1 ? low <= t.inval : high >= t.inval
+            bool hitTgt = t.dir == 1 ? high >= t.tgt : low <= t.tgt
+            if hitInv
+                t.first := "INVALIDATION"
+                t.firstN := t.n
+            else if hitTgt
+                t.first := "TARGET"
+                t.firstN := t.n
+        if t.n == 6
+            t.h6 := (close - t.conf) * t.dir > 0 ? "1" : "0"
+        if t.n == HORIZON
+            t.h12 := (close - t.conf) * t.dir > 0 ? "1" : "0"
+            f_finish(t, "HORIZON")
+            array.remove(tracks, k)
+
+// ------------------------------------------------------------------------------------------------- random twins start (scored from the next bar)
+if array.size(twins) > 0
+    for k = array.size(twins) - 1 to 0
+        Twin tw = array.get(twins, k)
+        if bar_index >= tw.at
+            if tw.sess == sessKey
+                array.push(tracks, Track.new("RAND_" + tw.pat, tw.dir, time_close, time_close, close, close, close - tw.dir * tw.risk, close + tw.dir * tw.rew, atr, featNow, featNow))
+            else
+                f_mark("P=RAND_" + tw.pat + "|S=DROPPED|D=" + str.tostring(tw.dir) + "|A=" + f_t(time_close) + "|R=" + f_t(time_close) + "|B=na|I=na|T=na|F=")
+            array.remove(twins, k)
+
+// ------------------------------------------------------------------------------------------------- resolve armed formations
+f_line(int i1, float p1, int i2, float p2, int i) => p1 + (p2 - p1) / math.max(1, i2 - i1) * (i - i1)
+
+if array.size(armed) > 0
+    for k = array.size(armed) - 1 to 0
+        Form f = array.get(armed, k)
+        f.bars += 1
+        bool done = false
+        if f.pat == "LEVEL_BREAK"
+            int d = f.dir
+            f.ext := d == 1 ? math.max(f.ext, high) : math.min(f.ext, low)
+            float far = f.level - d * f.zone
+            float near = f.level + d * f.zone
+            if f.bars <= SWEEPB and d * (close - far) < 0
+                float risk = math.abs(close - f.ext)
+                f_track(f, "SWEEP_REVERSAL_" + f.lvName, -d, far, f.ext, close - d * 2 * risk)
+                done := true
+            else if low <= f.level + f.zone and high >= f.level - f.zone and d * (close - near) > 0
+                f_track(f, "BREAKOUT_RETEST_" + f.lvName, d, near, far, close + d * 2 * math.abs(close - far))
+                done := true
+            else if f.bars >= RETESTB
+                f_mark(f_rec(f, "EXPIRED", d, time_close, na, na, na))
+                done := true
+        else
+            float up = f.lines ? f_line(f.h1i, f.h1p, f.h2i, f.h2p, bar_index) : f.up
+            float dn = f.lines ? f_line(f.l1i, f.l1p, f.l2i, f.l2p, bar_index) : f.dn
+            int side = close > up ? 1 : close < dn ? -1 : 0
+            bool isFlag = str.contains(f.pat, "FLAG") or str.contains(f.pat, "PENNANT")
+            int life = isFlag ? FLAGB : MAXB
+            if side != 0 and (f.dir == 0 or f.dir == side)
+                float brk = side == 1 ? up : dn
+                float inv = side == 1 ? dn : up
+                if not na(f.inval) and f.dir != 0
+                    inv := f.inval
+                f_track(f, f.pat, side, brk, inv, brk + side * f.height)
+                done := true
+            else if side != 0
+                f_mark(f_rec(f, "FAILED", f.dir, time_close, na, na, na))
+                done := true
+            else if f.bars >= life
+                f_mark(f_rec(f, "EXPIRED", f.dir, time_close, na, na, na))
+                done := true
+        if done
+            array.remove(armed, k)
+
+// ------------------------------------------------------------------------------------------------- pivots (2/2, same session)
+bool sameSess5 = sessKey[4] == sessKey and not newSess and not newSess[1] and not newSess[2] and not newSess[3]
+bool newPivot = false
+if sameSess5 and bar_index >= 4
+    if high[2] > high[0] and high[2] > high[1] and high[2] > high[3] and high[2] > high[4]
+        array.push(hiI, bar_index - 2)
+        array.push(hiP, high[2])
+        newPivot := true
+    if low[2] < low[0] and low[2] < low[1] and low[2] < low[3] and low[2] < low[4]
+        array.push(loI, bar_index - 2)
+        array.push(loP, low[2])
+        newPivot := true
+
+f_arm(Form f, string key) =>
+    if not array.includes(keys, key)
+        array.push(keys, key)
+        f.featA := featNow
+        array.push(armed, f)
+        array.set(ctr, 1, array.get(ctr, 1) + 1)
+
+f_k(string name, int a, int b, int c, int d) => name + "|" + str.tostring(sessKey) + "|" + str.tostring(a) + "|" + str.tostring(b) + "|" + str.tostring(c) + "|" + str.tostring(d)
+
+bool atrOk = not na(atr) and atr > 0
+int nH = array.size(hiI)
+int nL = array.size(loI)
+if newPivot and atrOk
+    float tol = TOLA * atr
+    // double top / bottom
+    if nH >= 2
+        int ai = array.get(hiI, nH - 2)
+        float ap = array.get(hiP, nH - 2)
+        int ci = array.get(hiI, nH - 1)
+        float cp = array.get(hiP, nH - 1)
+        float neck = na
+        if nL > 0
+            for j = 0 to nL - 1
+                int li = array.get(loI, j)
+                if li > ai and li < ci
+                    neck := na(neck) ? array.get(loP, j) : math.min(neck, array.get(loP, j))
+        if ci - ai >= SEP and math.abs(cp - ap) <= tol and not na(neck)
+            float top = math.max(ap, cp)
+            f_arm(Form.new("DOUBLE_TOP", -1, time_close, bar_index, top, neck, top, top - neck), f_k("DOUBLE_TOP", ai, ci, 0, 0))
+    if nL >= 2
+        int ai = array.get(loI, nL - 2)
+        float ap = array.get(loP, nL - 2)
+        int ci = array.get(loI, nL - 1)
+        float cp = array.get(loP, nL - 1)
+        float neck = na
+        if nH > 0
+            for j = 0 to nH - 1
+                int hi = array.get(hiI, j)
+                if hi > ai and hi < ci
+                    neck := na(neck) ? array.get(hiP, j) : math.max(neck, array.get(hiP, j))
+        if ci - ai >= SEP and math.abs(cp - ap) <= tol and not na(neck)
+            float bot = math.min(ap, cp)
+            f_arm(Form.new("DOUBLE_BOTTOM", 1, time_close, bar_index, neck, bot, bot, neck - bot), f_k("DOUBLE_BOTTOM", ai, ci, 0, 0))
+    // triple top / head-and-shoulders
+    if nH >= 3
+        int ai = array.get(hiI, nH - 3)
+        float ap = array.get(hiP, nH - 3)
+        int bi = array.get(hiI, nH - 2)
+        float bp = array.get(hiP, nH - 2)
+        int ci = array.get(hiI, nH - 1)
+        float cp = array.get(hiP, nH - 1)
+        bool sepd = bi - ai >= SEP and ci - bi >= SEP
+        array<float> btw = array.new<float>()
+        if nL > 0
+            for j = 0 to nL - 1
+                int li = array.get(loI, j)
+                if li > ai and li < ci
+                    array.push(btw, array.get(loP, j))
+        int nb = array.size(btw)
+        if sepd and math.max(ap, bp, cp) - math.min(ap, bp, cp) <= tol and nb > 0
+            float neck = array.min(btw)
+            float top = math.max(ap, bp, cp)
+            f_arm(Form.new("TRIPLE_TOP", -1, time_close, bar_index, top, neck, top, top - neck), f_k("TRIPLE_TOP", ai, bi, ci, 0))
+        if sepd and math.abs(ap - cp) <= tol and bp > math.max(ap, cp) + tol and nb >= 2
+            float neck = (array.get(btw, nb - 1) + array.get(btw, nb - 2)) / 2
+            f_arm(Form.new("HEAD_AND_SHOULDERS", -1, time_close, bar_index, bp, neck, bp, bp - neck), f_k("HEAD_AND_SHOULDERS", ai, bi, ci, 0))
+    if nL >= 3
+        int ai = array.get(loI, nL - 3)
+        float ap = array.get(loP, nL - 3)
+        int bi = array.get(loI, nL - 2)
+        float bp = array.get(loP, nL - 2)
+        int ci = array.get(loI, nL - 1)
+        float cp = array.get(loP, nL - 1)
+        bool sepd = bi - ai >= SEP and ci - bi >= SEP
+        array<float> btw = array.new<float>()
+        if nH > 0
+            for j = 0 to nH - 1
+                int hi = array.get(hiI, j)
+                if hi > ai and hi < ci
+                    array.push(btw, array.get(hiP, j))
+        int nb = array.size(btw)
+        if sepd and math.max(ap, bp, cp) - math.min(ap, bp, cp) <= tol and nb > 0
+            float neck = array.max(btw)
+            float bot = math.min(ap, bp, cp)
+            f_arm(Form.new("TRIPLE_BOTTOM", 1, time_close, bar_index, neck, bot, bot, neck - bot), f_k("TRIPLE_BOTTOM", ai, bi, ci, 0))
+        if sepd and math.abs(ap - cp) <= tol and bp < math.min(ap, cp) - tol and nb >= 2
+            float neck = (array.get(btw, nb - 1) + array.get(btw, nb - 2)) / 2
+            f_arm(Form.new("INVERSE_HEAD_AND_SHOULDERS", 1, time_close, bar_index, neck, bp, bp, neck - bp), f_k("INVERSE_HEAD_AND_SHOULDERS", ai, bi, ci, 0))
+    // triangles, rectangle, wedges (last two highs and lows)
+    if nH >= 2 and nL >= 2
+        int h1i = array.get(hiI, nH - 2)
+        float h1p = array.get(hiP, nH - 2)
+        int h2i = array.get(hiI, nH - 1)
+        float h2p = array.get(hiP, nH - 1)
+        int l1i = array.get(loI, nL - 2)
+        float l1p = array.get(loP, nL - 2)
+        int l2i = array.get(loI, nL - 1)
+        float l2p = array.get(loP, nL - 1)
+        if math.min(h2i - h1i, l2i - l1i) >= SEP
+            float upM = (h1p + h2p) / 2
+            float dnM = (l1p + l2p) / 2
+            if math.abs(h2p - h1p) <= tol and l2p > l1p + tol
+                f_arm(Form.new("ASCENDING_TRIANGLE", 1, time_close, bar_index, upM, l2p, l2p, upM - l1p), f_k("ASCENDING_TRIANGLE", h1i, h2i, l1i, l2i))
+            if math.abs(l2p - l1p) <= tol and h2p < h1p - tol
+                f_arm(Form.new("DESCENDING_TRIANGLE", -1, time_close, bar_index, h2p, dnM, h2p, h1p - dnM), f_k("DESCENDING_TRIANGLE", h1i, h2i, l1i, l2i))
+            if h2p < h1p - tol and l2p > l1p + tol
+                f_arm(Form.new("SYMMETRICAL_TRIANGLE", 0, time_close, bar_index, upM, dnM, na, h1p - l1p), f_k("SYMMETRICAL_TRIANGLE", h1i, h2i, l1i, l2i))
+            if math.abs(h2p - h1p) <= tol and math.abs(l2p - l1p) <= tol and upM - dnM >= RECTA * atr
+                f_arm(Form.new("RECTANGLE", 0, time_close, bar_index, upM, dnM, na, upM - dnM), f_k("RECTANGLE", h1i, h2i, l1i, l2i))
+            float sh = (h2p - h1p) / (h2i - h1i)
+            float sl = (l2p - l1p) / (l2i - l1i)
+            float wh = math.max(h1p, h2p) - math.min(l1p, l2p)
+            if sh > 0 and sl > 0 and sl > sh
+                f_arm(Form.new("RISING_WEDGE", -1, time_close, bar_index, na, na, na, wh, true, h1i, h1p, h2i, h2p, l1i, l1p, l2i, l2p), f_k("RISING_WEDGE", h1i, h2i, l1i, l2i))
+            if sh < 0 and sl < 0 and sh < sl
+                f_arm(Form.new("FALLING_WEDGE", 1, time_close, bar_index, na, na, na, wh, true, h1i, h1p, h2i, h2p, l1i, l1p, l2i, l2p), f_k("FALLING_WEDGE", h1i, h2i, l1i, l2i))
+
+// ------------------------------------------------------------------------------------------------- flags and pennants
+int sessBars = ta.barssince(newSess) + 1
+float hi6 = ta.highest(high, FLAGB)
+float lo6 = ta.lowest(low, FLAGB)
+float prevClose = close[1]
+if atrOk and sessBars >= FLAGB + POLEB + 1
+    float move = close[FLAGB] - close[FLAGB + POLEB]
+    float mx = (FLAGB - 1) / 2.0
+    float sxx = 0.0
+    float sxh = 0.0
+    float sxl = 0.0
+    float mh = 0.0
+    float ml = 0.0
+    for j = 0 to FLAGB - 1
+        mh += high[j] / FLAGB
+        ml += low[j] / FLAGB
+    for j = 0 to FLAGB - 1
+        float x = (FLAGB - 1 - j) - mx
+        sxx += x * x
+        sxh += x * (high[j] - mh)
+        sxl += x * (low[j] - ml)
+    float hs = sxh / sxx
+    float ls = sxl / sxx
+    float pe = close[FLAGB]
+    if move != 0 and math.abs(move) >= POLEA * atr
+        float retr = move > 0 ? (pe - lo6) / math.abs(move) : (hi6 - pe) / math.abs(move)
+        int d = move > 0 ? 1 : -1
+        bool busy = false
+        for f in armed
+            if f.dir == d and (str.contains(f.pat, "FLAG") or str.contains(f.pat, "PENNANT"))
+                busy := true
+        bool pennant = hs < 0 and ls > 0
+        bool flag = d == 1 ? (hs < 0 and ls < 0) : (hs > 0 and ls > 0)
+        if retr <= RETR and not busy and (pennant or flag)
+            string name = (d == 1 ? "BULLISH_" : "BEARISH_") + (pennant ? "PENNANT" : "FLAG")
+            f_arm(Form.new(name, d, time_close, bar_index, hi6, lo6, d == 1 ? lo6 : hi6, math.abs(move)), name + "|" + str.tostring(sessKey) + "|" + str.tostring(bar_index))
+
+// ------------------------------------------------------------------------------------------------- level breaks (previous session, opening range)
+f_level(string name, float lv) =>
+    if atrOk and not na(lv) and not newSess
+        float z = ZONEA * atr
+        for d in array.from(1, -1)
+            float edge = lv + d * z
+            if d * (prevClose - edge) <= 0 and d * (close - edge) > 0
+                bool busy = false
+                for f in armed
+                    if f.pat == "LEVEL_BREAK" and f.lvName == name and f.dir == d
+                        busy := true
+                if not busy
+                    f_arm(Form.new("LEVEL_BREAK", d, time_close, bar_index, level=lv, lvName=name, ext=d == 1 ? high : low, zone=z), "LEVEL_BREAK|" + name + "|" + str.tostring(d) + "|" + str.tostring(sessKey) + "|" + str.tostring(bar_index))
+f_level("PREV_SESSION_HIGH", prevHi)
+f_level("PREV_SESSION_LOW", prevLo)
+if m >= OR1 and OR1 > 0
+    f_level("OR_HIGH", orHi)
+    f_level("OR_LOW", orLo)
+
+plot(array.get(ctr, 1), "Armed formations (cumulative)", display=display.data_window)
+plot(array.get(xcount, 0), "Candidate signals", display=display.data_window)
+plot(array.size(armed), "Armed now", display=display.data_window)

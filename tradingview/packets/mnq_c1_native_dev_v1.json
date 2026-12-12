@@ -1,0 +1,104 @@
+{
+  "id": "mnq_c1_native_dev_v1",
+  "title": "MNQ-C1 native parity on development data",
+  "strategy_id": "TF-NATIVE-MNQ-C1-DEV-PARITY-v1",
+  "candidate": "TF-TRADEFIRST-MNQ-C1-v1",
+  "pine": "tradingview/pine/arca_mnq_c1_native_v1.pine",
+  "question": "Does the Pine port reproduce Arca's saved MNQ-C1 development trades, contract by contract, at 1 and 3 ticks?",
+  "arca_results": "reports/futures/trade_first/micro_extension_v1/results/MNQ/C1",
+  "arca_analysis": "/terminal#strategies/MNQ-C1",
+  "timeframe": "1",
+  "chart": "Standard candles, 1 minute, Electronic trading hours session, America/New_York or exchange time zone",
+  "properties": {
+    "Initial capital": "50000 USD",
+    "Order size": "Fixed, 1 (the script sets each order's quantity)",
+    "Pyramiding": "0",
+    "Commission": "0.61 USD per contract (per side, 1.22 round trip)",
+    "Verify price for limit orders": "1 tick",
+    "Slippage": "1 tick for base, 3 ticks for stress",
+    "Margin long and short": "0%",
+    "Recalculate after order is filled": "Off",
+    "Recalculate on every tick": "Off",
+    "Fill orders on bar close": "Off",
+    "Bar Magnifier": "Off. The engine assumes stop before target within a minute; the magnifier would not",
+    "Deep Backtesting": "On, 2025-03-17 to 2026-01-02 for every run. The script trades only its own contract's sessions"
+  },
+  "scenarios": {
+    "base": {
+      "slippage": 1,
+      "results": "slip1"
+    },
+    "stress": {
+      "slippage": 3,
+      "results": "slip3"
+    }
+  },
+  "evaluation": {
+    "first": 20250414,
+    "last": 20260102
+  },
+  "calendar": {
+    "excluded": "20250703,20250704,20251128,20251224",
+    "non_trade": "20250418,20250526,20250619,20250901,20251127,20251225,20260101"
+  },
+  "segments": [
+    {
+      "symbol": "CME_MINI:MNQM2025",
+      "contract": "MNQM5",
+      "start": 20250319,
+      "end": 20250616,
+      "roll": true,
+      "range": "2025-03-19 to 2025-06-16"
+    },
+    {
+      "symbol": "CME_MINI:MNQU2025",
+      "contract": "MNQU5",
+      "start": 20250617,
+      "end": 20250916,
+      "roll": true,
+      "range": "2025-06-17 to 2025-09-16"
+    },
+    {
+      "symbol": "CME_MINI:MNQZ2025",
+      "contract": "MNQZ5",
+      "start": 20250917,
+      "end": 20251215,
+      "roll": true,
+      "range": "2025-09-17 to 2025-12-15"
+    },
+    {
+      "symbol": "CME_MINI:MNQH2026",
+      "contract": "MNQH6",
+      "start": 20251216,
+      "end": 20260102,
+      "roll": true,
+      "range": "2025-12-16 to 2026-01-02"
+    }
+  ],
+  "rules": {
+    "signal": "5-minute bars built from regular-hours minutes. Long when a bar's low is at least one tick below the previous scheduled session's regular-hours low and it closes at least one tick above it; short is the mirror. Bars ending 09:50 to 11:30 ET, the fourth bar or later, with ATR14 valid",
+    "warm_up": "ATR14 is ewm(alpha 1/14) of the 5-minute true range, seeded with the first bar and reset at each contract's first selected session; valid after 14 bars. Trading starts at the first evaluation session",
+    "entry": "Market at the next minute's open plus slippage. The engine would cancel if that price is beyond close plus 0.25 ATR or not beyond the stop; the port counts these as IOC deviations",
+    "stop": "One tick beyond the signal bar's extreme, or the account floor's price if tighter",
+    "target": "2R from the actual fill, needing a one-tick trade-through",
+    "exit": "Flat at the 15:55 open. Two trades a day, one position, no entry on a roll day",
+    "sizing": "Risk cap min($250, 0.5% of equity, $500 + day P&L, equity - floor - $100) divided by (limit-to-stop distance + 3 ticks) x $2 + $1.22, at most 10 contracts and 1% of the signal bar's volume",
+    "account": "End-of-day trailing $2,000 floor, $500 daily lock, permanent stop after a breach"
+  },
+  "known_differences": [
+    "N1: the target cannot be active inside the entry minute, because Pine does not know the fill price until that minute closes. 4 of 115 saved trades reached target inside their entry minute",
+    "N2: an entry the engine would cancel (IOC) is filled and then closed at the next open. 0 of 115 saved trades were cancelled this way",
+    "N3: TradingView's intrabar order assumption replaces the engine's stop-first rule when stop and target fall in the same minute. 0 of 115 saved trades were ambiguous",
+    "N4: TradingView's bars and volumes are not Massive's. Small price or volume differences can change signals, fills and size",
+    "N5: each contract runs separately. Account state is carried by typing the previous segment's table values into the inputs",
+    "N6: each run starts from Arca's saved account state for that contract, so the runs check parity contract by contract, not a chained native account"
+  ],
+  "setup": [
+    "Pine Editor: open a new strategy, replace everything with Arca's source, save it as \"Arca C1 native v1\".",
+    "Open a 1-minute chart of CME_MINI:MNQM2025 with Electronic trading hours, and add the script to it.",
+    "Strategy settings, Properties: confirm the values in the settings table. They come from the script, so only Slippage ever changes.",
+    "Strategy Tester: turn on Deep Backtesting and set 2025-03-17 to 2026-01-02. It stays set for all eight runs.",
+    "Strategy Tester, List of trades: open the column settings and turn on Signal. The top trade's Entry row then shows Arca's receipt.",
+    "Run the four base runs first, then change Slippage to 3 and run the four stress runs."
+  ]
+}

@@ -1,0 +1,39 @@
+{
+ "id": "ARCA-RESEARCH-ADMISSION-GATES-v1",
+ "adopted": "2026-11-13",
+ "approval": "Owner, 2026-11-13: 'Yes, adopt both' (the economic pass mark of ARCA-EDGE-ANATOMY-v1 and the signal-first gate of ARCA-SIGNAL-INFO-SCREEN-v1)",
+ "doc": "docs/research/RESEARCH_ADMISSION_GATES_v1.md",
+ "scope": "Every new strategy spec registered from 2026-11-13. Frozen evaluations already running (MNQ-C1 forward paper, the M2K prospective shadow, ThesisIQ forecasts) continue under their frozen protocols. Nothing is applied retroactively to change a recorded verdict.",
+ "stage_0_signal_gate": {
+  "when": "before any costed trial of a new entry rule",
+  "measure": "frictionless forward move after each signal, m_h = direction x (price at signal time + h - reference close) / unit",
+  "unit": "the signal's own stop distance; planned risk in points when the rule has no stop",
+  "horizons_max": 5,
+  "test_A": "mean m_h > 0, session-cluster bootstrap, one-sided",
+  "test_B": "mean m_h minus the mean of matched random entries: same session, same direction, same unit, random times at or after the signal only (a causal null)",
+  "replications_min_per_hypothesis": 40,
+  "multiplicity": "Holm over every horizon x test",
+  "pass": {"min_mean_r": 0.15, "max_holm_p": 0.05},
+  "after_pass": "the exit may be designed for a passing horizon only, and the costed trial must run on data the screen did not use"
+ },
+ "stage_1_pass_mark": {
+  "applies_to": "the PRIMARY arm of a costed trial, in addition to the spec's own statistical verdict",
+  "gates": {
+   "net_r_min": 0.10,
+   "stress_3_tick_net_r_min": 0.05,
+   "gross_r_min": 0.15,
+   "mean_over_sd_min": 0.10,
+   "positive_year_share_min": 0.75,
+   "year_min_trades": 20,
+   "drawdown_over_annual_net_max": 1.0,
+   "drawdown_inside_account_limit": true,
+   "best_5pct_share_of_net_max": 0.5,
+   "trades_a_year_min": 25,
+   "capacity_contracts": 3,
+   "capacity_stress_net_r_min": 0.05,
+   "capacity_volume_share_max": 0.01
+  },
+  "missing_input": "fails closed: a gate that cannot be evaluated is not passed"
+ },
+ "promotion": "A result may be proposed for validation or forward paper only if it passes stage 1 and its spec's statistical verdict. A pass on a consumed window is development evidence only."
+}

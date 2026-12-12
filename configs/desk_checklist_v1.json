@@ -1,0 +1,45 @@
+{
+ "id": "ARCA-DESK-CHECKLIST-v1",
+ "status": "ACTIVE for src/desk/setup_checklist.py (Stage D, owner-approved 2026-11-23)",
+ "label": "Discretionary checklist built from the owner's manual observations. Not validated; counts are not probabilities and imply no edge.",
+ "max_observation_age_minutes": 15,
+ "desk_window_et": ["09:45", "15:45"],
+ "opening_range_minutes": 15,
+ "event_block_minutes": 15,
+ "high_impact_events": ["CPI", "Consumer Price", "PPI", "Producer Price", "Nonfarm", "Non-Farm", "Payroll", "Unemployment Rate",
+                        "FOMC", "Federal Funds", "Interest Rate Decision", "Powell", "Beige Book", "GDP", "PCE",
+                        "Personal Consumption", "Retail Sales", "ISM", "JOLTS", "Jobless Claims"],
+ "high_impact_note": "Webull's calendar has no importance field (observed 2026-11-24), so an event counts as high-impact if is_fed_related is true or its event_name contains one of these phrases. The owner may edit this list",
+ "rvol_bands": {"light_below": 1.0, "elevated_from": 1.5},
+ "observations": {
+  "qqq_last": "QQQ last price",
+  "qqq_prior_high": "QQQ prior regular-session high",
+  "qqq_prior_low": "QQQ prior regular-session low",
+  "qqq_vwap": "QQQ session VWAP",
+  "qqq_or_high": "QQQ opening-range high (first 15 minutes)",
+  "qqq_or_low": "QQQ opening-range low (first 15 minutes)",
+  "qqq_rvol": "QQQ relative volume (owner's chart reading)",
+  "trend": "owner's trend read: uptrend, downtrend or range",
+  "event_within_block": "a scheduled high-impact release (e.g. FOMC, CPI) within event_block_minutes: yes or no"
+ },
+ "items": [
+  {"id": "PRIOR_DAY", "needs": ["qqq_last", "qqq_prior_high", "qqq_prior_low"], "required": true, "directional": true},
+  {"id": "VWAP", "needs": ["qqq_last", "qqq_vwap"], "required": true, "directional": true},
+  {"id": "OPENING_RANGE", "needs": ["qqq_last", "qqq_or_high", "qqq_or_low"], "required": true, "directional": true},
+  {"id": "TREND", "needs": ["trend"], "required": true, "directional": true},
+  {"id": "RVOL", "needs": ["qqq_rvol"], "required": false, "directional": false},
+  {"id": "EVENT_RISK", "needs": ["event_within_block"], "required": true, "directional": false}
+ ],
+ "exposure": {
+  "TQQQ long_call": "bullish",
+  "TQQQ long_put": "bearish",
+  "SQQQ long_call": "bearish",
+  "SQQQ long_put": "bullish"
+ },
+ "blocks": [
+  "outside the desk window (09:45-15:45 ET, weekdays)",
+  "scheduled high-impact event within event_block_minutes",
+  "risk check not WITHIN_BUDGET (when supplied)",
+  "option quote REJECTED (when supplied)"
+ ]
+}

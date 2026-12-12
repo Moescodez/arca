@@ -1,0 +1,164 @@
+//@version=6
+// ARCA LEVELS HISTORY EXPORT v4: the zone rules of "Arca levels v2" (version 2.0) / src/research/level_atlas_v2.py,
+// owner rulings 2026-11-30 (docs/research/DEFINITIONS_v2.md):
+//   - item 13: a swing joins a zone only if all its rejections stay within 0.25 ATR of each other;
+//   - item 4: the STALE clock counts sessions on 4h and weekly bars on 1W (a weekly level lasts 120 weeks untouched);
+//   - item 15: a CANDIDATE closed through by 0.25 ATR beyond its far edge is retired.
+// Run on the chart's own timeframe (4h: 5/5 pivots; 1W: 2/2), on TradingView's long QQQ history, server-side through
+// the connector. One run gives three tables on the last bars (row k from the end is entry k):
+//   A) the seed: ACTIVE and CANDIDATE zones (top >= minTop) on the last bar before cutoff A, with ages;
+//   B) the parity snapshot: the same at cutoff B (inside the owned window, for comparison with Python);
+//   S) seam pivots of seed A: swings with pivot index q = -R..L-1 relative to the first bar after cutoff A, which Python
+//      cannot find because their window straddles its first bar (q, side +1 high / -1 low, price, ATR14 at the pivot).
+indicator("Arca levels history export v4", overlay=false)
+cutoff  = input.time(timestamp("2024-11-04T00:00:00-05:00"), "Seed cutoff A (exclusive)")
+cutoffB = input.time(timestamp("2026-08-03T00:00:00-04:00"), "Parity cutoff B (exclusive)")
+L = input.int(5, "Pivot left"), R = input.int(5, "Pivot right")
+STALE  = input.int(120, "Retire after N clock units untouched (4h sessions, 1W weekly bars)")
+minTop = input.float(380.0, "Export only zones with top >= (QQQ stayed above 402 in the study window)")
+// Packed zone record: [top, bottom, role(+1 S / -1 R), flipped, rejections, state(0 cand / 1 active / 2 retired), activation yyyymmdd,
+//                      bars since last rejection, clock units since last touch]
+int REC = 9
+// STALE clock: 1 per new date on intraday bars, 1 per bar on weekly (owner 2026-11-30).
+int nSess = timeframe.isweekly ? 1 : (ta.change(time("D")) != 0 ? 1 : 0)
+
+zones(int L, int R, int nS) =>
+    var array<float> z = array.new<float>()
+    var array<int> lastRej = array.new<int>()
+    var array<int> lastTouch = array.new<int>()
+    var int sess = 0
+    sess += nS
+    a = ta.atr(14)
+    n = array.size(z) / REC
+    // 1) breaks and touches on this bar's close
+    if not na(a) and n > 0
+        for k = 0 to n - 1
+            int o = k * REC
+            float top = array.get(z, o), float bot = array.get(z, o + 1), float role = array.get(z, o + 2)
+            bool up = close >= top + 0.25 * a
+            bool dn = close <= bot - 0.25 * a
+            if array.get(z, o + 5) == 0
+                if (role == -1 and up) or (role == 1 and dn)
+                    array.set(z, o + 5, 2)          // item 15: a broken candidate retires
+            else if array.get(z, o + 5) == 1
+                if low <= top and high >= bot
+                    array.set(lastTouch, k, sess)
+                if (role == -1 and up) or (role == 1 and dn)
+                    if array.get(z, o + 3) == 1
+                        array.set(z, o + 5, 2)
+                    else
+                        array.set(z, o + 3, 1)
+                        array.set(z, o + 2, up ? 1 : -1)
+                else if sess - array.get(lastTouch, k) > STALE
+                    array.set(z, o + 5, 2)
+    // 2) pivots confirmed on this bar
+    ph = ta.pivothigh(high, L, R)
+    pl = ta.pivotlow(low, L, R)
+    float aP = a[R]
+    int p = bar_index - R
+    for side = 0 to 1
+        float price = side == 0 ? ph : pl
+        if not na(price) and not na(aP)
+            float role = side == 0 ? -1 : 1
+            float tol = 0.25 * aP
+            int match = -1
+            n2 = array.size(z) / REC
+            if n2 > 0
+                for k = 0 to n2 - 1
+                    int o = k * REC
+                    if match == -1 and array.get(z, o + 5) != 2 and array.get(z, o + 2) == role and array.get(z, o + 3) == 0
+                        if math.max(array.get(z, o), price) - math.min(array.get(z, o + 1), price) <= tol and p - array.get(lastRej, k) >= 5
+                            match := k
+            if match == -1
+                array.push(z, price), array.push(z, price), array.push(z, role), array.push(z, 0), array.push(z, 1), array.push(z, 0), array.push(z, 0), array.push(z, 0), array.push(z, 0)
+                array.push(lastRej, p), array.push(lastTouch, sess)
+            else
+                int o = match * REC
+                array.set(z, o, math.max(array.get(z, o), price))
+                array.set(z, o + 1, math.min(array.get(z, o + 1), price))
+                array.set(z, o + 4, array.get(z, o + 4) + 1)
+                if array.get(z, o + 5) == 0 and array.get(z, o + 4) >= 2
+                    array.set(z, o + 5, 1)
+                    array.set(z, o + 6, year(time, syminfo.timezone) * 10000 + month(time, syminfo.timezone) * 100 + dayofmonth(time, syminfo.timezone))
+                array.set(lastRej, match, p)
+                array.set(lastTouch, match, sess)
+    n3 = array.size(z) / REC
+    if n3 > 0
+        for k = 0 to n3 - 1
+            array.set(z, k * REC + 7, bar_index - array.get(lastRej, k))
+            array.set(z, k * REC + 8, sess - array.get(lastTouch, k))
+    array.copy(z)
+
+takeSnap(array<float> zz) =>
+    array<float> s = array.new<float>()
+    n = array.size(zz) / REC
+    if n > 0
+        for k = 0 to n - 1
+            if array.get(zz, k * REC + 5) != 2 and array.get(zz, k * REC) >= minTop
+                for f = 0 to REC - 1
+                    array.push(s, array.get(zz, k * REC + f))
+    s
+
+zz = zones(L, R, nSess)
+float atrNow = ta.atr(14)
+var array<float> snapA = array.new<float>()
+var array<float> snapB = array.new<float>()
+var float atrA = na
+var float atrB = na
+var int sIdx = na          // bar index of the seed snapshot bar (last bar before cutoff A)
+if time < cutoff
+    snapA := takeSnap(zz)
+    atrA := atrNow
+    sIdx := bar_index
+if time < cutoffB
+    snapB := takeSnap(zz)
+    atrB := atrNow
+
+// Seam pivots of seed A, recorded as they are confirmed (after cutoff A); same pivot and ATR series as zones()
+var array<float> seam = array.new<float>()
+float sph = ta.pivothigh(high, L, R)
+float spl = ta.pivotlow(low, L, R)
+float sa = ta.atr(14)[R]
+if time >= cutoff and not na(sIdx) and not na(sa)
+    int q = bar_index - R - (sIdx + 1)
+    if q >= -R and q <= L - 1
+        if not na(sph)
+            array.push(seam, q), array.push(seam, 1), array.push(seam, sph), array.push(seam, sa)
+        if not na(spl)
+            array.push(seam, q), array.push(seam, -1), array.push(seam, spl), array.push(seam, sa)
+
+int nA = array.size(snapA) / REC
+int nB = array.size(snapB) / REC
+int nS = array.size(seam) / 4
+int kk = last_bar_index - bar_index
+f(array<float> s, int n, int k, int fld, bool after) =>
+    after and k < n ? array.get(s, k * REC + fld) : na
+bool aftA = time >= cutoff
+bool aftB = time >= cutoffB
+plot(f(snapA, nA, kk, 0, aftA), "A_top")
+plot(f(snapA, nA, kk, 1, aftA), "A_bottom")
+plot(f(snapA, nA, kk, 2, aftA), "A_role")
+plot(f(snapA, nA, kk, 3, aftA), "A_flipped")
+plot(f(snapA, nA, kk, 4, aftA), "A_rejections")
+plot(f(snapA, nA, kk, 5, aftA), "A_state")
+plot(f(snapA, nA, kk, 6, aftA), "A_active_yyyymmdd")
+plot(f(snapA, nA, kk, 7, aftA), "A_bars_since_last_rejection")
+plot(f(snapA, nA, kk, 8, aftA), "A_clock_since_last_touch")
+plot(f(snapB, nB, kk, 0, aftB), "B_top")
+plot(f(snapB, nB, kk, 1, aftB), "B_bottom")
+plot(f(snapB, nB, kk, 2, aftB), "B_role")
+plot(f(snapB, nB, kk, 3, aftB), "B_flipped")
+plot(f(snapB, nB, kk, 4, aftB), "B_rejections")
+plot(f(snapB, nB, kk, 5, aftB), "B_state")
+plot(f(snapB, nB, kk, 6, aftB), "B_active_yyyymmdd")
+plot(f(snapB, nB, kk, 7, aftB), "B_bars_since_last_rejection")
+plot(f(snapB, nB, kk, 8, aftB), "B_clock_since_last_touch")
+plot(kk < nS ? array.get(seam, kk * 4) : na, "S_q")
+plot(kk < nS ? array.get(seam, kk * 4 + 1) : na, "S_side")
+plot(kk < nS ? array.get(seam, kk * 4 + 2) : na, "S_price")
+plot(kk < nS ? array.get(seam, kk * 4 + 3) : na, "S_atr")
+plot(nA, "A_zones")
+plot(nB, "B_zones")
+plot(nS, "S_pivots")
+plot(aftA ? atrA : na, "A_atr14_at_snapshot")
+plot(aftB ? atrB : na, "B_atr14_at_snapshot")

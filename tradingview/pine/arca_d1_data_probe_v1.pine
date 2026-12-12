@@ -1,0 +1,60 @@
+//@version=6
+strategy("ARCA D1 data probe", overlay=true, pyramiding=500, initial_capital=1000000, default_qty_type=strategy.fixed, default_qty_value=1)
+// Engineering data check only (no rule outcomes): daily depth, roll jumps (raw vs back-adjusted), open-vs-prior-close gaps.
+padj = input.bool(true, "Compare with back-adjusted series")
+pS = input.int(20221101, "Protected from (yyyymmdd)")
+pE = input.int(20241031, "Protected to (yyyymmdd)")
+p2 = input.int(20260105, "Protected from (open-ended)")
+ET = "America/New_York"
+d8 = year(time, ET) * 10000 + month(time, ET) * 100 + dayofmonth(time, ET)
+prot = (d8 >= pS and d8 <= pE) or d8 >= p2
+[ac, ao] = request.security(ticker.modify(syminfo.tickerid, backadjustment = backadjustment.on), timeframe.period, [close, open], lookahead = barmerge.lookahead_off)
+atr = ta.atr(20)[1]
+spread = close - ac
+jump = spread - spread[1]
+gap = math.abs(open - close[1])
+var ctr = array.new_int(1, 0)
+emit(string s) =>
+    array.set(ctr, 0, array.get(ctr, 0) + 1)
+    strategy.entry("R" + str.tostring(array.get(ctr, 0)), strategy.long, qty = 1, comment = s)
+if strategy.position_size > 0
+    strategy.close_all()
+var int yr = na
+var int nb = 0
+var int np = 0
+var int rolls = 0
+var float rj = 0.0
+var float rjMax = 0.0
+var int g05 = 0
+var int g1 = 0
+var float gMax = 0.0
+var bool first = true
+if first
+    first := false
+    emit("D1|F|" + str.format_time(time, "yyyyMMdd", ET) + "|adj=" + str.tostring(not na(ac)) + "|E")
+y = year(time, ET)
+if not na(yr) and y != yr
+    emit("D1|" + str.tostring(yr) + "|nb=" + str.tostring(nb) + "|p=" + str.tostring(np) + "|r=" + str.tostring(rolls) + "|rj=" + str.tostring(rolls > 0 ? rj / rolls : 0, "#.##") + "|rm=" + str.tostring(rjMax, "#.##") + "|E")
+    emit("D1|" + str.tostring(yr) + "|g05=" + str.tostring(g05) + "|g1=" + str.tostring(g1) + "|gm=" + str.tostring(gMax, "#.##") + "|E")
+    nb := 0
+    np := 0
+    rolls := 0
+    rj := 0.0
+    rjMax := 0.0
+    g05 := 0
+    g1 := 0
+    gMax := 0.0
+yr := y
+nb += 1
+if prot
+    np += 1
+else if not na(atr) and atr > 0
+    if not na(jump) and math.abs(jump) > syminfo.mintick / 2
+        rolls += 1
+        rj += math.abs(jump) / atr
+        rjMax := math.max(rjMax, math.abs(jump) / atr)
+    if not na(close[1])
+        a = gap / atr
+        g05 += a >= 0.5 ? 1 : 0
+        g1 += a >= 1.0 ? 1 : 0
+        gMax := math.max(gMax, a)

@@ -1,0 +1,120 @@
+//@version=6
+// ARCA LEVELS v1: the owner's support/resistance definition (docs/research/DEFINITIONS_v1.md), the same rules as
+// src/research/level_atlas.py:
+//   - swing highs and lows on 4h (5/5 pivots) and weekly (2/2 pivots);
+//   - swings within 0.25 ATR(14) of a zone, at least 5 bars apart, join it, and 2 rejections make it ACTIVE;
+//   - a candle close 0.25 ATR beyond the far edge breaks it, and resistance becomes support (role reversal) and vice
+//     versa; a flipped zone broken back is retired;
+//   - an active zone untouched for 120 sessions is retired.
+// It draws the active zones as rays: red is resistance, green is support, dashed means flipped.
+// Computed on 4h and weekly bars through request.security (no look-ahead), so the rays are the same on any chart
+// timeframe.
+indicator("Arca levels v1", overlay=true, max_lines_count=200, max_labels_count=200)
+show4h = input.bool(true, "4h levels")
+showW  = input.bool(true, "Weekly levels")
+STALE  = input.int(120, "Retire after N sessions untouched")
+
+// Packed zone record: [top, bottom, role(+1 support / -1 resistance), flipped(0/1), rejections, state(0 cand / 1 active / 2 retired)]
+int REC = 6
+zones(int L, int R) =>
+    var array<float> z = array.new<float>()
+    var array<int> lastRej = array.new<int>()
+    var array<int> lastTouch = array.new<int>()
+    var int sess = 0
+    if ta.change(time("D")) != 0
+        sess += 1
+    a = ta.atr(14)
+    n = array.size(z) / REC
+    // 1) breaks and touches on this bar's close
+    if not na(a) and n > 0
+        for k = 0 to n - 1
+            int o = k * REC
+            if array.get(z, o + 5) == 1
+                float top = array.get(z, o), float bot = array.get(z, o + 1), float role = array.get(z, o + 2)
+                if low <= top and high >= bot
+                    array.set(lastTouch, k, sess)
+                bool up = close >= top + 0.25 * a
+                bool dn = close <= bot - 0.25 * a
+                if (role == -1 and up) or (role == 1 and dn)
+                    if array.get(z, o + 3) == 1
+                        array.set(z, o + 5, 2)
+                    else
+                        array.set(z, o + 3, 1)
+                        array.set(z, o + 2, up ? 1 : -1)
+                else if sess - array.get(lastTouch, k) > STALE
+                    array.set(z, o + 5, 2)
+    // 2) pivots confirmed on this bar
+    ph = ta.pivothigh(high, L, R)
+    pl = ta.pivotlow(low, L, R)
+    float aP = a[R]
+    int p = bar_index - R
+    for side = 0 to 1
+        float price = side == 0 ? ph : pl
+        if not na(price) and not na(aP)
+            float role = side == 0 ? -1 : 1
+            float tol = 0.25 * aP
+            int match = -1
+            n2 = array.size(z) / REC
+            if n2 > 0
+                for k = 0 to n2 - 1
+                    int o = k * REC
+                    if match == -1 and array.get(z, o + 5) != 2 and array.get(z, o + 2) == role and array.get(z, o + 3) == 0
+                        if price >= array.get(z, o + 1) - tol and price <= array.get(z, o) + tol and p - array.get(lastRej, k) >= 5
+                            match := k
+            if match == -1
+                array.push(z, price), array.push(z, price), array.push(z, role), array.push(z, 0), array.push(z, 1), array.push(z, 0)
+                array.push(lastRej, p), array.push(lastTouch, sess)
+            else
+                int o = match * REC
+                array.set(z, o, math.max(array.get(z, o), price))
+                array.set(z, o + 1, math.min(array.get(z, o + 1), price))
+                array.set(z, o + 4, array.get(z, o + 4) + 1)
+                if array.get(z, o + 5) == 0 and array.get(z, o + 4) >= 2
+                    array.set(z, o + 5, 1)
+                array.set(lastRej, match, p)
+                array.set(lastTouch, match, sess)
+    // Return only the ACTIVE zones. request.security keeps every bar's returned array, so returning all candidates
+    // exceeded TradingView's memory limit on a 4h chart with long history (fix 2026-11-29, version 3.0). Rules unchanged.
+    array<float> act = array.new<float>()
+    n4 = array.size(z) / REC
+    if n4 > 0
+        for k = 0 to n4 - 1
+            if array.get(z, k * REC + 5) == 1
+                for f = 0 to REC - 1
+                    array.push(act, array.get(z, k * REC + f))
+    act
+
+// A chart above 4h (daily, weekly) cannot request 4h bars with request.security, so 4h levels are drawn only on charts
+// of 4h or lower. (Fix 2026-11-29: on the weekly chart the 4h request raised a runtime error.)
+bool lowEnough = timeframe.in_seconds() <= 14400
+string tf4 = lowEnough ? "240" : timeframe.period
+z4 = request.security(syminfo.tickerid, tf4, zones(5, 5), lookahead=barmerge.lookahead_off)
+zW = request.security(syminfo.tickerid, "W", zones(2, 2), lookahead=barmerge.lookahead_off)
+
+var array<line> drawn = array.new<line>()
+var array<label> tags = array.new<label>()
+drawSet(array<float> z, string tf) =>
+    n = array.size(z) / REC
+    if n > 0
+        for k = 0 to n - 1
+            int o = k * REC
+            if array.get(z, o + 5) == 1
+                float top = array.get(z, o), float bot = array.get(z, o + 1)
+                bool sup = array.get(z, o + 2) == 1
+                bool flip = array.get(z, o + 3) == 1
+                color c = sup ? color.new(color.green, 0) : color.new(color.red, 0)
+                float y = (top + bot) / 2
+                array.push(drawn, line.new(bar_index - 1, y, bar_index, y, extend=extend.right, color=c, width=tf == "W" ? 3 : 1, style=flip ? line.style_dashed : line.style_solid))
+                array.push(tags, label.new(bar_index, y, tf + (sup ? " S" : " R") + (flip ? " flipped" : "") + " x" + str.tostring(array.get(z, o + 4), "#"), style=label.style_none, textcolor=c, size=size.small))
+
+if barstate.islast
+    for l in drawn
+        line.delete(l)
+    for t in tags
+        label.delete(t)
+    array.clear(drawn)
+    array.clear(tags)
+    if show4h and lowEnough
+        drawSet(z4, "4h")
+    if showW
+        drawSet(zW, "W")

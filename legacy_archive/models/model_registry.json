@@ -1,0 +1,84 @@
+{
+  "production": null,
+  "candidates": [
+    {
+      "filename": "rf_20260525_153716.pkl",
+      "path": "<repo root>/models/rf_20260525_153716.pkl",
+      "created_at": "2026-05-25T15:37:25.669874",
+      "metrics": {
+        "sharpe": -2.13,
+        "accuracy": 0.478,
+        "trades_simulated": 272
+      }
+    },
+    {
+      "filename": "rf_20260525_153853.pkl",
+      "path": "<repo root>/models/rf_20260525_153853.pkl",
+      "created_at": "2026-05-25T15:39:03.412845",
+      "metrics": {
+        "sharpe": -1.95,
+        "accuracy": 0.481,
+        "trades_simulated": 270
+      }
+    },
+    {
+      "filename": "rf_20260526_002924.pkl",
+      "path": "<repo root>/models/rf_20260526_002924.pkl",
+      "created_at": "2026-05-26T00:29:34.020537",
+      "metrics": {
+        "sharpe": -2.09,
+        "accuracy": 0.48,
+        "trades_simulated": 271
+      }
+    }
+  ],
+  "metrics": {
+    "rf_20260525_153716.pkl": {
+      "sharpe": -2.13,
+      "accuracy": 0.478,
+      "trades_simulated": 272
+    },
+    "rf_20260525_153853.pkl": {
+      "sharpe": -1.95,
+      "accuracy": 0.481,
+      "trades_simulated": 270
+    },
+    "rf_20260526_002924.pkl": {
+      "sharpe": -2.09,
+      "accuracy": 0.48,
+      "trades_simulated": 271
+    }
+  },
+  "history": [
+    {
+      "filename": "rf_20260525_153716.pkl",
+      "path": "<repo root>/models/rf_20260525_153716.pkl",
+      "created_at": "2026-05-25T15:37:25.669874",
+      "metrics": {
+        "sharpe": -2.13,
+        "accuracy": 0.478,
+        "trades_simulated": 272
+      }
+    },
+    {
+      "filename": "rf_20260525_153853.pkl",
+      "path": "<repo root>/models/rf_20260525_153853.pkl",
+      "created_at": "2026-05-25T15:39:03.412845",
+      "metrics": {
+        "sharpe": -1.95,
+        "accuracy": 0.481,
+        "trades_simulated": 270
+      }
+    },
+    {
+      "filename": "rf_20260526_002924.pkl",
+      "path": "<repo root>/models/rf_20260526_002924.pkl",
+      "created_at": "2026-05-26T00:29:34.020537",
+      "metrics": {
+        "sharpe": -2.09,
+        "accuracy": 0.48,
+        "trades_simulated": 271
+      }
+    }
+  ]
+}

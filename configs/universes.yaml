@@ -1,0 +1,119 @@
+# ThesisIQ — research universe definitions (FULL TERMINAL)
+# Research-only. Tickers are scanned with rate-limit aware batching.
+
+edge_universe_keys:
+  - core_research
+  - active_trading
+  - volatility_sandbox
+
+edge_labels:
+  - Core Research Candidate
+  - Active Trading Candidate
+  - Volatility Sandbox Candidate
+  - Study Candidate
+  - Blocked Candidate
+  - Data Missing
+  - Manual Review Required
+
+universes:
+  core_research:
+    label: Core Research
+    description: Low-stress, liquid, high-quality names for serious study
+    intended_use: Long-form thesis research on liquid mega-cap and index proxies
+    risk_level: low
+    required_confirmation: confluence + risk plan + backtest sample review
+    max_position_risk_note: Research sizing only — manual review required before any capital allocation
+    allowed_labels:
+      - Core Research Candidate
+      - Study Candidate
+      - Watchlist Candidate
+      - Blocked Candidate
+      - Data Missing
+      - Manual Review Required
+    warning_text: Core research focuses on liquid names with complete evidence desks.
+    tickers: [SPY, QQQ, IWM, SMH, NVDA, AMD, META, MSFT, AAPL, GOOGL, AMZN, PLTR, UNH]
+
+  active_trading:
+    label: Active Trading Research
+    description: Liquid names with enough movement for short-term technical research
+    intended_use: Short-horizon setup review with stricter freshness requirements
+    risk_level: moderate
+    required_confirmation: pattern QA + risk plan + backtest tendency review
+    max_position_risk_note: Active setups require journal validation — not auto-promoted
+    allowed_labels:
+      - Active Trading Candidate
+      - Study Candidate
+      - Watchlist Candidate
+      - Blocked Candidate
+      - Data Missing
+      - Manual Review Required
+    warning_text: Movement-rich names still require manual review and journal validation.
+    tickers: [SPY, QQQ, IWM, SMH, NVDA, AMD, TSLA, META, PLTR, COIN, AVGO, SOXL]
+
+  volatility_sandbox:
+    label: Volatility Sandbox
+    description: High-risk, high-volatility study bucket — not normal candidates
+    intended_use: Controlled study of leveraged and high-beta names only
+    risk_level: high
+    required_confirmation: journal + backtest + spread/liquidity evidence required
+    max_position_risk_note: Smaller size required — slippage/spread warning — journal required
+    allowed_labels:
+      - Volatility Sandbox Candidate
+      - Study Candidate
+      - Manual Review Required
+      - Blocked Candidate
+      - Data Missing
+    warning_text: >-
+      High Risk · Smaller Size Required · Slippage/Spread Warning · Journal Required ·
+      Backtest Required. Sandbox names cannot appear as Core Research Candidate.
+    tickers: [SOXL, SOXS, TQQQ, SQQQ, COIN, TSLA, PLTR]
+
+  core_watchlist:
+    label: Core Watchlist
+    description: Primary demo and strategy-match tickers
+    tickers: [PLTR, AMD, NVDA, META, TSLA]
+
+  core_etfs:
+    label: Core ETFs
+    description: Broad market and sector ETF research set
+    tickers: [SPY, QQQ, SMH, SOXL, SOXS, IWM, DIA]
+
+  semiconductor:
+    label: Semiconductor Universe
+    description: SOXL-style semiconductor leaders
+    tickers: [AMD, NVDA, AVGO, INTC, QCOM, MU, AMAT, LRCX, KLAC, MRVL, ON, TXN, ASML, TSM]
+
+  ai_infrastructure:
+    label: AI Infrastructure
+    description: AI/software infrastructure research names
+    tickers: [NVDA, AMD, PLTR, MSFT, GOOGL, META, ORCL, AVGO, ANET, DELL]
+
+  high_volatility:
+    label: High Volatility
+    description: Higher-volatility research watch (manual review required)
+    tickers: [SOXL, TSLA, COIN, PLTR, MARA, SMCI, ARM]
+
+  mega_cap_tech:
+    label: Mega-Cap Tech
+    description: Large-cap technology research set
+    tickers: [AAPL, MSFT, GOOGL, GOOG, AMZN, META, NVDA, TSLA, AMD, NFLX, ORCL, CRM, ADBE, INTC]
+
+  nasdaq100_sample:
+    label: Nasdaq 100 (sample)
+    description: Representative Nasdaq 100 subset — expand via universe-refresh when needed
+    tickers: [AAPL, MSFT, NVDA, AMZN, META, GOOGL, TSLA, AVGO, COST, NFLX, AMD, PEP, CSCO, ADBE, QCOM, TXN, INTU, AMAT, ISRG, BKNG]
+
+  sp500_sample:
+    label: S&P 500 (sample)
+    description: Representative S&P 500 subset for batch scans
+    tickers: [AAPL, MSFT, NVDA, AMZN, META, GOOGL, BRK-B, JPM, V, UNH, XOM, JNJ, PG, MA, HD, CVX, MRK, LLY, PEP, KO]
+
+  custom_watchlist:
+    label: Custom Watchlist
+    description: User-defined list — edit tickers below or override via data/universes/custom_watchlist.json
+    tickers: [PLTR, AMD, NVDA, META, TSLA, COIN, UNH]
+
+batching:
+  default_batch_size: 5
+  delay_seconds_between_batches: 1.5
+  max_tickers_per_safe_scan: 25

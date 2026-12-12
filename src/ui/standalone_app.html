@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#080b12">
+  <meta name="description" content="ARCA standalone research command center">
+  <title>ARCA</title>
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="icon" href="/static/icons/icon-192.svg">
+  <link rel="stylesheet" href="/static/standalone_app.css?v=5">
+  <script src="/static/standalone_app.js?v=5" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Skip to workspace</a>
+  <header class="topbar">
+    <a class="brand" href="/app" aria-label="ARCA home">
+      <span class="brand-mark" aria-hidden="true">TF</span>
+      <span><strong>ARCA</strong><small>Research command</small></span>
+    </a>
+    <div class="ticker-control">
+      <label for="ticker">Ticker</label>
+      <input id="ticker" name="ticker" value="QQQ" maxlength="10" autocomplete="off" spellcheck="false">
+      <button id="ticker-apply" type="button">Load</button>
+    </div>
+    <div class="top-actions">
+      <a href="/research/futures">Run Research</a>
+      <span id="system-state" class="system-state" data-tone="idle">Connecting</span>
+      <button id="install-app" class="quiet" type="button" hidden>Install app</button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <nav class="primary-nav" aria-label="Primary">
+      <button class="nav-item active" data-view="nexus" aria-controls="nexus" aria-current="page">
+        <span aria-hidden="true">✦</span><span>FORGE</span>
+      </button>
+      <button class="nav-item" data-view="now" aria-controls="now">
+        <span aria-hidden="true">◉</span><span>Now</span>
+      </button>
+      <button class="nav-item" data-view="village" aria-controls="village">
+        <span aria-hidden="true">⌂</span><span>Village</span>
+      </button>
+      <button class="nav-item" data-view="evidence" aria-controls="evidence">
+        <span aria-hidden="true">◇</span><span>Evidence</span>
+      </button>
+    </nav>
+
+    <main id="workspace" tabindex="-1">
+      <section id="nexus" class="view active" aria-labelledby="nexus-title">
+        <div class="view-heading">
+          <div>
+            <p class="eyebrow">MAIN CHATBOT</p>
+            <h1 id="nexus-title">Ask FORGE</h1>
+            <p>One front door for research, evidence gaps, and next actions.</p>
+          </div>
+          <div class="nexus-presence" aria-hidden="true"><span></span></div>
+        </div>
+
+        <div id="chat-runtime" class="runtime-banner" role="status" aria-live="polite">
+          Checking the orchestration runtime…
+        </div>
+
+        <div id="conversation" class="conversation" aria-live="polite" aria-label="FORGE conversation">
+          <article class="message nexus-message">
+            <div class="avatar forge-avatar" aria-hidden="true"><img src="/static/forge-vp-avatar.png" alt="" width="34" height="34"></div>
+            <div>
+              <strong>FORGE</strong>
+              <p>I can coordinate your research agents when the AI runtime is connected. I will show unavailable states honestly and I cannot place trades.</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="prompt-row" aria-label="Suggested questions">
+          <button type="button" data-prompt="What is blocking this thesis from advancing?">What blocks advancement?</button>
+          <button type="button" data-prompt="Which evidence should we collect next, and why?">What should we test next?</button>
+          <button type="button" data-prompt="Summarize the strongest and weakest evidence for this ticker.">Summarize the evidence</button>
+        </div>
+
+        <form id="chat-form" class="composer">
+          <label class="sr-only" for="question">Ask FORGE</label>
+          <textarea id="question" name="question" maxlength="2000" rows="2" placeholder="Ask about the thesis, the gates, or what the agents should investigate…" required></textarea>
+          <button type="submit">Send</button>
+        </form>
+        <p class="fine-print">Research only. FORGE requires human approval for consequential actions and has no broker, credential, or order authority.</p>
+      </section>
+
+      <section id="now" class="view" aria-labelledby="now-title" hidden>
+        <div class="view-heading">
+          <div><p class="eyebrow">RIGHT NOW</p><h1 id="now-title">One clear status</h1><p>The gate result and the shortest path forward.</p></div>
+          <button class="quiet refresh" type="button">Refresh</button>
+        </div>
+        <div class="status-hero">
+          <div>
+            <span id="readiness-label" class="status-pill">LOADING</span>
+            <h2 id="readiness-copy">Reading verified evidence…</h2>
+            <p id="readiness-detail">No conclusion until the local evidence check finishes.</p>
+          </div>
+          <div class="gate-dial" aria-label="Evidence gates passed">
+            <strong id="gate-count">—</strong><span>gates</span>
+          </div>
+        </div>
+        <div class="simple-grid">
+          <article class="panel-card">
+            <p class="eyebrow">NEXT ACTIONS</p>
+            <ol id="next-actions" class="action-list"><li>Loading verified actions…</li></ol>
+          </article>
+          <article class="panel-card">
+            <p class="eyebrow">SYSTEMS</p>
+            <dl id="systems-list" class="compact-list"></dl>
+          </article>
+        </div>
+        <details class="disclosure"><summary>Show paper-research status</summary><div id="paper-status"></div></details>
+      </section>
+
+      <section id="village" class="view" aria-labelledby="village-title" hidden>
+        <div class="view-heading">
+          <div><p class="eyebrow">AGENT VILLAGE</p><h1 id="village-title">Who is working?</h1><p>Registered agents stay still. Only runtime-verified workers move.</p></div>
+          <button class="quiet refresh" type="button">Refresh</button>
+        </div>
+        <div class="village-summary">
+          <div><strong id="agent-total">0</strong><span>registered</span></div>
+          <div><strong id="agent-working">0</strong><span>working</span></div>
+          <div><strong id="job-queued">0</strong><span>queued jobs</span></div>
+        </div>
+        <p id="village-truth" class="runtime-banner">Loading the runtime snapshot…</p>
+        <article id="improvement-steward" class="steward-foundry" aria-labelledby="steward-title">
+          <div class="steward-head">
+            <div class="steward-identity">
+              <img src="/static/nexus-improvement-steward.png" alt="" width="62" height="62">
+              <div>
+                <p class="eyebrow">IN-ENGINE IMPROVEMENT AGENT</p>
+                <h2 id="steward-title">NEXUS · Upgrade Foundry</h2>
+                <p id="steward-mission">Loading the latest bounded improvement cycle…</p>
+              </div>
+            </div>
+            <span id="steward-status" class="status-pill">LOADING</span>
+          </div>
+
+          <div class="steward-metrics" aria-label="Continuous improvement cycle status">
+            <div><span>Last cycle</span><strong id="steward-last-cycle">Unavailable</strong></div>
+            <div><span>Engine mode</span><strong id="steward-mode">Checking receipt</strong></div>
+            <div><span>Provider budget</span><strong id="steward-budget">0 verified calls</strong></div>
+            <div><span>Next scheduled wake</span><strong id="steward-next-run">Unavailable</strong></div>
+          </div>
+          <p id="steward-provider-detail" class="steward-provider-detail">The saved cycle receipt decides whether a real model call occurred.</p>
+
+          <div class="steward-columns">
+            <section aria-labelledby="steward-work-title">
+              <div class="section-line"><h3 id="steward-work-title">Bounded work</h3><span id="steward-goals">0 / 0 goals observed</span></div>
+              <div id="steward-jobs" class="steward-job-list"><span>Waiting for a cycle receipt</span></div>
+            </section>
+            <section aria-labelledby="steward-gaps-title">
+              <div class="section-line"><h3 id="steward-gaps-title">Knowledge &amp; evidence gaps</h3><span id="steward-knowledge-state">NOT EVALUATED</span></div>
+              <ul id="steward-gaps" class="plain-list"><li>No saved knowledge state is available.</li></ul>
+            </section>
+          </div>
+
+          <section class="steward-proposals" aria-labelledby="steward-proposals-title">
+            <div class="section-line"><h3 id="steward-proposals-title">Proposals awaiting you</h3><span>never auto-applied</span></div>
+            <div id="steward-proposal-list"><p class="muted">No saved proposals are available.</p></div>
+          </section>
+
+          <details class="disclosure steward-receipt">
+            <summary>Inspect cycle ownership and receipt</summary>
+            <dl id="steward-receipt" class="compact-list"></dl>
+          </details>
+          <p id="steward-boundary" class="steward-boundary">The ARCA engine agent owns this loop. The scheduler only wakes it; Codex is not the recurring worker. Human approval is required before code, strategy, provider, deployment, spending, or trading changes.</p>
+        </article>
+        <div id="agent-village" class="agent-village" aria-live="polite"></div>
+        <details class="disclosure roster-disclosure">
+          <summary>Browse the registered specialist roster</summary>
+          <div id="agent-roster" class="agent-roster"></div>
+        </details>
+        <section class="jobs-section">
+          <div class="section-line"><h2>Work queue</h2><span>actual runtime records</span></div>
+          <div id="jobs-list" class="jobs-list"></div>
+        </section>
+      </section>
+
+      <section id="evidence" class="view" aria-labelledby="evidence-title" hidden>
+        <div class="view-heading">
+          <div><p class="eyebrow">PROOF BEFORE PROMOTION</p><h1 id="evidence-title">Evidence</h1><p>Receipts, limits, and blockers without the dashboard maze.</p></div>
+          <button class="quiet refresh" type="button">Refresh</button>
+        </div>
+        <div class="evidence-summary simple-grid">
+          <article class="panel-card"><span>Canonical receipt</span><strong id="receipt-state">Checking</strong></article>
+          <article class="panel-card"><span>Order-flow capability</span><strong id="flow-state">Checking</strong></article>
+          <article class="panel-card"><span>Prospective evidence</span><strong id="prospective-state">Checking</strong></article>
+          <article class="panel-card"><span>Trading authority</span><strong>Disabled</strong></article>
+        </div>
+        <article class="panel-card">
+          <div class="section-line"><h2>Current blockers</h2><span id="evidence-ticker">QQQ</span></div>
+          <ul id="limitations" class="plain-list"><li>Loading path-verified evidence…</li></ul>
+        </article>
+        <details class="disclosure"><summary>Inspect source receipts</summary><div id="source-receipts" class="source-list"></div></details>
+        <details class="disclosure"><summary>Inspect hard authority limits</summary><div id="authority-list"></div></details>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <noscript><div class="noscript">ARCA needs JavaScript for its local app interface. The underlying research files remain on this machine.</div></noscript>
+</body>
+</html>

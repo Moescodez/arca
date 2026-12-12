@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARCA · Futures Research</title><link rel="stylesheet" href="/static/standalone_app.css?v=5"><script src="/static/futures_research.js?v=1" defer></script><style>
+main{max-width:1150px;margin:100px auto 32px;padding:20px}form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}label{display:flex;flex-direction:column;gap:6px}textarea,input,select{padding:12px;color:inherit;background:#151c29;border:1px solid #485269;border-radius:8px}input[type=checkbox]{width:20px;height:20px}article{margin:20px 0;padding:14px;border-top:1px solid #354052}section{margin:25px 0;padding:22px;border:1px solid #354052;border-radius:14px}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid #354052}.scroll{overflow:auto}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:18px}.metrics p{margin:0;padding:8px 0}.metrics strong{display:block;font-size:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere}svg{width:100%;height:220px}button,a{min-height:38px}#state{white-space:pre-wrap}small{display:block}.muted{color:#a8b6cc}</style></head><body>
+<header class="topbar"><a class="brand" href="/app"><span class="brand-mark">A</span><strong>ARCA</strong></a><a href="/app">Back to dashboard</a></header>
+<main><h1>Futures research</h1><p>Admitted development data → backtest → account-risk model → saved strategy report.</p>
+<p class="muted">Exploratory reused development. Broker execution is disabled. Frozen evaluations and sealed partitions are excluded.</p>
+<nav aria-label="Research navigation"><a href="#research-home">Home</a> · <a href="#research">Research</a> · <a href="#strategies">Strategies</a> · <a href="/terminal">Open the new terminal</a> · <a href="/research/futures/replay">Replay</a> ·<a href="#library">Library</a> · <a href="#tradingview-desktop">Settings</a></nav>
+<section id="research-home"><h2>Research today</h2><p id="autonomy-next">Checking the next permitted action…</p><div id="autonomy-metrics" class="metrics"></div><p id="native-readiness" role="status"></p><div id="autonomy-findings"></div><details><summary>Measured capabilities and limitations</summary><pre id="autonomy-detail"></pre></details></section>
+<section id="research"><h2>Research</h2>
+<p id="local-ai-status">Checking local model…</p>
+<form id="local-ai-form"><label>Ask ARCA<textarea id="local-objective" maxlength="2000" rows="4">Investigate promising MNQ strategies using 5m/15m entries with confirmed 1h market structure, realistic execution costs, and Topstep-style account constraints.</textarea></label>
+<label>Approved tool scope<select id="local-mode"><option value="local_replay">One registered local development backtest</option><option value="native_development">Native development test with local fallback</option><option value="reuse_verified">Review verified native results only</option></select></label>
+<label>Reuse a saved local result (optional)<select id="local-saved"><option value="">Let AI select an unanswered preset</option></select></label>
+<label>Total seconds<input id="local-seconds" type="number" min="30" max="600" value="600"></label>
+<label>Maximum model calls<input id="local-calls" type="number" min="6" max="12" value="8"></label>
+<label><input id="local-stress" type="checkbox" checked>Include one adverse 3-tick local cost scenario</label>
+<label><input id="local-approve" type="checkbox" required>Approve one experiment, 512 MiB engine worker, 32 MiB admitted input, local inference only, $0 API spend</label>
+<button>Start local AI research</button></form>
+<p>The model selects an existing preset and calls validated tools. It cannot access a shell, arbitrary files, sealed data, brokers, or paid APIs. Model explanations are suggestions; saved engine metrics and evidence labels remain authoritative. New strategy/code changes stop for approval.</p>
+<p><strong>TradingView access:</strong> existing verified native results are connected. A bounded native development workflow is implemented. The background service must pass its own macOS authorization check; otherwise it uses the approved local fallback. Native look-ahead uncertainty blocks promotion. No broker access.</p><p id="local-ai-message" role="status"></p>
+<details><summary>Local performance and runtime limits</summary><pre id="local-ai-benchmark"></pre></details>
+<form id="memory-form"><label>Search research memory<input id="memory-query" value="MNQ" maxlength="200"></label><button>Search memory</button></form><pre id="memory-result"></pre>
+<p>AI activity, tool outputs, pause/stop controls and saved findings appear in the shared research queue below.</p></section>
+<section><h2>Autonomous research controller</h2>
+<p>Approve a bounded MNQ objective. The controller selects unreviewed registered presets in fixed order, checks admitted data, evaluates results and saves evidence without further chat prompts. Research remains exploratory.</p>
+<form id="objective-form">
+<label>Research objective<input id="objective" value="Find robust MNQ intraday strategies with realistic costs and account constraints" required minlength="10"></label>
+<label>Permitted action<select id="auto-mode"><option value="reuse_verified">Review existing verified native results</option><option value="local_replay">Execute registered local development presets</option></select></label>
+<label>Maximum experiments<input id="auto-count" type="number" value="1" min="1" max="12"></label>
+<label>Total compute seconds<input id="auto-seconds" type="number" value="120" min="10" max="600"></label>
+<label>Worker memory MiB<input id="auto-memory" type="number" value="512" min="256" max="768"></label>
+<label>Maximum admitted input MiB<input id="auto-data" type="number" value="32" min="1" max="64"></label>
+<label>Start after minutes<input id="auto-delay" type="number" value="0" min="0" max="10080"></label>
+<label><input id="auto-approve" type="checkbox" required>Approve this bounded budget; API spending $0</label>
+<button>Start autonomous research</button></form>
+<p>Local deterministic reasoning, no model calls or charges. Objective prose is recorded; this slice only supports the displayed registered MNQ presets. The Mac must be awake and the application service running. Pause stops the active worker; resume retains the original budget. No automatic strategy mutation or independent-validation promotion.</p>
+<p id="controller-status" role="status"></p><div id="controller-jobs"></div></section>
+<section><h2>Research configuration</h2><form id="research-form">
+<label>Market<select id="instrument"><option>MNQ</option><option disabled>MES — preset not registered</option><option disabled>M2K — preset not registered</option><option disabled>NQ — preset not registered</option><option disabled>ES — preset not registered</option><option disabled>RTY — preset not registered</option></select></label>
+<label>Entry timeframe<select id="timeframe"><option value="5">5 minutes</option><option value="15">15 minutes</option><option disabled>30 minutes — not registered</option><option disabled>1 hour — not registered</option></select></label>
+<label>Trend confirmation<select><option>Last completed 1h candle</option></select></label>
+<label>Strategy family<select id="family"><option value="OR_RETEST">Opening-range breakout/retest</option><option value="TREND_PULLBACK">Trend pullback</option><option value="STRUCTURE_RECLAIM">Failed-breakout structure reclaim</option></select></label>
+<label>Exit<select id="exit"><option>2R</option><option>3R</option></select></label>
+<label>Historical development dataset<select id="dataset"></select></label>
+<label>Research action<select id="mode"><option value="reuse_verified">Reuse verified native result</option><option value="local_replay">Run local minute replay</option></select></label>
+<button id="run" disabled>Run Research</button></form>
+<p id="data-status">Checking admitted history…</p><p id="policy">Existing native results are verified and reused. Local replay uses conservative next-minute IOC fills, 1 adverse tick and $1.22 round-turn commission per contract; it is a separate implementation, not native execution parity. Autonomous batches require explicit approval in the controller above.</p>
+<details><summary>Rules, costs and account constraints</summary><p>Signals: completed entry candles; hourly close &gt; EMA20 &gt; EMA50 with rising EMA50 for longs (reverse for shorts), confirmed 15m structure. Fixed 2R/3R, 15:45 flat, two trades/session. $250 maximum planned risk; $500 research daily cap; $2,000 EOD trailing loss floor on a $50K scenario. Native costs: 1/3 adverse ticks on market/stop fills.</p><p><a href="/api/futures-research/specification" target="_blank">Read the existing complete signal specification</a>. Local execution differences and exact source/data hashes are saved before replay. Native stop distances and R expectancy are unavailable when absent from exports.</p></details></section>
+<p id="state" role="status" aria-live="polite"></p>
+<section id="result" hidden><h2>Strategy report</h2><p id="result-label"></p><p id="evidence-status" role="status"></p><div id="metrics" class="metrics"></div><p id="risk"></p><p id="limitations"></p><a id="download">Download saved report</a>
+<h3>Monthly net performance</h3><div id="months" class="scroll"></div><h3>First trade example</h3><p id="chart-note"></p><svg id="chart" role="img" aria-label="Entry and exit prices for the first trade"></svg><div id="trades" class="scroll"></div>
+<details><summary>Evidence provenance</summary><pre id="provenance"></pre></details></section>
+<section id="strategies"><h2>Strategies</h2><p>Candidate reviews consider costs, sample size, drawdown, stability and unresolved evidence. Every candidate remains exploratory.</p><div id="candidate-reviews"></div><details><summary>Existing native results · development rankings</summary><p>All 12 requested configurations already completed in TradingView. Open one to verify and save its report; no native backtest is rerun.</p><div id="native-rankings" class="scroll"></div></details></section>
+<section><h2>Local / TradingView comparison</h2><p id="parity-state">Loading the saved comparison…</p><p>Reproduction confirms a local calculation is repeatable. It does not establish native parity or independent strategy validation.</p><div id="parity-trades" class="scroll"></div><details><summary>Assumption checks and discrepancies</summary><div id="parity-checks"></div></details></section><section id="library"><h2>Library · saved results</h2><p>Ranked by net within each execution mode. Different fill models are not comparable rankings.</p><div id="saved"></div></section>
+<section id="tradingview-desktop"><h2>Settings · TradingView Desktop</h2>
+<details><summary>Local AI, data and compute settings</summary><p>Local inference only; no paid fallback. One engine worker uses one CPU thread with a 512 MiB job budget. Qwen inference uses two CPU threads and a 4K context. Only the admitted MNQ development snapshot is available to research tools.</p><p><a href="/api/futures-research/local-ai">Local AI diagnostics</a> · <a href="/api/futures-research/catalog">Permitted data and presets</a> · <a href="/api/futures-research/native-capability">Native launch-context check</a></p></details><p id="desktop-status" role="status">Checking independent macOS connector…</p>
+<p>A supervised native demonstration is verified. The capability scorecard above records whether the complete controller workflow has also succeeded. Existing native results and discrepancy reports remain available.</p>
+<button type="button" data-desktop-action="open">Open TradingView</button>
+<button type="button" data-desktop-action="capture">Capture TradingView evidence</button>
+<button type="button" data-desktop-action="observe">Inspect connection</button>
+<button type="button" data-desktop-action="ai-observe">Ask local AI to inspect</button>
+<p>Observer v3 provides verified read-only window observation and capture. The bounded workflow reuses guarded host controls and requires existing authorization in its own launch context.</p>
+<div id="desktop-captures"></div><details><summary>Capabilities and latest action evidence</summary><pre id="desktop-detail"></pre></details></section>
+</main><script src="/static/research_autonomy.js?v=1" defer></script><script src="/static/futures_controller.js?v=1" defer></script><script src="/static/local_ai.js?v=1" defer></script><script src="/static/tradingview_desktop.js?v=1" defer></script></body></html>

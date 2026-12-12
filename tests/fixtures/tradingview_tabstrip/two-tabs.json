@@ -1,0 +1,674 @@
+{
+"source": "two-tabs-1794847513.json",
+"note": "Owner snapshot via Observer observe (no values), 2026-11-16",
+"nodes": [
+{
+"depth": 0,
+"AXRole": "AXApplication",
+"AXTitle": "TradingView"
+},
+{
+"depth": 1,
+"AXRole": "AXWindow",
+"AXTitle": "New tab"
+},
+{
+"depth": 2,
+"AXRole": "AXGroup",
+"AXTitle": "New tab",
+"AXDescription": ""
+},
+{
+"depth": 3,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 4,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 5,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 6,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 7,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 8,
+"AXRole": "AXWebArea",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 9,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 10,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 11,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 12,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 13,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXImage",
+"AXTitle": "",
+"AXDescription": "To get missing image descriptions, open the context menu."
+},
+{
+"depth": 13,
+"AXRole": "AXStaticText",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 13,
+"AXRole": "AXStaticText",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 13,
+"AXRole": "AXStaticText",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 13,
+"AXRole": "AXStaticText",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 13,
+"AXRole": "AXStaticText",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 13,
+"AXRole": "AXStaticText",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 13,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXButton",
+"AXTitle": "",
+"AXDescription": "Close"
+},
+{
+"depth": 12,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 13,
+"AXRole": "AXStaticText",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 13,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXButton",
+"AXTitle": "",
+"AXDescription": "Close"
+},
+{
+"depth": 13,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 12,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 13,
+"AXRole": "AXButton",
+"AXTitle": "",
+"AXDescription": "New tab"
+},
+{
+"depth": 12,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 12,
+"AXRole": "AXButton",
+"AXTitle": "",
+"AXDescription": "Open new window"
+},
+{
+"depth": 12,
+"AXRole": "AXButton",
+"AXTitle": "",
+"AXDescription": "Main menu"
+},
+{
+"depth": 7,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 8,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 9,
+"AXRole": "AXWebArea",
+"AXTitle": "New tab",
+"AXDescription": ""
+},
+{
+"depth": 10,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 11,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 12,
+"AXRole": "AXHeading",
+"AXTitle": "Supercharts",
+"AXDescription": ""
+},
+{
+"depth": 13,
+"AXRole": "AXStaticText",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 12,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 13,
+"AXRole": "AXTextField",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 13,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 12,
+"AXRole": "AXButton",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 12,
+"AXRole": "AXList",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 13,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXStaticText",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 13,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXButton",
+"AXTitle": "",
+"AXDescription": "Add to favorites"
+},
+{
+"depth": 14,
+"AXRole": "AXStaticText",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXStaticText",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXStaticText",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXStaticText",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXStaticText",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXStaticText",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXButton",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 13,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXButton",
+"AXTitle": "",
+"AXDescription": "Add to favorites"
+},
+{
+"depth": 14,
+"AXRole": "AXStaticText",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXStaticText",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXStaticText",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXStaticText",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXStaticText",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXStaticText",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXButton",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 13,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXButton",
+"AXTitle": "",
+"AXDescription": "Add to favorites"
+},
+{
+"depth": 14,
+"AXRole": "AXStaticText",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXStaticText",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXStaticText",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXStaticText",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXStaticText",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXStaticText",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXButton",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 11,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 12,
+"AXRole": "AXImage",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 11,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 12,
+"AXRole": "AXList",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 13,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXStaticText",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXStaticText",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 13,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXStaticText",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXStaticText",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 13,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXStaticText",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 13,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXStaticText",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 13,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXStaticText",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 13,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXStaticText",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 13,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXStaticText",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 13,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXStaticText",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 13,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXStaticText",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 14,
+"AXRole": "AXStaticText",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 11,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 12,
+"AXRole": "AXButton",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 11,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 12,
+"AXRole": "AXButton",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 13,
+"AXRole": "AXGroup",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 12,
+"AXRole": "AXButton",
+"AXTitle": "",
+"AXDescription": ""
+},
+{
+"depth": 2,
+"AXRole": "AXButton"
+},
+{
+"depth": 2,
+"AXRole": "AXButton"
+},
+{
+"depth": 3,
+"AXRole": "AXGroup"
+},
+{
+"depth": 2,
+"AXRole": "AXButton"
+}
+]
+}

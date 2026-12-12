@@ -1,0 +1,56 @@
+{
+  "generated_at": "2026-06-04T20:35:19Z",
+  "config": {
+    "tickers": [
+      "AMD",
+      "NVDA",
+      "PLTR"
+    ],
+    "period": "3mo",
+    "start": null,
+    "end": null,
+    "horizons": [
+      1,
+      3,
+      5,
+      10,
+      20,
+      60
+    ],
+    "timeframes": [
+      "1d"
+    ],
+    "fast": true,
+    "skip_news": true,
+    "max_samples": null,
+    "step_bars": 5
+  },
+  "sample_count": 0,
+  "missing_tickers": [
+    "AMD",
+    "NVDA",
+    "PLTR"
+  ],
+  "samples": [],
+  "aggregates": {
+    "research_classification": [],
+    "setup_label": [],
+    "fundamentals_label": [],
+    "catalyst_label": [],
+    "backtest_edge_label": [],
+    "risk_status": [],
+    "options_label": [],
+    "market_regime": [],
+    "volatility_regime": [],
+    "ticker": [],
+    "horizon_1d": [],
+    "horizon_3d": [],
+    "horizon_5d": [],
+    "horizon_10d": [],
+    "horizon_20d": [],
+    "horizon_60d": []
+  },
+  "primary_horizon": 5,
+  "no_lookahead": true,
+  "disclaimer": "Research validation only \u2014 not profitability claims."
+}

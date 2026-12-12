@@ -1,0 +1,22 @@
+{
+  "schema_version": "thesisforge_trusted_source_registry_v2",
+  "registry_id": "notebook-fixture-registry",
+  "created_at": "2025-01-02T00:00:00Z",
+  "sources": [
+    {
+      "source_id": "SRC.VWAP.001",
+      "title": "Fixture VWAP Research Source",
+      "source_type": "textbook",
+      "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "published_at": "2024-01-01T00:00:00Z",
+      "citations": [
+        {
+          "citation_id": "CIT.VWAP.001",
+          "locator": "Chapter 1, page 10",
+          "evidence_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "available_at": "2024-01-01T00:00:00Z"
+        }
+      ]
+    }
+  ]
+}

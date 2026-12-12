@@ -1,0 +1,16 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Arca Portal: start",
+      "detail": "Read-only command portal on http://127.0.0.1:8740 (Ctrl-C in the terminal stops it)",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "args": ["scripts/arca_portal.py", "--open"],
+      "options": { "cwd": "${workspaceFolder}", "env": { "OMP_NUM_THREADS": "1" } },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "reveal": "silent", "panel": "dedicated" }
+    }
+  ]
+}

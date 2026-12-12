@@ -1,0 +1,45 @@
+{
+  "schema_version": "paper_research_policy_v1",
+  "policy_version": "human_manual_paper_v1",
+  "mode": "human_manual_paper",
+  "authority": {
+    "automated_execution": false,
+    "broker_connection": false,
+    "credential_storage": false,
+    "evaluation_account_authorized": false,
+    "live_trading_authorized": false,
+    "research_only": true,
+    "system_order_authority": false
+  },
+  "integrity": {
+    "backfill_allowed": false,
+    "duplicate_event_ids_allowed": false,
+    "future_events_allowed": false,
+    "local_hash_chain_is_independently_immutable": false,
+    "max_recording_delay_seconds": 900,
+    "symlinks_allowed": false
+  },
+  "lifecycle": {
+    "entry_requires_human_operator_ack": true,
+    "exit_requires_open_paper_position": true,
+    "manual_fill_import_only": true,
+    "one_entry_and_one_exit_per_trade": true,
+    "registration_must_be_first": true
+  },
+  "allowed_event_types": [
+    "registration",
+    "research_decision",
+    "operator_ack",
+    "paper_fill",
+    "mark",
+    "paper_exit",
+    "abstain",
+    "outage",
+    "risk_breach",
+    "reconciliation_exception",
+    "drill",
+    "review",
+    "anchor"
+  ],
+  "disclaimer": "Research-only manual paper observation. This runtime cannot connect to a broker, store credentials, automate execution, or grant order authority."
+}

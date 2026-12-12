@@ -1,0 +1,26 @@
+{
+ "id": "ARCA-RESEARCH-ADMISSION-GATES-v3",
+ "adopted": "2026-11-25",
+ "approval": "Owner, 2026-11-25: 'approve gates v3 as drafted'",
+ "doc": "docs/research/RESEARCH_ADMISSION_GATES_v3.md",
+ "extends": "ARCA-RESEARCH-ADMISSION-GATES-v2 (configs/research_admission_gates_v2.json, unchanged and still applied in full)",
+ "scope": "Strategies proposed from 2026-11-25. Not retroactive: no recorded verdict changes; frozen evaluations (MNQ-C1 forward v2, the M2K prospective shadow, ThesisIQ forecasts) keep their frozen protocols.",
+ "pre_registration": {
+  "G1_precedent_check": "registry, docs/research, docs/xauusd and study cards searched for the mechanism, paper and rule; result recorded in the spec; any match cited with the difference stated",
+  "G2_stable_risk_unit": {"atr_floor_multiple": 0.25, "atr_sessions": 14, "synthetic_r_sd_max": 5.0,
+                          "alternative": "results stated in bps"},
+  "G3_power_from_structure": "expected trade count from an outcome-blind count on the actual bars (counts only, recorded) or a published frequency halved; power calculation stored in the spec"
+ },
+ "qualification_additions": {
+  "G4_dsr_min": 0.95,
+  "G4_counts": ["family effective N (B2)", "programme effective estimate (B2)"],
+  "G5_programme_t_min": 3.0,
+  "G6_family_min_configs": 4,
+  "G6_spa_p_max": 0.05,
+  "G6_pbo_max": 0.20
+ },
+ "forward": {"G7_e_process": {"edge_H0": "E[R] <= 0", "futility_H0": "E[R] >= 0.10", "threshold_W": 20.0,
+                               "requires": "loss and gain bounds in R stated in the protocol"}},
+ "funded_claims": {"G8_pass_minus_zero_edge_baseline_min": 0.15,
+                   "ledger": "out-of-sample or forward only"}
+}

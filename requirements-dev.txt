@@ -1,0 +1,3 @@
+# Developer tools (not needed in the deployed image).
+# Install: .venv/bin/python -m pip install -r requirements-dev.txt
+ruff==0.17.6  # same version the VS Code Ruff extension bundles

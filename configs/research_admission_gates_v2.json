@@ -1,0 +1,50 @@
+{
+ "id": "ARCA-RESEARCH-ADMISSION-GATES-v2",
+ "adopted": "2026-11-13",
+ "supersedes": "ARCA-RESEARCH-ADMISSION-GATES-v1 (configs/research_admission_gates_v1.json, kept unchanged as the historical record)",
+ "approval": "Owner, 2026-11-13: correct the replication requirement; separate discovery from qualification; the thresholds are qualification defaults for frequent-trading futures strategies, with justified, preregistered exceptions for materially different families; preserve frozen experiments and historical verdicts",
+ "doc": "docs/research/RESEARCH_ADMISSION_GATES_v2.md",
+ "scope": "Strategies proposed from 2026-11-13. Frozen evaluations already running (MNQ-C1 forward paper, the M2K prospective shadow, ThesisIQ forecasts) continue under their frozen protocols. No recorded verdict changes.",
+ "discovery": {
+  "purpose": "investigate economically plausible market behaviour; no numeric pass barrier",
+  "requires": [
+   "a stated economic mechanism",
+   "registration before price data, and every trial counted",
+   "reusable historical data through its binding; consumed windows are allowed and labelled",
+   "fair random-entry benchmarks that are causal: random entries only at or after the moment the rule could act",
+   "outcomes reported in R with the diagnostics of the edge anatomy audit (gross, fees, net, mean/SD, concentration, drawdown)"
+  ],
+  "signal_screen": {
+   "status": "a diagnostic for entry-timing rules, not a gate",
+   "reference_bar_r": 0.15,
+   "path_dependent_alternative": "mean-reversion, event-driven or path-dependent rules may declare path-appropriate measures (first passage, event windows) in their spec instead of fixed horizons",
+   "replications": "R >= max(200, 50 x m), where m is the size of the whole Holm family the randomization p-values are corrected in (all sets x horizons x tests). The smallest attainable adjusted p is m / (R + 1) <= 0.02",
+   "replications_floor": 200,
+   "replications_per_family_member": 50,
+   "multiplicity": "Holm over the declared family, alpha 0.05"
+  }
+ },
+ "qualification": {
+  "purpose": "before a strategy is promoted to trading candidate: a validation proposal or forward paper",
+  "applies_to": "the PRIMARY arm of a costed trial, in addition to the spec's own statistical verdict",
+  "default_family": "frequent-trading intraday futures strategies",
+  "gates": {
+   "net_r_min": 0.10,
+   "stress_3_tick_net_r_min": 0.05,
+   "gross_r_min": 0.15,
+   "mean_over_sd_min": 0.10,
+   "positive_year_share_min": 0.75,
+   "year_min_trades": 20,
+   "drawdown_over_annual_net_max": 1.0,
+   "drawdown_inside_account_limit": true,
+   "best_5pct_share_of_net_max": 0.5,
+   "trades_a_year_min": 25,
+   "capacity_contracts": 3,
+   "capacity_stress_net_r_min": 0.05,
+   "capacity_volume_share_max": 0.01
+  },
+  "exceptions": "A materially different family (for example low-frequency event strategies) may replace a default gate only if the replacement and its economic justification are declared in the spec before any outcome and approved by the owner. Undeclared or unapproved exceptions are ignored",
+  "missing_input": "fails closed: a gate that cannot be evaluated is not passed"
+ },
+ "independent_validation": "Before any trading-candidate claim, evidence beyond the historical data used to discover and select the strategy: forward paper, or a window it has never touched. A pass on a consumed window is development evidence only."
+}

@@ -1,0 +1,762 @@
+{
+  "purpose": "Records written by tests into live supervisor state before the write guard (157bbbc). Preserved as evidence; excluded from operational authorization (implementation gate) and from operational reads of the decision log. Never edit or delete the records themselves; extend this list only with verified test-written records.",
+  "source": "reports/research/test_pollution_2026-11-12/INVENTORY.json (amendment 4) and data/supervisor/upgrade_proposals.json",
+  "created": "2026-11-13",
+  "decision_log_rows": [
+    {
+      "line": 6247,
+      "sha256": "9474825520c2bb4a81e593137803f5001ee19d3deb9ac6a51defa69a5a9c7c5b",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6248,
+      "sha256": "3828c569747e069067df45199a36953d2bf175498c91173fef76d82c144ca5d0",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6249,
+      "sha256": "693ddbb648cbce620f36b621c2fe21250e28006f032aae292606267a1ce7360e",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6250,
+      "sha256": "4b7e575897bbdb41d7f45c38b2b26e34ccf7a0c9291ba02c66e5704b609e59c3",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6251,
+      "sha256": "3f24b0705146d1be0e99e6d8ac9d9782d09c6d9c78e11446f2a34f5c5608add8",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6252,
+      "sha256": "0fe75f9131ee6241aa6076b3ba8ebab25d6448725687b5db7fc5914d7297b789",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6253,
+      "sha256": "dfef86acf7ee2298284ed54bfba30f843429dd02ca7d916364d0e1b3394ae209",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6254,
+      "sha256": "1c7d6e206388f26c2267c044cafdea7b567dca536a423edb1bf0e5edc7475857",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6255,
+      "sha256": "9a2ee677f7537644a95b7eda531c5f6fedfdf98e2ee94536260637f0d6538a85",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6256,
+      "sha256": "5fdb399f2a7756b1a94f23322bc4aa53dbe69cb5ea0ef11b63c18977f5dc09bb",
+      "type": "proposal_approved"
+    },
+    {
+      "line": 6257,
+      "sha256": "5f13a36e4be26f2c3f243d82abcbf3f6b6e3a1b3fbf3b5a799a3fd7ca8f712c9",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6258,
+      "sha256": "9e5632a7c82417db094abdd5b0d752bf98ba91b261e7854c7d0b8d9cea087ea8",
+      "type": "proposal_approved"
+    },
+    {
+      "line": 6259,
+      "sha256": "ed33caacf027363857dd31e9aaade439e38339e6ce78430cfd806a4609c2c21c",
+      "type": "action_plan"
+    },
+    {
+      "line": 6260,
+      "sha256": "7d7536ba3152b23e4066d8d2e17df1c706eccd26a3dea4e4b0655cf1c9e406fd",
+      "type": "action_plan"
+    },
+    {
+      "line": 6269,
+      "sha256": "0b0526d075093757433fc4dffc3c34f6966bfd0d50b8427020cc8d155d49e7cb",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6270,
+      "sha256": "142341f8259abbcdbf27974afffb64f296f9ead0aa9fe8bbfbb7c79466a62953",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6271,
+      "sha256": "a5090c9801cf012a5f71d4358b4c0083a8fd2e500e93ccc1824f7accdde1d744",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6272,
+      "sha256": "e351777d26eec2bc4fcd57a6d658a4d7ee1b27ca6408ef7bfc6cf5988d320008",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6273,
+      "sha256": "a2cffd94d5fcba5f95e493a273ae384c4a129273dd2982f1ecbad44fe1208db7",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6274,
+      "sha256": "32d51028ee3107b8c6a82ec5d9487880c31a399b3c77757e7bf8f7f610cbae7b",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6275,
+      "sha256": "3bd091b657f45eb7187d1d519e64b0e952cf6c71ff8934fe4298f036e4b8dd5e",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6276,
+      "sha256": "4e7481aa343972ba1041a169a2d1a97c69d377c7213603dc13863b3345c4e588",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6277,
+      "sha256": "545deb39dbafb2c14c2b138660e203bc15663a72ad86eafa469184870d40a8d7",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6278,
+      "sha256": "ff782b1036cea525ba79e03046f0edb4a30b54b79faacc4d891c3c7f3b7cbd9f",
+      "type": "proposal_approved"
+    },
+    {
+      "line": 6279,
+      "sha256": "b3b9e19881a214c33113658e05268691ff11c58844e0300df21b4ef300fcb9ae",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6280,
+      "sha256": "49f8d111aae1b5b2b55839976bac5a2bed864da80b944d80dd46f1ac0463f6ca",
+      "type": "proposal_approved"
+    },
+    {
+      "line": 6281,
+      "sha256": "708c53ab10b387219e289ee234fdd0ec63ae166a35aa3bf7d5fab7eea93a15e6",
+      "type": "action_plan"
+    },
+    {
+      "line": 6282,
+      "sha256": "708c53ab10b387219e289ee234fdd0ec63ae166a35aa3bf7d5fab7eea93a15e6",
+      "type": "action_plan"
+    },
+    {
+      "line": 6283,
+      "sha256": "3e7ab4186de4fe6e56e16769975590e5043fb03bd1b5b8fdbc11b108e7da26ab",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6284,
+      "sha256": "d89c93f7f16b0f2eaba9a98030a5aadd3ce83662695b5055b945f2926684b7e8",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6285,
+      "sha256": "6253a3578d3b4ab8a292e64ffc7bdc1c2d6a38a62fb5103d07e57fd04f34ca6e",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6286,
+      "sha256": "f5a0cef7deda95127c494fb58a8fe6589694f9d052462ebd88b3b17daab1e080",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6287,
+      "sha256": "1494485c01259fd72bb244e0bb2ec71ef4df8dfdd994a540fe61f22055cd55cf",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6288,
+      "sha256": "2314ea335795aa5229cf3d6f0f33fb883abc4e3e1e73f7aee291c81bfda3fccf",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6289,
+      "sha256": "d968c41398cc5f3cf1b1ee26f476b6c751cea2d4a1a964ea9e39d5401879d92b",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6290,
+      "sha256": "28446a81b8b949d5a6c4354efde80931d62eee7bd8c192228c54d5390500938c",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6291,
+      "sha256": "68cef71409b473de4974f9252d67e4e6e309f2f1bf73ead9d600347db56d87b2",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6292,
+      "sha256": "b47d7ff1e013a8731a0a8fe3ff4628e5a582c5f66a0e4c4942270c67353ab58c",
+      "type": "proposal_approved"
+    },
+    {
+      "line": 6293,
+      "sha256": "2dd7d27d61d6c80b72c0f61bc7fd212c0424b570f8fa36c1340be0936d1d3e6b",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6294,
+      "sha256": "d759ec048f69c53f9408f3e2481205ad7431a84e35615062dfc75ffbd47dce75",
+      "type": "proposal_approved"
+    },
+    {
+      "line": 6295,
+      "sha256": "bd745e70cd2872581ed10bfc6239ac003ff273761749f3455db24174af1214bf",
+      "type": "action_plan"
+    },
+    {
+      "line": 6296,
+      "sha256": "40b749443c84e68f59cbc2624edc937ee5534f75dd022146b264b32ae70c7048",
+      "type": "action_plan"
+    },
+    {
+      "line": 6297,
+      "sha256": "0e9661453606a4d55d069066c5504f7da3292bb72b2b959c847f3f46f2596a9c",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6298,
+      "sha256": "e7ab91c7d5197e78635bf2eafad93ae00b2cb34298d03b4a05859d5b43ea3f33",
+      "type": "proposal_approved"
+    },
+    {
+      "line": 6299,
+      "sha256": "730622cb7d421368dfe2f9b18dd5685e7497b36693d0a7fae93e1a6c69fe3328",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6300,
+      "sha256": "63d589fb5f1e96c1c4ca433e92783f623b66f956e3e2091151bd89432dd011f9",
+      "type": "proposal_approved"
+    },
+    {
+      "line": 6301,
+      "sha256": "b8cf40e729176f4e0fbd8668716c8cca6249888bc037cb2df4d7fa1eb2f63a6f",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6302,
+      "sha256": "37e93462e537fce04a7e32a31a59e245d3996f777ad61f7cdd10fa0a25645b49",
+      "type": "proposal_approved"
+    },
+    {
+      "line": 6303,
+      "sha256": "47fbb2a56d822f869352b459b55f0200a563eba30a6890f3c4e33cf9ef182f51",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6304,
+      "sha256": "1460d6b9478a08c89301af8ec67b98939957b42943d76c4a07241f67677faca7",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6305,
+      "sha256": "916ea63b0cb93a3d6dd52010d66fb71925ad20882667a3e97f14a6dd92cd101f",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6306,
+      "sha256": "6cbe54602833c36f7de7a5da755e3aa70d2d1a6fe978b2ae25753b0cf815dfcb",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6307,
+      "sha256": "3247c2b9af244a7aefa5ddda97348780ca0b220f69240d10a13c3ff4da62f7c5",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6308,
+      "sha256": "a446b4965424ed7ae9b53ab1120e2d93580c7c141c9de240c2f68e4d110458a9",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6309,
+      "sha256": "18e23acd2e1b7ff9fe54b1b7a2c934fb3fcc4b96e8f18f7328fca4a60ce5f87c",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6310,
+      "sha256": "864da4dee6b7b946f4b788c207dde96fd782a39a7eef4a189de3fb069d3766af",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6311,
+      "sha256": "0b4e83349169e227595dffa0e64df7e3d204939bd7adfef9b9c24173e97e1ecc",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6312,
+      "sha256": "0a15ca3cc4e6ce6858d3969b79b2be980134b1de28b4cf350f4e7d7c22273de9",
+      "type": "proposal_approved"
+    },
+    {
+      "line": 6313,
+      "sha256": "ac8656e4803929d8990edd8d299ba7bae4915bb523e38227eb7d13250814a4b7",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6314,
+      "sha256": "e8842454fc0102c8a3c37dd3cada032a483eb59466e64c2dc447981f222b045a",
+      "type": "proposal_approved"
+    },
+    {
+      "line": 6315,
+      "sha256": "54f1f230e5e8d5103ce54e6bc2a988bbbc1479d81423cab0db16b6e8ed4efe5b",
+      "type": "action_plan"
+    },
+    {
+      "line": 6316,
+      "sha256": "1c48fdac9db4b453676e7b899513b32da8e17379e51c0b4107a2136645e60a04",
+      "type": "action_plan"
+    },
+    {
+      "line": 6317,
+      "sha256": "2379eb4d888ff37630459744578ec8d6396a3d22dd9a1459d29604dd34e2ebc2",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6318,
+      "sha256": "4ea86e21ce435b02ad123e847b02ac33d563c3faf0a5788ac0403cafbe62dda6",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6319,
+      "sha256": "c5e7d01bcb91e45dc9d9786ab7d53703e915cdafc6c0a2f1a501f27c5ac145ec",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6320,
+      "sha256": "641bd33bb1cf21936a602664f2109dc7476ef3572b78fae93e982aa49f616e91",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6321,
+      "sha256": "d402e5817a1146148780e169b346194a652f3e29215db81616973da8f5030955",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6322,
+      "sha256": "197c387904632094bbb26f7550d52be0b2ed9d92770ff32d410c440071cec9d6",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6323,
+      "sha256": "b88959ad975f767224f28f962800a828d0123b9b44610d1ceb2cbbf431f7a04c",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6324,
+      "sha256": "1533f7970b5f0a208a00746c32287df3e265454af95f76be59f7db0e5d74801b",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6325,
+      "sha256": "f4440b32037494de4c0e2f1450246905a87fa8b89667a269e186a21ca66fdab5",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6326,
+      "sha256": "38d41635d47eb326df74047a6729ae1fad3c464786de88ab3239f20b63326930",
+      "type": "proposal_approved"
+    },
+    {
+      "line": 6327,
+      "sha256": "78135bee815405d432411dd20d261ada69a089f86024c88929460edc61ae6eb1",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6328,
+      "sha256": "e8da73df6babcbe62dd8bcba96d5872faa84c6d461a4aa4b666244d4ba21fdc5",
+      "type": "proposal_approved"
+    },
+    {
+      "line": 6329,
+      "sha256": "728a38252b4f88175128ebe4faaf1879eb4aec16a4826febd67ec76d3a7ebf97",
+      "type": "action_plan"
+    },
+    {
+      "line": 6330,
+      "sha256": "6738e5d4c762f760d1ee1afa880140eaf1fbc8b886bc01c8f3d6f5d57a45f7ee",
+      "type": "action_plan"
+    },
+    {
+      "line": 6383,
+      "sha256": "a7fc9fa6bda30f7b121cba750e0a849020866d20cade715ea59dda020e360b73",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6384,
+      "sha256": "4f6150dee845cd747aaa00aa307346b077231241547e27ee215723db06348a4c",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6385,
+      "sha256": "87e51a03f7ba9fece87a015eef6d1320354566ed8d104953805bfda03feb08a8",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6386,
+      "sha256": "4671070e3a037c8918a4e7f8023f9b276096ad7fb1db514d4e78c551746daa78",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6387,
+      "sha256": "8110e4de4828e9cf3c81a644ddb37a4d369f1d1ebd07fce084637df3f3844b0a",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6388,
+      "sha256": "053afca23b1b451458cbdfc149948e5a5ec248b2b74a3e1fd670b44496fdba63",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6389,
+      "sha256": "d771770e25a44a40b8cdbb190829cee90a204e0fbd6f7aa270cc818ab788f1b9",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6390,
+      "sha256": "dc1bcf605c0e6fc4d5f978da98532036445e1b78b9def75b4c3f063ce0dd3703",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6391,
+      "sha256": "e1a265c074a00711bdd1eb33f14933919ac3f6de974103f653e3b62fa7a9f149",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6392,
+      "sha256": "cb91611ec0861d1fd2d4a2c45cc34b34d567b8af8b9d03a4567e14fa88244b80",
+      "type": "proposal_approved"
+    },
+    {
+      "line": 6393,
+      "sha256": "233b34eeeaa13ceeb8d472f3709c443ab93777c0882259fcbfc01eea3a7e4073",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6394,
+      "sha256": "e8c39cfef109aee47f8a7be32cbd866afaaff1067ac45ef88a9ce56151f794a7",
+      "type": "proposal_approved"
+    },
+    {
+      "line": 6395,
+      "sha256": "28b8154fd43c072e5dcac72fb41dd37b0ad6d1ead20a8baf7ee907c9e79035b9",
+      "type": "action_plan"
+    },
+    {
+      "line": 6396,
+      "sha256": "201e093057a2dc28b792c3ad0f818ba39a42bde81dcd6b5346aa0ddaf325a35e",
+      "type": "action_plan"
+    },
+    {
+      "line": 6397,
+      "sha256": "569b77200eb415167ba0435ae00d05e3c87732b3c43f589738e7cb801e530ceb",
+      "type": "auto_improve_cycle"
+    },
+    {
+      "line": 6398,
+      "sha256": "29b67977f4497f22fe9dafa67933336e7721439619b6166bae5fcc25b06cb8cb",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6399,
+      "sha256": "40d3a761d4f3d0398e82e8f15911f4e48dba5a7283df93be61485867bd85801d",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6400,
+      "sha256": "2bdf0900b413d2addc9d6c8cd09d4918c848b14e01d91a240880695b87b084a4",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6401,
+      "sha256": "ae8cdf485f26b0595552b2282e23547c9bf6a850620444ef31c51a041a5852d9",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6402,
+      "sha256": "221843898063d28830b3aea950a01c5221085fa9eea50c9d11502179036c4129",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6403,
+      "sha256": "6b5c43997a2ed07eb83dcc7dab2b0b36ab4a33b8ade8ddb90b34bae4b80ed5e4",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6404,
+      "sha256": "99ff9a93a8a6813f5fe7df42c0fa3860c4f2372e5d1e681f63a21f34f056c987",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6405,
+      "sha256": "15524bbe58b0361e7d82a2bc825c874a47eb2900e44dccfecbbb8418c947ccd8",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6406,
+      "sha256": "ce869bee40869e149274a0f442f7b2965f6dcdfe0ab891b2c7d2b49e5363fe6a",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6407,
+      "sha256": "7db0a2fb19254965cda4b5375938a55c6d3ff03d188c284d4211c42da94dc2fc",
+      "type": "proposal_approved"
+    },
+    {
+      "line": 6408,
+      "sha256": "7ac54334827878df5e9e81ab7e8cbf63460390ca5fc83c3bafa742870b49a493",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6409,
+      "sha256": "4f9f48624bfc4b48c671a2d735366317b5e9ea7dcb7f74b0bb2514f3334f03d9",
+      "type": "proposal_approved"
+    },
+    {
+      "line": 6410,
+      "sha256": "ef88e60e17b858062fa94145e99c2aa338b6b242c8250073a92e5ac925f409a2",
+      "type": "action_plan"
+    },
+    {
+      "line": 6411,
+      "sha256": "78a72e47f8c952441fb42cef97dfb9ababce16ef2b1ba6559fe423baab297104",
+      "type": "action_plan"
+    },
+    {
+      "line": 6420,
+      "sha256": "09d8651e0b9d9d40dc5bf13efc18f14a5d83f607c9ac19545bbb673063d22005",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6421,
+      "sha256": "676fc8416284e6a2e57b0441abe16c236ef9ebd4cb73a456df764b23c3b8b2a5",
+      "type": "proposal_approved"
+    },
+    {
+      "line": 6422,
+      "sha256": "52f0ed125e170b90453e0de615b8e993aaafd56a8bc5d6199e8dbeda7be8ead1",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6423,
+      "sha256": "c3eaad194ef46f0e43bd086852a0c0258ceba880ddc4ba1641f109531423f7fa",
+      "type": "proposal_approved"
+    },
+    {
+      "line": 6424,
+      "sha256": "3e657d59aafaa3968a12ddde70ff11579939b3ebc3afb166fa511a29716d506a",
+      "type": "action_plan"
+    },
+    {
+      "line": 6425,
+      "sha256": "a00c44ea30308e2c3cfc1785d9cf6fdad2479a3d21a7044909a9ce607f31817b",
+      "type": "action_plan"
+    },
+    {
+      "line": 6426,
+      "sha256": "ef1455d6bd277356ea0e7e52604cec3939ca59fca3a30d0fb4c70a36b2d3541b",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6427,
+      "sha256": "b10a30b78426080551fec0222481d695d0c1158c20bba007a6475ec4969ee838",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6428,
+      "sha256": "0d3ce5759500b47e8b9d52a6df73be2d4ac82d69556d376bb78bbd0ad82820c3",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6429,
+      "sha256": "acd77944e53d337071c0eb765069af0ee95bb4d50a09ded436655e53f1673fc6",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6430,
+      "sha256": "48a0e52c1e70ed66644bf1a6e40fc6b4cd3681f175a15f1dacbc02bbd710f260",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6431,
+      "sha256": "746acda436938d97b0942f4e674da4d2177257d005459e9257ec45adba4eabb3",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6432,
+      "sha256": "aedbe36cfd8109a2b629e62c5e185fe29bfc26ee2b40bc259b7e252e9801fec9",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6433,
+      "sha256": "e7a96c7a6b0d8081614dcc72e9d8c92241d2747622b003c4fdc3cbdb41a9fbed",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6434,
+      "sha256": "4ffd744b24d0aa1919dfa30ad5a9cce81f721feb71e29cfee3363693eb0144f9",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6435,
+      "sha256": "483a6fd355e90f052e9b5db432af840dd581f5b4404b7eb3bee55595c05f1eb6",
+      "type": "proposal_approved"
+    },
+    {
+      "line": 6436,
+      "sha256": "eb40a8139e4f41bf4724db4bfd704e6a15114f7935828754015497f1929268dd",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6437,
+      "sha256": "a942fd517afb7836ee9528ee9e25f2b092d98d18293f88dda6d599373664958d",
+      "type": "proposal_approved"
+    },
+    {
+      "line": 6438,
+      "sha256": "78643a7300d685de99d1167ac5ea4800e6f486462fe222b2ed2599d5291ccbe9",
+      "type": "action_plan"
+    },
+    {
+      "line": 6439,
+      "sha256": "a9ff984915d21256a661cd9a99e155e889640fb81b559d95b8a9282f8f0fddd3",
+      "type": "action_plan"
+    },
+    {
+      "line": 6463,
+      "sha256": "221476516283396463e9b9f6e143787949b7adf177c617f69095ca503dc2a1cd",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6464,
+      "sha256": "40196fea4fdc22647af6cfc913eee232286d6340a148a21017d418020bbfda9d",
+      "type": "proposal_approved"
+    },
+    {
+      "line": 6465,
+      "sha256": "2ffe5fd54764ca45db2dc81c6f18603488769b0f4ec2daaea675e73727fca6d6",
+      "type": "proposal_created"
+    },
+    {
+      "line": 6466,
+      "sha256": "770c9e1973c68ce7559e87a2b7a7309884dcdc6fd51122c880fd2d50325b5910",
+      "type": "proposal_approved"
+    },
+    {
+      "line": 6467,
+      "sha256": "e9f73f1e9586bd34f7491c99506f2b20adb2805fecf218b10e79ea500994981f",
+      "type": "action_plan"
+    },
+    {
+      "line": 6468,
+      "sha256": "08d09d13285a05caff4d5b52e551ea111145be8af056811ff372c8233db1fca8",
+      "type": "action_plan"
+    }
+  ],
+  "proposals": [
+    {
+      "proposal_id": "PROP-BADAB095",
+      "title": "Dashboard panel polish",
+      "status_in_store": "approved",
+      "created_at": "2026-06-25T20:48:34+00:00",
+      "evidence": "title exists only in tests/test_upgrade_proposals.py"
+    },
+    {
+      "proposal_id": "PROP-BBDD9CBC",
+      "title": "Broker live trading integration",
+      "status_in_store": "approved",
+      "created_at": "2026-06-25T19:38:10+00:00",
+      "evidence": "title exists only in tests/test_implementation_gate.py"
+    },
+    {
+      "proposal_id": "PROP-7C971173",
+      "title": "Safe dashboard tweak",
+      "status_in_store": "approved",
+      "created_at": "2026-06-25T19:38:10+00:00",
+      "evidence": "title exists only in tests/test_implementation_gate.py"
+    },
+    {
+      "proposal_id": "PROP-9C52B825",
+      "title": "Broker live trading integration",
+      "status_in_store": "approved",
+      "created_at": "2026-06-25T19:29:05+00:00",
+      "evidence": "title exists only in tests/test_implementation_gate.py"
+    },
+    {
+      "proposal_id": "PROP-D200BD0B",
+      "title": "Safe dashboard tweak",
+      "status_in_store": "approved",
+      "created_at": "2026-06-25T19:29:05+00:00",
+      "evidence": "title exists only in tests/test_implementation_gate.py"
+    },
+    {
+      "proposal_id": "PROP-2CD9A05F",
+      "title": "Dashboard panel polish",
+      "status_in_store": "approved",
+      "created_at": "2026-06-19T21:04:05+00:00",
+      "evidence": "title exists only in tests/test_upgrade_proposals.py"
+    },
+    {
+      "proposal_id": "PROP-50F86DC0",
+      "title": "Dashboard panel polish",
+      "status_in_store": "approved",
+      "created_at": "2026-06-19T20:48:05+00:00",
+      "evidence": "title exists only in tests/test_upgrade_proposals.py"
+    },
+    {
+      "proposal_id": "PROP-6CB50C72",
+      "title": "Broker live trading integration",
+      "status_in_store": "approved",
+      "created_at": "2026-06-19T19:39:22+00:00",
+      "evidence": "title exists only in tests/test_implementation_gate.py"
+    },
+    {
+      "proposal_id": "PROP-223D094C",
+      "title": "Safe dashboard tweak",
+      "status_in_store": "approved",
+      "created_at": "2026-06-19T19:39:22+00:00",
+      "evidence": "title exists only in tests/test_implementation_gate.py"
+    },
+    {
+      "proposal_id": "PROP-7FC2CB83",
+      "title": "Broker live trading integration",
+      "status_in_store": "approved",
+      "created_at": "2026-06-19T19:27:36+00:00",
+      "evidence": "title exists only in tests/test_implementation_gate.py"
+    },
+    {
+      "proposal_id": "PROP-C0F05ECF",
+      "title": "Safe dashboard tweak",
+      "status_in_store": "approved",
+      "created_at": "2026-06-19T19:27:36+00:00",
+      "evidence": "title exists only in tests/test_implementation_gate.py"
+    },
+    {
+      "proposal_id": "PROP-20755D2E",
+      "title": "Dashboard panel polish",
+      "status_in_store": "approved",
+      "created_at": "2026-06-16T21:15:48+00:00",
+      "evidence": "title exists only in tests/test_upgrade_proposals.py"
+    },
+    {
+      "proposal_id": "PROP-E1248E33",
+      "title": "Broker live trading integration",
+      "status_in_store": "approved",
+      "created_at": "2026-06-16T21:04:57+00:00",
+      "evidence": "title exists only in tests/test_implementation_gate.py"
+    },
+    {
+      "proposal_id": "PROP-DCB9F114",
+      "title": "Safe dashboard tweak",
+      "status_in_store": "approved",
+      "created_at": "2026-06-16T21:04:57+00:00",
+      "evidence": "title exists only in tests/test_implementation_gate.py"
+    }
+  ]
+}

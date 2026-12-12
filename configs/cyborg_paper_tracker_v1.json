@@ -1,0 +1,73 @@
+{
+ "id": "CYBORG-PAPER-TRACKER-v1",
+ "sleeve": "A",
+ "what_it_is": "A forward paper trial. Each session's CYBORG-LEADER-v1 Top-10 list is recorded before that session's daily bar exists, then scored on the stored daily bars with one fixed breakout rule. No order is placed. A paper result is development-level at most and cannot promote anything.",
+ "owner_approval": "2026-12-07: 'Register the auto-paper tracker as 1 Sleeve A forward paper trial (target sample: first 100 clear-name entries, with an interim Friday 2026-12-11 weekly scorecard).' and 'Tracker rules: Approved exactly as written in your table (with the ongoing 100-clear-entry sample plus this Friday's interim scorecard).'",
+ "screen": {
+  "id": "CYBORG-LEADER-v1",
+  "rules_sha256": "fa8b8928aa2c687b1a194338ebd9353b38fe6087633b5ae7e89f5b1f76d8c60d",
+  "ranking_mode": "INTERIM_20D_WARMUP",
+  "top_n": 10,
+  "note": "The trial judges the lists ranked by the interim warm-up rule under this rule-set hash. A list ranked by any other rule or rule set (the full 63-session rule ranks from the list for 2027-02-04) is tracked and shown apart, and is never in the sample."
+ },
+ "lists": {
+  "first_session": "2026-12-07",
+  "last_session": "2027-02-03",
+  "candidates": "All names shown on the session's list (the Top 10). Clear names are the headline group: the list's earnings note starts 'no warning inside'. Every other name is a warning name, tracked for comparison only.",
+  "one_list_per_session": "The first list recorded for a session is the one that counts. A later run never replaces it."
+ },
+ "timely": {
+  "rule": "A list counts only if it was recorded in the tracker ledger while the store held no bar for its session, and before the time below on that session, when the session's bars become final. Whether it was recorded before the 09:30 open is recorded and shown as a split.",
+  "eod_ready_et": "18:00"
+ },
+ "entry": {
+  "session": "The list's own session only.",
+  "trigger": "The session's high is above the prior-day high on the list.",
+  "fill": "The prior-day high, or the open if the open is above it."
+ },
+ "invalidation": {
+  "level": "The prior-day low on the list.",
+  "fill": "The prior-day low, or the open if the open is below it.",
+  "entry_day": "If the entry session's low is at or below the prior-day low, a daily bar cannot say which level came first: the trade is a full loss, R = the lower of -1 and the priced result, and it is flagged BOTH_LEVELS_ENTRY_DAY."
+ },
+ "risk_unit": {
+  "definition": "Entry fill before slippage minus the prior-day low, floored at floor_atr_fraction x ATR20 on the list (the screen's 20-session ATR as of the session before the entry).",
+  "floor_atr_fraction": 0.25,
+  "also_reported": "Every result is also given in percent of the entry fill."
+ },
+ "trail": {
+  "atr_multiple": 1.5,
+  "rule": "Stop = highest of the entry fill and every close since entry, through the previous session, minus atr_multiple x ATR20 on the list. A close below the stop exits at the next session's open."
+ },
+ "time_exit": "The close of the last session of the entry's calendar week (Friday 2026-12-11 for the first week).",
+ "order_on_a_later_session": "A trail exit pending from the previous close fills at the open. Otherwise a low at or below the prior-day low fills at that level or the open if lower. Otherwise the week's last session exits at its close. Otherwise the close is compared with the trail.",
+ "repeats": "One open trade per ticker in each book: a name that is still in a trade, or whose trade ends on that session, is skipped.",
+ "costs": {
+  "slippage_bps": 5.0,
+  "slippage_bps_stress": 10.0,
+  "note": "Per side, on the entry and on the exit. No commission is modelled."
+ },
+ "benchmarks": {
+  "pool": "The same entry, invalidation, trail, time exit and repeat rule on every other liquid uptrend name of the same list (the screen's uptrend names below the Top 10), as one separate book. It is the whole population a random draw would sample from. It is not split by clear and warning: earnings tags are read for the Top 10 only.",
+  "plain": "Each Top-10 name bought at the session's open and sold at the close of the week's last session, with the same slippage. It is the direction-only baseline."
+ },
+ "sample": {
+  "primary_group": "clear",
+  "primary_entries": 100,
+  "order": "By session, then by rank on the list.",
+  "min_usable": 60,
+  "min_entry_weeks": 6,
+  "min_coverage": 0.9,
+  "alpha_one_sided": 0.1,
+  "draws": 10000,
+  "seed": 20261207,
+  "evaluation_deadline": "2027-02-12"
+ },
+ "sensitivity_report_only": {
+  "trail_atr_multiple": [0.75, 3.0],
+  "risk_unit_floor_atr_fraction": [0.125, 0.5],
+  "note": "Half and double the two frozen values, on the same lists, shown only with the final evaluation. The verdict uses only the frozen setting. A neighbour never replaces it, and choosing one afterwards is a new, counted trial."
+ },
+ "sleeve_a_max_positions": 10,
+ "broker_execution_enabled": false
+}

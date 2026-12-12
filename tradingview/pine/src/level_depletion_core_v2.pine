@@ -1,0 +1,307 @@
+// ===================================================================== LEVEL-DEPLETION core v2 (generated into each script)
+// v2 = v1 plus B1 placebo levels (LEVEL-DEPLETION-TV5-v1 §B row 6), mirroring level_depletion.LevelTracker(placebo=True).
+// With placebo = false it behaves exactly as v1.
+// Port of src/research/level_depletion.py (LevelTracker). One function call per bar of the session window, causal: every
+// value at bar t uses bars up to t's close only. Differences from the Python tracker are listed in
+// docs/research/level_depletion/tradingview/PARITY_REPORT.md. Do not edit the generated copies; edit this file and rebuild.
+
+type Lv
+    string name
+    string fam
+    float price
+    int d
+    int activeFrom
+    bool armed = true
+    bool retired = false
+    int k = 0
+    int lastTouch = na
+    float prevRange = na
+    bool twoDay = false
+    bool plMade = false
+
+type Ev
+    string session
+    int t
+    string level
+    string fam
+    int side
+    float price
+    int k
+    float atr
+    float tol
+    bool confluent
+    int sinceActive
+    int sincePrev
+    float speed
+    int speedT
+    float rvol
+    int rvolT
+    float prevRangeAtr
+    bool twoDay
+    float distOpen
+    float close
+    float prior5
+    bool placebo = false
+
+type VolDay
+    map<int, float> v
+
+type Tr
+    int openMin
+    int closeMin
+    int orMin
+    int evFrom
+    int evUntil
+    float tick
+    int step
+    int minHist
+    float atr = na
+    array<float> trs
+    float prev5Close = na
+    int prev5Contract = na
+    string session = ""
+    int contract = na
+    bool hasPrev = false
+    float prevHigh = na
+    float prevLow = na
+    int prevContract = na
+    float prev2High = na
+    float prev2Low = na
+    float hi = na
+    float lo = na
+    float sessOpen = na
+    float orh = na
+    float orl = na
+    map<int, float> closes
+    map<int, float> vols
+    array<VolDay> volHist
+    array<Lv> levels
+    int bucket = na
+    float bh = na
+    float bl = na
+    array<float> speedHist
+    array<float> rvolHist
+    bool placebo = false
+    array<Lv> plc
+
+ld_new(int openMin, int closeMin, int evFrom, int evUntil, float tick, int step, int minHist, bool placebo = false) =>
+    Tr.new(openMin = openMin, closeMin = closeMin, orMin = 30, evFrom = evFrom, evUntil = evUntil, tick = tick, step = step,
+         minHist = minHist, trs = array.new<float>(), closes = map.new<int, float>(), vols = map.new<int, float>(),
+         volHist = array.new<VolDay>(), levels = array.new<Lv>(), speedHist = array.new<float>(), rvolHist = array.new<float>(),
+         placebo = placebo, plc = array.new<Lv>())
+
+ld_insort(array<float> a, float x) =>
+    int lo = 0
+    int hi = array.size(a)
+    while lo < hi
+        int mid = int((lo + hi) / 2)
+        if array.get(a, mid) <= x
+            lo := mid + 1
+        else
+            hi := mid
+    array.insert(a, lo, x)
+
+ld_tercile(array<float> hist, float x, int minHist) =>
+    int out = na
+    int n = array.size(hist)
+    if not na(x) and n >= minHist
+        float lo = array.get(hist, int(n / 3))
+        float hi = array.get(hist, int(2 * n / 3))
+        out := x < lo ? 0 : x >= hi ? 2 : 1
+    out
+
+ld_median(array<float> a) =>
+    array<float> s = array.copy(a)
+    array.sort(s, order.ascending)
+    int n = array.size(s)
+    n % 2 == 1 ? array.get(s, int(n / 2)) : (array.get(s, int(n / 2) - 1) + array.get(s, int(n / 2))) / 2.0
+
+method ld_start(Tr self, string session, int contract) =>
+    if self.session != "" and not na(self.hi)
+        if self.hasPrev
+            self.prev2High := self.prevHigh
+            self.prev2Low := self.prevLow
+        self.prevHigh := self.hi
+        self.prevLow := self.lo
+        self.prevContract := self.contract
+        self.hasPrev := true
+        array.push(self.volHist, VolDay.new(self.vols))
+        if array.size(self.volHist) > 20
+            array.shift(self.volHist)
+    self.session := session
+    self.contract := contract
+    self.hi := na
+    self.lo := na
+    self.sessOpen := na
+    self.orh := na
+    self.orl := na
+    self.closes := map.new<int, float>()
+    self.vols := map.new<int, float>()
+    self.levels := array.new<Lv>()
+    self.plc := array.new<Lv>()
+    self.bucket := na
+    if self.hasPrev and self.prevContract == contract
+        bool twoH = not na(self.prev2High) and self.prevHigh >= self.prev2High
+        bool twoL = not na(self.prev2Low) and self.prevLow <= self.prev2Low
+        float rng = self.prevHigh - self.prevLow
+        array.push(self.levels, Lv.new("PDH", "PD", self.prevHigh, 1, self.openMin, prevRange = rng, twoDay = twoH))
+        array.push(self.levels, Lv.new("PDL", "PD", self.prevLow, -1, self.openMin, prevRange = rng, twoDay = twoL))
+
+method ld_event(Tr self, Lv lv, int lvIdx, int t, float c, float atr, float tol, int sincePrev, bool isPl) =>
+    int d = lv.d
+    float L = lv.price
+    float c15 = map.contains(self.closes, t - 15) ? map.get(self.closes, t - 15) : na
+    float speed = na(c15) ? na : d * (c - c15) / atr
+    float rvol = na
+    array<float> base = array.new<float>()
+    for vd in self.volHist
+        bool all = true
+        float s = 0.0
+        for x = t - 15 + self.step to t by self.step
+            if not map.contains(vd.v, x)
+                all := false
+            else
+                s += map.get(vd.v, x)
+        if all
+            array.push(base, s)
+    bool curAll = true
+    float cur = 0.0
+    for x = t - 15 + self.step to t by self.step
+        if not map.contains(self.vols, x)
+            curAll := false
+        else
+            cur += map.get(self.vols, x)
+    if array.size(base) >= 10 and curAll
+        float med = ld_median(base)
+        rvol := med > 0 ? cur / med : na
+    bool conf = false
+    if not isPl
+        for [j, o] in self.levels
+            if j != lvIdx and not o.retired and t >= o.activeFrom and math.abs(o.price - L) <= .25 * atr
+                conf := true
+    float p5 = 0.0
+    for x = t - 5 + self.step to t by self.step
+        p5 += map.contains(self.vols, x) ? map.get(self.vols, x) : 0.0
+    Ev ev = Ev.new(self.session, t, lv.name, lv.fam, d, L, lv.k, atr, tol, conf, t - lv.activeFrom, sincePrev, speed,
+         ld_tercile(self.speedHist, speed, self.minHist), rvol, ld_tercile(self.rvolHist, rvol, self.minHist),
+         na(lv.prevRange) ? na : lv.prevRange / atr, lv.twoDay, d * (L - self.sessOpen) / atr, c, p5, isPl)
+    if not isPl
+        if not na(speed)
+            ld_insort(self.speedHist, speed)
+        if not na(rvol)
+            ld_insort(self.rvolHist, rvol)
+    ev
+
+method ld_five(Tr self, int t, float h, float l, float c, int contract) =>
+    int key = int(math.floor((t - self.openMin) / 5))
+    if na(self.bucket) or key != self.bucket
+        self.bucket := key
+        self.bh := h
+        self.bl := l
+    self.bh := math.max(self.bh, h)
+    self.bl := math.min(self.bl, l)
+    if (t - self.openMin + self.step) % 5 == 0
+        if not na(self.atr)
+            for lv in self.levels
+                if not lv.retired and t >= lv.activeFrom and lv.d * (c - lv.price) >= .25 * self.atr
+                    lv.retired := true
+            for lv in self.plc
+                if not lv.retired and t >= lv.activeFrom and lv.d * (c - lv.price) >= .25 * self.atr
+                    lv.retired := true
+        float pc = self.prev5Contract == contract ? self.prev5Close : na
+        float tr = na(pc) ? self.bh - self.bl : math.max(self.bh - self.bl, math.max(math.abs(self.bh - pc), math.abs(self.bl - pc)))
+        if na(self.atr)
+            array.push(self.trs, tr)
+            if array.size(self.trs) == 14
+                self.atr := array.avg(self.trs)
+        else
+            self.atr := (self.atr * 13 + tr) / 14
+        self.prev5Close := c
+        self.prev5Contract := contract
+
+// One bar of the session window. Returns the touch events completed at this bar's close.
+method ld_bar(Tr self, string session, int contract, int t, float o, float h, float l, float c, float v) =>
+    array<Ev> events = array.new<Ev>()
+    if session != self.session
+        self.ld_start(session, contract)
+    if t >= self.openMin and t < self.closeMin
+        if na(self.sessOpen)
+            self.sessOpen := o
+        self.hi := na(self.hi) ? h : math.max(self.hi, h)
+        self.lo := na(self.lo) ? l : math.min(self.lo, l)
+        int orEnd = self.openMin + self.orMin
+        if t < orEnd
+            self.orh := na(self.orh) ? h : math.max(self.orh, h)
+            self.orl := na(self.orl) ? l : math.min(self.orl, l)
+        else if t == orEnd and not na(self.orh)
+            array.push(self.levels, Lv.new("ORH", "OR", self.orh, 1, orEnd))
+            array.push(self.levels, Lv.new("ORL", "OR", self.orl, -1, orEnd))
+        float prevClose = map.contains(self.closes, t - self.step) ? map.get(self.closes, t - self.step) : na
+        map.put(self.closes, t, c)
+        map.put(self.vols, t, v)
+        float atr = self.atr
+        if self.placebo
+            for lv in self.levels
+                if not lv.plMade and t >= lv.activeFrom
+                    lv.plMade := true
+                    if not na(atr)
+                        int idx = lv.name == "PDH" ? 0 : lv.name == "PDL" ? 1 : lv.name == "ORH" ? 2 : 3
+                        int key = int(str.tonumber(session)) + idx
+                        float x1 = key * 0.6180339887
+                        float x2 = key * 0.4142135624
+                        float u = .75 + .75 * (x1 - math.floor(x1))
+                        int sgn = x2 - math.floor(x2) < .5 ? 1 : -1
+                        float pp = math.floor((lv.price + sgn * u * atr) / self.tick + .5) * self.tick
+                        float ref = na(prevClose) ? o : prevClose
+                        array.push(self.plc, Lv.new("P" + lv.name, lv.fam, pp, pp >= ref ? 1 : -1, t))
+        if not na(atr) and not na(prevClose)
+            float tol = math.max(2 * self.tick, .1 * atr)
+            for g = 0 to 1
+                array<Lv> grp = g == 0 ? self.levels : self.plc
+                for [i, lv] in grp
+                    if not lv.retired and t >= lv.activeFrom
+                        float L = lv.price
+                        int d = lv.d
+                        bool reached = d == 1 ? h >= L - tol : l <= L + tol
+                        bool insideBefore = d == 1 ? prevClose < L - tol : prevClose > L + tol
+                        if lv.armed and reached and insideBefore
+                            lv.k += 1
+                            int sincePrev = na(lv.lastTouch) ? na : t - lv.lastTouch
+                            lv.armed := false
+                            lv.lastTouch := t
+                            if t >= self.evFrom and t < self.evUntil
+                                array.push(events, self.ld_event(lv, g == 0 ? i : -1, t, c, atr, tol, sincePrev, g == 1))
+                        if not lv.armed and not na(lv.lastTouch) and t - lv.lastTouch >= math.max(5, self.step) and d * (L - c) >= .5 * atr
+                            lv.armed := true
+        self.ld_five(t, h, l, c, contract)
+    events
+
+// Outcome label state (research mode only; the census never creates these).
+type Pend
+    int seq
+    string session
+    int t
+    int d
+    float beyond
+    float inside
+    int last
+    int seen
+    string label = ""
+
+// Returns "" while unresolved. Same rules as level_depletion.label_outcome.
+method ld_label_step(Pend p, int t, float h, float l) =>
+    if p.label == "" and t > p.t
+        if t > p.last
+            p.label := "NEITHER"
+        else
+            bool up = p.d == 1 ? h >= p.beyond : l <= p.beyond
+            bool dn = p.d == 1 ? l <= p.inside : h >= p.inside
+            p.label := up and dn ? "SAME_BAR_AMBIGUOUS" : up ? "BREAK" : dn ? "HOLD" : ""
+            p.seen := t
+    p.label
+
+method ld_label_close(Pend p, int step) =>
+    if p.label == ""
+        p.label := p.seen + step > p.last ? "NEITHER" : "CENSORED"
+    p.label
+// ===================================================================== end core

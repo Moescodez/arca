@@ -1,0 +1,107 @@
+//@version=6
+strategy("ARCA TREND-PORTFOLIO recorder v1", overlay=true, pyramiding=40, initial_capital=1000000, default_qty_type=strategy.fixed, default_qty_value=1)
+// Spec: docs/research/trend_portfolio/SPEC_v1.json (scope SCOPE_v1.md, data check DATA_CHECK_v1.md). Mirrors
+// src/research/trend_portfolio.py (monthly_from_daily). Run on a DAILY chart of CBOT:ZN1! (the calendar). Signals, P&L,
+// sizing, twins and costs are computed in Python from these markers; this script only records per-market inputs.
+// For each of 11 markets per group (2 request.security calls each: unadjusted and additive back-adjusted daily close):
+//   on the first chart bar of each month, per market, one marker (positional, points of the full-size contract):
+//   M|sym|yyyymm|me|ex|sd|rl|nd
+//     me = back-adjusted close at the last valid day of the previous month (signal input)
+//     ex = back-adjusted close at the latest valid day up to and including this bar (execution price for the month)
+//     sd = sqrt of the EWMA (centre of mass 60 days) of squared daily back-adjusted point changes, as of `me` (na until
+//          60 changes are seen)
+//     rl = rolls (changes in the raw-minus-adjusted offset) after the previous `ex` up to and including this `ex`
+//     nd = valid days in the previous month
+// Mode DAILY (parity only): for one market, one marker per valid day, D|sym|yyyymmdd|adj|raw, plus its M markers.
+// Protected index windows: nothing is emitted for 2022-11..2024-10 or from 2026-01 (run windows end 2022-10 anyway).
+grp    = input.string("A", "Group", options=["A", "B"])
+mode   = input.string("MONTHLY", "Mode", options=["MONTHLY", "DAILY"])
+fromYM = input.int(198811, "Emit from (yyyymm)")
+toYM   = input.int(201001, "Emit to (yyyymm)")
+dIdx   = input.int(6, "DAILY mode: market index 0-10", minval=0, maxval=10)
+// Dates are the session's trading day (time_tradingday, UTC midnight), not the evening open of the daily futures bar.
+int TD = time_tradingday
+ym = year(TD, "UTC") * 100 + month(TD, "UTC")
+d8 = year(TD, "UTC") * 10000 + month(TD, "UTC") * 100 + dayofmonth(TD, "UTC")
+bool GA = grp == "A"
+s00 = GA ? "CME_MINI:ES1!" : "CME:6A1!"
+s01 = GA ? "CME_MINI:NQ1!" : "CME:6C1!"
+s02 = GA ? "CME_MINI:RTY1!" : "CME:6S1!"
+s03 = GA ? "CBOT_MINI:YM1!" : "COMEX:GC1!"
+s04 = GA ? "CBOT:ZT1!" : "COMEX:SI1!"
+s05 = GA ? "CBOT:ZF1!" : "COMEX:HG1!"
+s06 = GA ? "CBOT:ZN1!" : "NYMEX:CL1!"
+s07 = GA ? "CBOT:ZB1!" : "NYMEX:NG1!"
+s08 = GA ? "CME:6E1!" : "CBOT:ZC1!"
+s09 = GA ? "CME:6J1!" : "CBOT:ZS1!"
+s10 = GA ? "CME:6B1!" : "CBOT:ZW1!"
+float ALPHA = 1.0 / 61.0
+
+raw(string s) => request.security(ticker.modify(s, backadjustment = backadjustment.off), "D", close, gaps = barmerge.gaps_on, lookahead = barmerge.lookahead_off)
+adj(string s) => request.security(ticker.modify(s, backadjustment = backadjustment.on), "D", close, gaps = barmerge.gaps_on, lookahead = barmerge.lookahead_off)
+fmt(float x) => na(x) ? "na" : str.tostring(x, "#.########")
+bool prot = (ym >= 202211 and ym <= 202410) or ym >= 202601
+bool inWin = ym >= fromYM and ym <= toYM and not prot
+
+var array<float> lastA = array.new<float>(11, na)
+var array<float> lastOff = array.new<float>(11, na)
+var array<float> ev = array.new<float>(11, na)
+var array<int> nchg = array.new<int>(11, 0)
+var array<int> rolls = array.new<int>(11, 0)
+var array<int> ndays = array.new<int>(11, 0)
+var int curYM = na
+var array<int> ctr = array.from(0)
+bool newMonth = not na(curYM) and ym != curYM
+array<string> syms = array.from(s00, s01, s02, s03, s04, s05, s06, s07, s08, s09, s10)
+
+mark(string c) =>
+    array.set(ctr, 0, array.get(ctr, 0) + 1)
+    strategy.entry("M" + str.tostring(array.get(ctr, 0)), strategy.long, qty = 1, comment = c)
+
+if strategy.position_size > 0
+    strategy.close_all()
+
+// one market, one day: snapshot at a month change, then update with today's values
+step(int k, float r, float a) =>
+    string sym = array.get(str.split(array.get(syms, k), ":"), 1)
+    float me = array.get(lastA, k)
+    float sd = array.get(nchg, k) >= 60 ? math.sqrt(array.get(ev, k)) : na
+    int nd = array.get(ndays, k)
+    bool valid = not na(a) and not na(r)
+    if newMonth
+        array.set(ndays, k, 0)
+    if valid
+        float la = array.get(lastA, k)
+        if not na(la)
+            float dA = a - la
+            float v0 = array.get(ev, k)
+            array.set(ev, k, na(v0) ? dA * dA : (1 - ALPHA) * v0 + ALPHA * dA * dA)
+            array.set(nchg, k, array.get(nchg, k) + 1)
+        float off = r - a
+        float lo = array.get(lastOff, k)
+        if not na(lo) and math.abs(off - lo) > 1e-9 * math.max(1.0, math.abs(r))
+            array.set(rolls, k, array.get(rolls, k) + 1)
+        array.set(lastOff, k, off)
+        array.set(lastA, k, a)
+        array.set(ndays, k, array.get(ndays, k) + 1)
+        if mode == "DAILY" and k == dIdx and inWin
+            mark("D|" + sym + "|" + str.tostring(d8) + "|" + fmt(a) + "|" + fmt(r))
+    if newMonth and not na(me)
+        if inWin and (mode == "MONTHLY" or k == dIdx)
+            mark("M|" + sym + "|" + str.tostring(ym) + "|" + fmt(me) + "|" + fmt(array.get(lastA, k)) + "|" + fmt(sd) + "|" + str.tostring(array.get(rolls, k)) + "|" + str.tostring(nd))
+        array.set(rolls, k, 0)
+    0
+
+int _0 = step(0, raw(s00), adj(s00))
+int _1 = step(1, raw(s01), adj(s01))
+int _2 = step(2, raw(s02), adj(s02))
+int _3 = step(3, raw(s03), adj(s03))
+int _4 = step(4, raw(s04), adj(s04))
+int _5 = step(5, raw(s05), adj(s05))
+int _6 = step(6, raw(s06), adj(s06))
+int _7 = step(7, raw(s07), adj(s07))
+int _8 = step(8, raw(s08), adj(s08))
+int _9 = step(9, raw(s09), adj(s09))
+int _10 = step(10, raw(s10), adj(s10))
+if newMonth or na(curYM)
+    curYM := ym

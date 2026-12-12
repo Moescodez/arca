@@ -1,0 +1,30 @@
+# STATUS 2026-12-06: NOT REGISTERED, by the owner's decision (registry row 2342). The comparison runs in the CYBORG journal as a
+# personal discipline metric. This proposal is kept as the unused design; registering it needs a new owner approval.
+title: CYBORG-LEADER-v1 forward trial - the owner's manual exits against a passive 1.5x ATR trailing stop (Sleeve A)
+as_of: "2026-12-05T16:00:00+00:00"
+mechanism: >-
+  No edge is claimed. The question is whether the owner's discretionary "reversal sign" exits on long calls capture
+  more or less of the underlying's move than one mechanical exit applied to the same entries. Discretionary exits are
+  known to cut winners early and hold losers (the disposition effect); a trailing stop on closes does neither.
+who_pays: >-
+  Nobody is asked to pay: this is a paired comparison of two exit rules on identical entries, not a claim on another
+  trader. If the manual exits lose to the baseline, the cost falls on the owner's own account and the remedy is to
+  adopt the mechanical exit.
+falsifier: >-
+  The mean paired difference (manual minus baseline, in ATR units of the underlying at entry) is not distinguishable
+  from zero on a two-sided sign-flip test at 0.10 that flips whole entry weeks, over the first 50 closed live trades
+  or those closed by 2027-12-31 (UNRESOLVED), or it is negative (BASELINE_BETTER_UNDERLYING_ATR). Fewer than 30
+  usable trades or 15 entry weeks is INSUFFICIENT_SAMPLE. Every trade the comparison cannot use or see counts against
+  coverage: below 90% the label is INTEGRITY_LIMITED, and above it a directional result must still stand with each
+  unseen trade filled in as the worst trade seen, otherwise it is UNRESOLVED.
+markets: [US common stocks, single-stock long calls]
+horizon: days to weeks (21-45 days to expiry at entry, flat by 7 days to expiry)
+entry_type: the owner's discretionary long-call entries recorded in the CYBORG journal; the trial tests exits only
+keywords: [exit, trailing stop, ATR, discretionary, discipline, options, forward]
+data: {sources: [the CYBORG journal (owner-entered fills and underlying prices at entry and exit), Massive grouped daily bars for the traded underlyings under CYBORG-LEADER-v1-SCREEN-COLLECTION-AUTH-1, the owner's broker activity export for the coverage check], available_at: fills when the owner records them; each daily bar after its session closes; ATR recomputed from stored bars as of the session before entry, needs_order_flow: false}
+sample: {trades_per_year: 42, discovery_years: 0.93, validation_years: 0}
+sample_basis: >-
+  Outcome-blind count of the owner's 2026-01-06..2026-09-02 fills (dates and counts only): 28 single-stock long calls
+  in 8 months, 4 of them at 21-45 days to expiry, in 12 entry weeks. About 39 trades by the 2027-11-12 entry cutoff
+  only if every single-stock call moves into the band; about 6 at the past in-band rate.
+benchmarks: [the passive 1.5x ATR trailing stop on the same entries is the benchmark; random-entry twins do not apply because both legs share every entry and no entry rule is under test; holding the stock to the exit-by date is reported beside it in place of a direction-only baseline]

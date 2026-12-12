@@ -1,0 +1,24 @@
+//@version=5
+// ARCA validation step 6 (owner approved 2026-11-18): emit back-adjusted DAILY closes for the D1 windows only, packed five
+// per trade-list row, so the owner's "List of trades" export contains no bar from a protected window.
+// Owner run: open NQ1! (then GC1!) on the 1D chart with back-adjustment ON (as the D1 study), add this strategy, choose the
+// matching Market input, then export the List of trades as CSV. No order is sent anywhere; this is a backtest view.
+strategy("ARCA D1 daily closes v1", overlay=true, pyramiding=0, process_orders_on_close=true, initial_capital=100000)
+mk = input.string("NQ", "Market", options=["NQ", "GC"])
+// NQ: D1 discovery 1999-07..2012-12 and validation 2013-01..2022-10-28; the index window from 2022-11-01 is never read.
+// GC: D1 discovery 1990..2007 plus one year for holds that end after it.
+t0 = mk == "NQ" ? timestamp("GMT-5", 1999, 6, 1, 0, 0) : timestamp("GMT-5", 1989, 12, 1, 0, 0)
+t1 = mk == "NQ" ? timestamp("GMT-5", 2022, 10, 28, 23, 59) : timestamp("GMT-5", 2008, 12, 31, 23, 59)
+inw = time >= t0 and time <= t1
+var string buf = ""
+var int k = 0
+if inw
+    buf := buf + str.format("{0,date,yyyyMMdd}", time) + ":" + str.tostring(close, format.mintick) + ";"
+    k += 1
+flush = inw and (k >= 5 or time_close + 86400000 * 4 > t1)
+if flush and strategy.position_size == 0
+    strategy.entry("DC", strategy.long, qty=1, comment="DC|" + mk + "|" + buf)
+    buf := ""
+    k := 0
+if strategy.position_size > 0
+    strategy.close("DC", comment="DCX")

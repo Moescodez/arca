@@ -1,0 +1,71 @@
+//@version=6
+strategy("ARCA H3 data probe", overlay=true, pyramiding=500, initial_capital=1000000, default_qty_type=strategy.fixed, default_qty_value=1)
+// Engineering data check only: partner depth, presence, timestamp alignment, shock counts. No gold returns are computed.
+sym   = input.symbol("TVC:DXY", "Partner")
+badj  = input.bool(false, "Back-adjust partner (futures)")
+cnt   = input.bool(true, "Count shocks (discovery windows only)")
+tEnd  = input.time(timestamp("2021-07-01T00:00:00-04:00"), "Flush at")
+tag   = input.string("D", "Tag")
+tk = badj ? ticker.modify(sym, backadjustment = backadjustment.on) : sym
+[pc, pt, lr, sd] = request.security(tk, "5", [close, time, math.log(close / close[1]), ta.stdev(math.log(close / close[1]), 1000)[1]], gaps = barmerge.gaps_on, lookahead = barmerge.lookahead_off)
+hm = hour(time, "America/New_York") * 60 + minute(time, "America/New_York")
+dw = dayofweek(time, "America/New_York")
+inWin = hm >= 480 and hm < 960 and dw >= dayofweek.monday and dw <= dayofweek.friday
+var int yr = na
+var int nb = 0
+var int miss = 0
+var int mism = 0
+var int z3 = 0
+var int z4 = 0
+var int c3 = 0
+var int c4 = 0
+var int last3 = -100000
+var int last4 = -100000
+var int firstP = na
+var bool done = false
+var ctr = array.new_int(1, 0)
+emit(string s) =>
+    array.set(ctr, 0, array.get(ctr, 0) + 1)
+    id = "R" + str.tostring(array.get(ctr, 0))
+    strategy.entry(id, strategy.long, qty = 1, comment = s)
+if strategy.position_size > 0
+    strategy.close_all()
+y = year(time, "America/New_York")
+if not done and not na(pc) and na(firstP)
+    firstP := time
+    emit("H3|F|" + tag + "|" + str.format_time(time, "yyyyMMddHHmm", "America/New_York") + "|E")
+flush = not done and (time >= tEnd or (not na(yr) and y != yr))
+if flush and not na(yr)
+    emit("H3|" + str.tostring(yr) + "|" + tag + "|nb=" + str.tostring(nb) + "|m=" + str.tostring(miss) + "|x=" + str.tostring(mism) + "|E")
+    if cnt
+        emit("H3|" + str.tostring(yr) + "|" + tag + "|z3=" + str.tostring(z3) + "|z4=" + str.tostring(z4) + "|c3=" + str.tostring(c3) + "|c4=" + str.tostring(c4) + "|E")
+    nb := 0
+    miss := 0
+    mism := 0
+    z3 := 0
+    z4 := 0
+    c3 := 0
+    c4 := 0
+if time >= tEnd
+    done := true
+if not done
+    yr := y
+    if inWin
+        nb += 1
+        if na(pc)
+            miss += 1
+        else
+            if pt != time
+                mism += 1
+            if cnt and not na(sd) and sd > 0 and not na(lr)
+                a = math.abs(lr) / sd
+                if a >= 3
+                    z3 += 1
+                    if bar_index - last3 >= 12
+                        c3 += 1
+                    last3 := bar_index
+                if a >= 4
+                    z4 += 1
+                    if bar_index - last4 >= 12
+                        c4 += 1
+                    last4 := bar_index

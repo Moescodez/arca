@@ -1,0 +1,201 @@
+//@version=6
+strategy("ThesisForge M2K Sizing v1", overlay=true, pyramiding=0,
+     initial_capital=50000, default_qty_type=strategy.fixed, default_qty_value=1,
+     commission_type=strategy.commission.cash_per_contract, commission_value=0.61,
+     slippage=1, process_orders_on_close=false, calc_on_order_fills=true,
+     calc_on_every_tick=false, use_bar_magnifier=true, margin_long=5, margin_short=5)
+
+// Development-only sizing comparison. No alerts or broker-order code.
+string TZ = "America/New_York"
+string family = input.string("Confirmed breakout", "Entry family",
+     options=["Confirmed breakout", "Breakout + retest"])
+string sizingPolicy = input.string("Fixed quantity", "Sizing policy",
+     options=["Fixed quantity", "Adaptive $250 risk"])
+int fixedContracts = input.int(1, "Fixed contracts", minval=1, maxval=10)
+float adaptiveRiskBudget = input.float(250.0, "Adaptive planned-risk budget (USD)", minval=1.0)
+int adaptiveMaxContracts = input.int(10, "Adaptive maximum contracts", minval=1, maxval=10)
+float maxRiskUsd = input.float(500.0, "Maximum initial risk (USD)", minval=1.0)
+float sessionLossUsd = input.float(1000.0, "Research session-loss limit (USD)", minval=1.0)
+int modeledSlippageTicks = input.int(1, "Slippage ticks per side (match Properties)", minval=0)
+float roundTurnCost = input.float(1.22, "Round-turn cost per contract (USD)", minval=0.0)
+int startDate = input.time(1742184000000, "Development start")
+int endDate = input.time(1767416340000, "Development end")
+
+bool validSymbol = syminfo.root == "M2K"
+bool validTf = timeframe.isminutes and
+     ((family == "Confirmed breakout" and timeframe.multiplier == 1) or
+      (family == "Breakout + retest" and timeframe.multiplier == 5))
+bool inDate = time >= startDate and time <= endDate
+int y = year(time, TZ), m = month(time, TZ), d = dayofmonth(time, TZ)
+bool excludedRoll = (y == 2025 and m == 3 and d == 19) or
+     (y == 2025 and m == 6 and d == 17) or
+     (y == 2025 and m == 9 and d == 16) or
+     (y == 2025 and m == 12 and d == 16)
+bool excludedEarlyClose = (y == 2025 and m == 7 and (d == 3 or d == 4)) or
+     (y == 2025 and m == 11 and d == 28) or
+     (y == 2025 and m == 12 and d == 24)
+bool excludedCashHoliday = (y == 2025 and m == 4 and d == 18) or
+     (y == 2025 and m == 5 and d == 26) or
+     (y == 2025 and m == 6 and d == 19) or
+     (y == 2025 and m == 7 and d == 4) or
+     (y == 2025 and m == 9 and d == 1) or
+     (y == 2025 and m == 11 and d == 27) or
+     (y == 2025 and m == 12 and d == 25) or
+     (y == 2026 and m == 1 and d == 1)
+bool admittedDate = inDate and not excludedRoll and not excludedEarlyClose and not excludedCashHoliday
+
+int mins = hour(time, TZ) * 60 + minute(time, TZ)
+int closeMins = hour(time_close, TZ) * 60 + minute(time_close, TZ)
+bool rth = mins >= 570 and mins < 960
+bool inOR = mins >= 570 and mins < 585
+bool postOR = mins >= 585 and mins < 660
+bool forceExitOrderBar = closeMins == 955
+bool newRth = rth and not rth[1]
+
+var float orHigh = na
+var float orLow = na
+var bool rangeReady = false
+var bool opportunityConsumed = false
+var bool filledToday = false
+var int breakDirection = 0
+var int breakoutConfirmedAt = na
+var bool retestArmed = false
+var int pendingDirection = 0
+var int pendingQuantity = 0
+var float pendingPlannedRisk = na
+var float frozenStop = na
+var float frozenTarget = na
+var float sessionStartNet = na
+var int totalBaseSignals = 0
+var int totalRiskRejections = 0
+var int totalAdaptiveSkips = 0
+
+if newRth
+    strategy.cancel_all()
+    orHigh := na
+    orLow := na
+    rangeReady := false
+    opportunityConsumed := false
+    filledToday := false
+    breakDirection := 0
+    breakoutConfirmedAt := na
+    retestArmed := false
+    pendingDirection := 0
+    pendingQuantity := 0
+    pendingPlannedRisk := na
+    frozenStop := na
+    frozenTarget := na
+    sessionStartNet := strategy.netprofit
+
+if admittedDate and inOR
+    orHigh := na(orHigh) ? high : math.max(orHigh, high)
+    orLow := na(orLow) ? low : math.min(orLow, low)
+
+if admittedDate and rth and mins >= 585 and not rangeReady and not na(orHigh) and not na(orLow)
+    rangeReady := true
+
+float sessionPnl = na(sessionStartNet) ? 0.0 : strategy.netprofit - sessionStartNet
+bool riskStateOk = sessionPnl > -sessionLossUsd
+bool canSignal = validSymbol and validTf and admittedDate and rangeReady and postOR and
+     barstate.isconfirmed and not opportunityConsumed and not filledToday and
+     strategy.position_size == 0 and riskStateOk
+
+f_modeled_per_contract(float estimatedEntry, float stopPrice) =>
+    math.abs(estimatedEntry - stopPrice) * syminfo.pointvalue +
+         2.0 * modeledSlippageTicks * syminfo.mintick * syminfo.pointvalue + roundTurnCost
+
+f_planned_quantity(float modeledPerContract) =>
+    sizingPolicy == "Adaptive $250 risk" ?
+         math.min(adaptiveMaxContracts, int(math.floor(adaptiveRiskBudget / modeledPerContract))) :
+         fixedContracts
+
+f_plan(float estimatedEntry, float stopPrice) =>
+    float modeledPerContract = f_modeled_per_contract(estimatedEntry, stopPrice)
+    int quantity = f_planned_quantity(modeledPerContract)
+    float plannedRisk = modeledPerContract * quantity
+    bool adaptiveSkip = sizingPolicy == "Adaptive $250 risk" and quantity < 1
+    bool riskOk = not adaptiveSkip and plannedRisk <= maxRiskUsd and quantity <= 10
+    [quantity, plannedRisk, adaptiveSkip, riskOk]
+
+if canSignal and family == "Confirmed breakout"
+    int direction = close > orHigh ? 1 : close < orLow ? -1 : 0
+    if direction != 0
+        totalBaseSignals += 1
+        float stopPrice = direction == 1 ? orLow : orHigh
+        [quantity, plannedRisk, adaptiveSkip, riskOk] = f_plan(close, stopPrice)
+        if riskOk
+            pendingDirection := direction
+            pendingQuantity := quantity
+            pendingPlannedRisk := plannedRisk
+            frozenStop := stopPrice
+            string note = "q=" + str.tostring(quantity) + "|risk=" + str.tostring(plannedRisk, "#.##")
+            strategy.entry(direction == 1 ? "L" : "S", direction == 1 ? strategy.long : strategy.short,
+                 qty=quantity, comment=note)
+        else
+            totalRiskRejections += 1
+            if adaptiveSkip
+                totalAdaptiveSkips += 1
+        opportunityConsumed := true
+
+if canSignal and family == "Breakout + retest"
+    if breakDirection == 0
+        if close > orHigh
+            breakDirection := 1
+            breakoutConfirmedAt := time_close
+            retestArmed := true
+        else if close < orLow
+            breakDirection := -1
+            breakoutConfirmedAt := time_close
+            retestArmed := true
+    else if retestArmed
+        bool expired = time_close > breakoutConfirmedAt + 30 * 60 * 1000
+        bool oppositeInvalidation = breakDirection == 1 ? close < orLow : close > orHigh
+        if expired or oppositeInvalidation
+            opportunityConsumed := true
+            retestArmed := false
+        else
+            bool validRetest = breakDirection == 1 ? (low <= orHigh and close > orHigh) :
+                 (high >= orLow and close < orLow)
+            if validRetest
+                totalBaseSignals += 1
+                float stopPrice = breakDirection == 1 ? orLow : orHigh
+                [quantity, plannedRisk, adaptiveSkip, riskOk] = f_plan(close, stopPrice)
+                if riskOk
+                    pendingDirection := breakDirection
+                    pendingQuantity := quantity
+                    pendingPlannedRisk := plannedRisk
+                    frozenStop := stopPrice
+                    string note = "q=" + str.tostring(quantity) + "|risk=" + str.tostring(plannedRisk, "#.##")
+                    strategy.entry(breakDirection == 1 ? "L" : "S",
+                         breakDirection == 1 ? strategy.long : strategy.short,
+                         qty=quantity, comment=note)
+                else
+                    totalRiskRejections += 1
+                    if adaptiveSkip
+                        totalAdaptiveSkips += 1
+                opportunityConsumed := true
+                retestArmed := false
+
+if strategy.position_size != 0 and strategy.position_size[1] == 0
+    filledToday := true
+    float riskPoints = math.abs(strategy.position_avg_price - frozenStop)
+    frozenTarget := strategy.position_size > 0 ? strategy.position_avg_price + 3.0 * riskPoints :
+         strategy.position_avg_price - 3.0 * riskPoints
+
+if strategy.position_size > 0
+    strategy.exit("LX", "L", stop=frozenStop, limit=frozenTarget)
+else if strategy.position_size < 0
+    strategy.exit("SX", "S", stop=frozenStop, limit=frozenTarget)
+
+if forceExitOrderBar and strategy.position_size != 0
+    strategy.close_all(comment="15:55 ET flat")
+
+plot(rangeReady and rth ? orHigh : na, "OR High", color=color.new(color.lime, 0), style=plot.style_linebr)
+plot(rangeReady and rth ? orLow : na, "OR Low", color=color.new(color.red, 0), style=plot.style_linebr)
+plot(totalBaseSignals, "Total base signals", display=display.data_window)
+plot(totalRiskRejections, "Total risk rejections", display=display.data_window)
+plot(totalAdaptiveSkips, "Total adaptive skips", display=display.data_window)
+plot(strategy.closedtrades, "Executed trades", display=display.data_window)
+plot(pendingQuantity, "Last planned quantity", display=display.data_window)
+plot(pendingPlannedRisk, "Last planned risk USD", display=display.data_window)
+bgcolor(not validSymbol or not validTf ? color.new(color.red, 75) : na, title="Unsupported chart")

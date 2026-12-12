@@ -1,0 +1,290 @@
+//@version=6
+strategy("ThesisForge ORB15 Futures v1.3", overlay=true, pyramiding=0,
+     initial_capital=50000, default_qty_type=strategy.fixed, default_qty_value=1,
+     commission_type=strategy.commission.cash_per_contract, commission_value=2.50,
+     slippage=1, process_orders_on_close=false, calc_on_order_fills=true,
+     calc_on_every_tick=false, use_bar_magnifier=true, margin_long=5, margin_short=5)
+
+// Research-only. No alerts, broker calls, or live-order code.
+// Frozen experiment window: development dates only; validation/holdout remain sealed.
+string TZ = "America/New_York"
+string family = input.string("Confirmed breakout", "Entry family",
+     options=["Confirmed breakout", "Breakout + retest", "ORB + FVG"])
+float targetR = input.float(2.0, "Fixed target (R)", options=[2.0, 3.0])
+float maxRiskUsd = input.float(500.0, "Maximum initial risk (USD)", minval=1.0)
+float sessionLossUsd = input.float(1000.0, "Research session-loss limit (USD)", minval=1.0)
+int modeledSlippageTicks = input.int(1, "Slippage ticks per side (match Properties)", minval=0)
+int contracts = input.int(1, "Contracts", minval=1, maxval=50)
+float roundTurnCost = input.float(5.0, "Round-turn cost per contract (USD)", minval=0.0)
+string confirmation = input.string("None", "Entry confirmation",
+     options=["None", "Session VWAP", "OR relative volume", "EMA cloud trend"])
+float minOrRelativeVolume = input.float(1.5, "OR relative volume minimum", minval=0.0)
+int startDate = input.time(1742184000000, "Development start")
+int endDate = input.time(1767416340000, "Development end")
+
+// The chart must be either 1 minute or 5 minutes for the first registered batch.
+bool validTf = timeframe.isminutes and (timeframe.multiplier == 1 or timeframe.multiplier == 5)
+bool inDate = time >= startDate and time <= endDate
+int y = year(time, TZ), m = month(time, TZ), d = dayofmonth(time, TZ)
+bool excludedRoll = (y == 2025 and m == 3 and d == 19) or
+     (y == 2025 and m == 6 and d == 17) or
+     (y == 2025 and m == 9 and d == 16) or
+     (y == 2025 and m == 12 and d == 16)
+bool excludedEarlyClose = (y == 2025 and m == 7 and (d == 3 or d == 4)) or
+     (y == 2025 and m == 11 and d == 28) or
+     (y == 2025 and m == 12 and d == 24)
+// A 09:30 cash-opening strategy is ineligible when the NYSE core cash session
+// is closed, even if CME equity-index futures trade a shortened holiday session.
+// Sources: NYSE 2025 holiday calendar and CME 2025 holiday notices.
+bool excludedCashHoliday = (y == 2025 and m == 4 and d == 18) or
+     (y == 2025 and m == 5 and d == 26) or
+     (y == 2025 and m == 6 and d == 19) or
+     (y == 2025 and m == 7 and d == 4) or
+     (y == 2025 and m == 9 and d == 1) or
+     (y == 2025 and m == 11 and d == 27) or
+     (y == 2025 and m == 12 and d == 25) or
+     (y == 2026 and m == 1 and d == 1)
+bool admittedDate = inDate and not excludedRoll and not excludedEarlyClose and not excludedCashHoliday
+
+int mins = hour(time, TZ) * 60 + minute(time, TZ)
+int closeMins = hour(time_close, TZ) * 60 + minute(time_close, TZ)
+bool rth = mins >= 570 and mins < 960
+bool inOR = mins >= 570 and mins < 585
+bool postOR = mins >= 585 and mins < 660
+bool forceExitOrderBar = closeMins == 955
+bool newRth = rth and not rth[1]
+
+var float orHigh = na
+var float orLow = na
+var float orOpen = na
+var float orClose = na
+var float orVolume = na
+var float cumulativePv = na
+var float cumulativeVolume = na
+var float sessionVwap = na
+var array<float> priorOrVolumes = array.new_float()
+var float orRelativeVolume = na
+var bool rangeReady = false
+var bool opportunityConsumed = false
+var bool filledToday = false
+var int breakDirection = 0
+var int breakoutConfirmedAt = na
+var bool retestArmed = false
+var bool fvgOrderActive = false
+var int fvgExpiresAt = na
+var float fvgMid = na
+var float fvgFar = na
+var int pendingDirection = 0
+var float frozenStop = na
+var float frozenTarget = na
+var float sessionStartNet = na
+var int riskRejects = 0
+var int totalBaseSignals = 0
+var int totalRiskRejects = 0
+var int totalConfirmationRejects = 0
+
+if newRth
+    strategy.cancel_all()
+    orHigh := na
+    orLow := na
+    orOpen := na
+    orClose := na
+    orVolume := 0.0
+    cumulativePv := 0.0
+    cumulativeVolume := 0.0
+    sessionVwap := na
+    orRelativeVolume := na
+    rangeReady := false
+    opportunityConsumed := false
+    filledToday := false
+    breakDirection := 0
+    breakoutConfirmedAt := na
+    retestArmed := false
+    fvgOrderActive := false
+    fvgExpiresAt := na
+    fvgMid := na
+    fvgFar := na
+    pendingDirection := 0
+    frozenStop := na
+    frozenTarget := na
+    sessionStartNet := strategy.netprofit
+
+if admittedDate and rth
+    cumulativePv += hlc3 * volume
+    cumulativeVolume += volume
+    sessionVwap := cumulativeVolume > 0 ? cumulativePv / cumulativeVolume : na
+
+if admittedDate and inOR
+    orOpen := na(orOpen) ? open : orOpen
+    orHigh := na(orHigh) ? high : math.max(orHigh, high)
+    orLow := na(orLow) ? low : math.min(orLow, low)
+    orClose := close
+    orVolume += volume
+
+if admittedDate and rth and mins >= 585 and not rangeReady and not na(orHigh) and not na(orLow)
+    rangeReady := true
+    orRelativeVolume := array.size(priorOrVolumes) >= 20 ?
+         orVolume / array.avg(priorOrVolumes) : na
+    array.push(priorOrVolumes, orVolume)
+    if array.size(priorOrVolumes) > 20
+        array.shift(priorOrVolumes)
+
+float sessionPnl = na(sessionStartNet) ? 0.0 : strategy.netprofit - sessionStartNet
+bool riskStateOk = sessionPnl > -sessionLossUsd
+bool canSignal = validTf and admittedDate and rangeReady and postOR and barstate.isconfirmed and
+     not opportunityConsumed and not filledToday and strategy.position_size == 0 and riskStateOk
+
+f_risk_ok(float estimatedEntry, float stopPrice) =>
+    // Includes both adverse slippage sides and contract-specific round-turn costs.
+    float modeledPerContract = math.abs(estimatedEntry - stopPrice) * syminfo.pointvalue +
+         2.0 * modeledSlippageTicks * syminfo.mintick * syminfo.pointvalue + roundTurnCost
+    float modeled = modeledPerContract * contracts
+    modeled <= maxRiskUsd
+
+// Observable Ripster configuration recovered from the authenticated research
+// layout: EMA on hl2, displayed clouds 8/9, 5/12, and 34/50, offset 0.
+// This is an independent standard-EMA condition, not protected-script parity.
+float ema8 = ta.ema(hl2, 8)
+float ema9 = ta.ema(hl2, 9)
+float ema5 = ta.ema(hl2, 5)
+float ema12 = ta.ema(hl2, 12)
+float ema34 = ta.ema(hl2, 34)
+float ema50 = ta.ema(hl2, 50)
+bool emaLong = ema8 > ema9 and ema5 > ema12 and ema34 > ema50 and
+     close > math.max(math.max(ema8, ema9), math.max(math.max(ema5, ema12), math.max(ema34, ema50)))
+bool emaShort = ema8 < ema9 and ema5 < ema12 and ema34 < ema50 and
+     close < math.min(math.min(ema8, ema9), math.min(math.min(ema5, ema12), math.min(ema34, ema50)))
+
+f_confirmation_ok(int direction) =>
+    confirmation == "None" or
+         (confirmation == "Session VWAP" and not na(sessionVwap) and
+              (direction == 1 ? close > sessionVwap : close < sessionVwap)) or
+         (confirmation == "OR relative volume" and not na(orRelativeVolume) and
+              orRelativeVolume >= minOrRelativeVolume) or
+         (confirmation == "EMA cloud trend" and (direction == 1 ? emaLong : emaShort))
+
+if canSignal and family == "Confirmed breakout"
+    int direction = close > orHigh ? 1 : close < orLow ? -1 : 0
+    if direction != 0
+        totalBaseSignals += 1
+        float stopPrice = direction == 1 ? orLow : orHigh
+        if f_confirmation_ok(direction)
+            if f_risk_ok(close, stopPrice)
+                pendingDirection := direction
+                frozenStop := stopPrice
+                strategy.entry(direction == 1 ? "L" : "S", direction == 1 ? strategy.long : strategy.short,
+                     qty=contracts)
+            else
+                riskRejects += 1
+                totalRiskRejects += 1
+        else
+            totalConfirmationRejects += 1
+        opportunityConsumed := true
+
+if canSignal and family == "Breakout + retest"
+    if breakDirection == 0
+        if close > orHigh
+            breakDirection := 1
+            breakoutConfirmedAt := time_close
+            retestArmed := true
+        else if close < orLow
+            breakDirection := -1
+            breakoutConfirmedAt := time_close
+            retestArmed := true
+    else if retestArmed
+        bool expired = time_close > breakoutConfirmedAt + 30 * 60 * 1000
+        bool oppositeInvalidation = breakDirection == 1 ? close < orLow : close > orHigh
+        if expired or oppositeInvalidation
+            opportunityConsumed := true
+            retestArmed := false
+        else
+            bool validRetest = breakDirection == 1 ? (low <= orHigh and close > orHigh) :
+                 (high >= orLow and close < orLow)
+            if validRetest
+                totalBaseSignals += 1
+                float stopPrice = breakDirection == 1 ? orLow : orHigh
+                if f_confirmation_ok(breakDirection)
+                    if f_risk_ok(close, stopPrice)
+                        pendingDirection := breakDirection
+                        frozenStop := stopPrice
+                        strategy.entry(breakDirection == 1 ? "L" : "S",
+                             breakDirection == 1 ? strategy.long : strategy.short, qty=contracts)
+                    else
+                        riskRejects += 1
+                        totalRiskRejects += 1
+                else
+                    totalConfirmationRejects += 1
+                opportunityConsumed := true
+                retestArmed := false
+
+if canSignal and family == "ORB + FVG"
+    if breakDirection == 0
+        if close > orHigh
+            breakDirection := 1
+            breakoutConfirmedAt := time_close
+        else if close < orLow
+            breakDirection := -1
+            breakoutConfirmedAt := time_close
+    bool threePostRange = mins >= 587 and mins[2] >= 585
+    bool bullishFvg = breakDirection == 1 and threePostRange and low > high[2]
+    bool bearishFvg = breakDirection == -1 and threePostRange and high < low[2]
+    if not fvgOrderActive and (bullishFvg or bearishFvg)
+        totalBaseSignals += 1
+        int direction = bullishFvg ? 1 : -1
+        fvgMid := bullishFvg ? (low + high[2]) / 2.0 : (high + low[2]) / 2.0
+        fvgFar := bullishFvg ? high[2] : low[2]
+        float stopPrice = direction == 1 ? orLow : orHigh
+        if f_confirmation_ok(direction)
+            if f_risk_ok(fvgMid, stopPrice)
+                pendingDirection := direction
+                frozenStop := stopPrice
+                fvgExpiresAt := time_close + 15 * 60 * 1000
+                strategy.entry(direction == 1 ? "L" : "S", direction == 1 ? strategy.long : strategy.short,
+                     qty=contracts, limit=fvgMid)
+                fvgOrderActive := true
+                opportunityConsumed := true
+            else
+                riskRejects += 1
+                totalRiskRejects += 1
+                opportunityConsumed := true
+        else
+            totalConfirmationRejects += 1
+            opportunityConsumed := true
+
+if fvgOrderActive and strategy.position_size == 0
+    bool expired = time >= fvgExpiresAt or mins >= 660
+    bool invalid = pendingDirection == 1 ? (close < orLow or open < fvgFar) :
+         (close > orHigh or open > fvgFar)
+    if expired or invalid
+        strategy.cancel(pendingDirection == 1 ? "L" : "S")
+        fvgOrderActive := false
+
+if strategy.position_size != 0 and strategy.position_size[1] == 0
+    filledToday := true
+    fvgOrderActive := false
+    float riskPoints = math.abs(strategy.position_avg_price - frozenStop)
+    frozenTarget := strategy.position_size > 0 ? strategy.position_avg_price + targetR * riskPoints :
+         strategy.position_avg_price - targetR * riskPoints
+
+if strategy.position_size > 0
+    strategy.exit("LX", "L", stop=frozenStop, limit=frozenTarget)
+else if strategy.position_size < 0
+    strategy.exit("SX", "S", stop=frozenStop, limit=frozenTarget)
+
+// Submitting on the bar whose close is 15:55 makes the market close fill at 15:55
+// on the next bar's open under TradingView's historical order model.
+if forceExitOrderBar and strategy.position_size != 0
+    strategy.close_all(comment="15:55 ET flat")
+
+plot(rangeReady and rth ? orHigh : na, "OR High", color=color.new(color.lime, 0), style=plot.style_linebr)
+plot(rangeReady and rth ? orLow : na, "OR Low", color=color.new(color.red, 0), style=plot.style_linebr)
+plot(fvgOrderActive ? fvgMid : na, "FVG midpoint", color=color.new(color.orange, 0), style=plot.style_linebr)
+plot(riskRejects, "Cumulative risk rejects", display=display.data_window)
+plot(totalBaseSignals, "Total base signals", display=display.data_window)
+plot(totalRiskRejects, "Total risk rejections", display=display.data_window)
+plot(totalConfirmationRejects, "Total confirmation rejections", display=display.data_window)
+plot(strategy.closedtrades, "Executed trades", display=display.data_window)
+plot(sessionVwap, "Causal session VWAP", color=color.new(color.blue, 0))
+plot(orRelativeVolume, "Causal OR relative volume", display=display.data_window)
+bgcolor(not validTf ? color.new(color.red, 75) : na, title="Unsupported timeframe")
+

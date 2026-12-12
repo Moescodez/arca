@@ -1,0 +1,32 @@
+{
+  "lookback_days": 250,
+  "sr_lookback_days": 50,
+  "macro_symbols": {
+    "vix": "^VIX",
+    "tnx": "^TNX"
+  },
+  "macro_placeholders": {
+    "vix": 15.0,
+    "tnx": 4.2
+  },
+  "etf_holdings_fallback": {
+    "QQQ": [
+      {"symbol": "MSFT", "weight_pct": 9.2},
+      {"symbol": "AAPL", "weight_pct": 8.8},
+      {"symbol": "NVDA", "weight_pct": 7.5},
+      {"symbol": "AMZN", "weight_pct": 5.2},
+      {"symbol": "META", "weight_pct": 4.8},
+      {"symbol": "GOOGL", "weight_pct": 2.6},
+      {"symbol": "GOOG", "weight_pct": 2.4},
+      {"symbol": "AVGO", "weight_pct": 2.1},
+      {"symbol": "TSLA", "weight_pct": 2.0},
+      {"symbol": "COST", "weight_pct": 1.9}
+    ]
+  },
+  "display_names": {
+    "QQQ": "Invesco QQQ Trust · Nasdaq-100 ETF"
+  },
+  "issuer_meta": {
+    "QQQ": {"issuer": "Invesco", "expense_ratio": "0.20%", "aum": "~$300B+"}
+  }
+}

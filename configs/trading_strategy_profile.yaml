@@ -1,0 +1,7 @@
+strategy_name: "Manifest Support & Resistance"
+principles:
+  - "Price is primary. Averages and chart geometry discount all economic noise."
+  - "Align intermediate (Secondary) execution with primary structural trends (using the 200-day SMA)."
+  - "Volume may support conviction. Use the OHLCV close-location volume proxy at major HTF support zones only as aggregate-bar context; it is not buyer/seller delta or trade-level order flow."
+  - "Confirm Reward-to-Risk ratio >= 2.0 based strictly on closest Weekly or Daily levels before executing."
+  - "Guard against Bull/Bear Traps by requiring high volume verification at breakout boundaries."

@@ -1,0 +1,388 @@
+//@version=6
+// ARCA MNQ-QQQFLOW-SUPPORT-v1 recorder (protocol docs/research/qqq_support_flow/PROTOCOL_DRAFT_v1.md, owner-approved 2026-12-01).
+// Chart: CME_MINI:NQ1! (MNQ1! for the parity check), 5 minutes. Regular hours (bars starting 09:30-15:55 ET) are selected
+// here, so the chart's session setting does not matter. QQQ footprint (TradingView's classification: PROXY delta) comes in
+// through request.security with gaps on, so a missing QQQ bar stays missing and is never carried forward.
+// Levels, touch, break, next support and follow-through port QSB-v3 INTRA (src/research/qqq_support_break_v3.py) to a
+// forward-only engine. Outcomes resolve as bars arrive; nothing reads a future bar.
+// Modes (one export per mode):
+//   EVENTS : every touch is a 1-contract marker trade. Entry comment = touch features; exit comment = labels, the
+//            bar-simulated E1 result and the mean of its matched random twins (v3 method), computed at the session close.
+//   E1     : the tradable rule in TradingView's broker emulator (Bar Magnifier, slippage in Properties): short at the next
+//            open after a break with DR_BREAK <= threshold; one position; no entries after 15:30 ET; flat 15:55 ET;
+//            no entries after 2 stop-outs in a session.
+//   CENSUS : one marker a month with signal counts only (touches, flagged touches, E1 signals), then one QUANT marker with
+//            the terciles of DR_TOUCH, DR_BREAK and the touch/break bar move in ATR (feature distributions only). No labels, no results.
+//   ALIGN  : one marker a month: regular-hours bars and how many carry a same-time QQQ footprint value.
+// Protected windows (src/data_acquisition/protected.py, index family) emit nothing: 2022-11-01..2024-10-31 and from 2026-01-03.
+// Costs are applied to R here only for the bar simulation (inputs below); E1-mode trades carry raw prices.
+strategy("ARCA MNQ-QQQFLOW recorder v1", overlay=true, initial_capital=100000, currency=currency.USD, pyramiding=200,
+     default_qty_type=strategy.fixed, default_qty_value=1, commission_type=strategy.commission.cash_per_contract,
+     commission_value=0, slippage=1, calc_on_order_fills=false, calc_on_every_tick=false, process_orders_on_close=false,
+     use_bar_magnifier=true, margin_long=0, margin_short=0, close_entries_rule="ANY")
+
+mode      = input.string("CENSUS", "Mode", options=["EVENTS", "E1", "CENSUS", "ALIGN"])
+qqqSym    = input.symbol("BATS:QQQ", "Order-flow symbol")
+thrT      = input.float(-0.6805, "Touch threshold: DR_TOUCH at or below (bottom tercile, set from CENSUS)", step=0.01)
+thrB      = input.float(-0.6316, "Break threshold: DR_BREAK at or below (bottom tercile, set from CENSUS)", step=0.01)
+fromD8    = input.int(20150102, "Emit from (yyyymmdd)")
+toD8      = input.int(20181231, "Emit to (yyyymmdd)")
+nTwins    = input.int(100, "Random twins per break", minval=1, maxval=200)
+costPts   = input.float(1.41, "Bar-sim cost per round trip, points (1 tick each side + $1.82 at $2/pt)")
+stressPts = input.float(2.41, "Bar-sim stress cost, points (3 ticks each side + $1.82)")
+
+if timeframe.period != "5"
+    runtime.error("Use a 5-minute chart.")
+
+// ---------------------------------------------------------------- constants (QSB-v3)
+float TOUCH_ATR = 0.10
+float BREAK_ATR = 0.25
+float REJECT_ATR = 1.0
+float NEXT_MIN_ATR = 1.0
+float SYNTH_ATR = 2.0
+int BREAK_BARS = 24
+float STOP_ATR = 0.5
+int PENDING = 1000000000
+string ET = "America/New_York"
+
+// ---------------------------------------------------------------- QQQ footprint (same 5m bar, gaps on)
+fpPair() =>
+    fp = request.footprint(1, 70)
+    float d = na
+    float v = na
+    if not na(fp)
+        d := fp.delta()
+        v := fp.buy_volume() + fp.sell_volume()
+    [d, v]
+[qDelta, qVol] = request.security(qqqSym, "5", fpPair(), gaps=barmerge.gaps_on, lookahead=barmerge.lookahead_off)
+float qRatio = not na(qDelta) and not na(qVol) and qVol > 0 ? qDelta / qVol : na
+
+// ---------------------------------------------------------------- time
+int m = hour(time, ET) * 60 + minute(time, ET)          // bar start, ET minutes
+int d8 = year(time, ET) * 10000 + month(time, ET) * 100 + dayofmonth(time, ET)
+int ym = year(time, ET) * 100 + month(time, ET)
+bool rth = m >= 570 and m <= 955
+bool protectedDay = (d8 >= 20221101 and d8 <= 20241031) or d8 >= 20260103
+bool emitDay = not protectedDay and d8 >= fromD8 and d8 <= toD8
+fmt(float x) => na(x) ? "na" : str.tostring(x, "#.####")
+tri(bool known, bool v) => known ? (v ? "1" : "0") : "na"
+lcg(int s) => (s * 1103515245 + 12345) % 2147483648
+
+// ---------------------------------------------------------------- event type
+type Ev
+    int id
+    int t
+    int pos
+    string name
+    float L
+    float a
+    float nxt
+    bool synth
+    int phase = 0
+    string brk = "N"
+    int bpos = -1
+    string fol = ""
+    float drt
+    float cd6
+    float drb
+    float rb
+    string key
+    bool emitted = false
+
+// ---------------------------------------------------------------- state
+var int gi = -1
+var float prevClose = na
+var float atrV = na
+var array<float> trSeed = array.new<float>()
+var array<float> last20c = array.new<float>()
+var array<float> last20v = array.new<float>()
+var int emaN = 0
+var float emaSeed = 0.0
+var float ema200 = na
+var array<float> last6d = array.new<float>()
+var array<float> last6v = array.new<float>()
+
+var int curSess = na
+var float prevSessLow = na
+var float curSessLow = na
+var array<float> sO = array.new<float>()
+var array<float> sH = array.new<float>()
+var array<float> sL = array.new<float>()
+var array<float> sC = array.new<float>()
+var array<float> sA = array.new<float>()
+var array<float> pivPx = array.new<float>()
+var array<int> pivFrom = array.new<int>()
+var map<string, int> armed = map.new<string, int>()
+var map<string, bool> retired = map.new<string, bool>()
+var array<Ev> evs = array.new<Ev>()
+var int nextId = 0
+var int brake = 0
+var int seenClosed = 0
+var int ymPrev = na
+var int cBars = 0
+var int cFp = 0
+var int cTouch = 0
+var int cFlagT = 0
+var int cSig = 0
+var bool cEmit = false
+var array<float> qT = array.new<float>()
+var array<float> qB = array.new<float>()
+var array<float> qRt = array.new<float>()
+var array<float> qRb = array.new<float>()
+var bool quantDone = false
+
+// ---------------------------------------------------------------- monthly markers (CENSUS / ALIGN)
+if rth and not na(ymPrev) and ym != ymPrev and (mode == "CENSUS" or mode == "ALIGN")
+    if cEmit
+        string body = mode == "CENSUS" ? "CENSUS|m=" + str.tostring(ymPrev) + "|touches=" + str.tostring(cTouch) + "|flaggedTouches=" + str.tostring(cFlagT) + "|e1Signals=" + str.tostring(cSig) : "ALIGN|m=" + str.tostring(ymPrev) + "|rthBars=" + str.tostring(cBars) + "|withQqqFp=" + str.tostring(cFp)
+        strategy.entry("M" + str.tostring(ymPrev), strategy.long, qty=1, comment=body)
+    cBars := 0, cFp := 0, cTouch := 0, cFlagT := 0, cSig := 0, cEmit := false
+if mode == "CENSUS" and rth and d8 > toD8 and not quantDone and array.size(qT) > 0
+    string qs = "QUANT|nT=" + str.tostring(array.size(qT)) + "|t33=" + fmt(array.percentile_nearest_rank(qT, 33.333)) + "|t50=" + fmt(array.percentile_nearest_rank(qT, 50)) + "|nB=" + str.tostring(array.size(qB)) + "|b33=" + fmt(array.size(qB) > 0 ? array.percentile_nearest_rank(qB, 33.333) : na) + "|b50=" + fmt(array.size(qB) > 0 ? array.percentile_nearest_rank(qB, 50) : na) + "|rt33=" + fmt(array.percentile_nearest_rank(qRt, 33.333)) + "|rt67=" + fmt(array.percentile_nearest_rank(qRt, 66.667)) + "|rb33=" + fmt(array.size(qRb) > 0 ? array.percentile_nearest_rank(qRb, 33.333) : na) + "|rb67=" + fmt(array.size(qRb) > 0 ? array.percentile_nearest_rank(qRb, 66.667) : na)
+    strategy.entry("QUANT", strategy.long, qty=1, comment=qs)
+    quantDone := true
+if strategy.position_size != 0 and (mode == "CENSUS" or mode == "ALIGN")
+    strategy.close_all(comment="M_EXIT")
+
+// ---------------------------------------------------------------- E1 brake bookkeeping
+if mode == "E1" and strategy.closedtrades > seenClosed
+    for k = seenClosed to strategy.closedtrades - 1
+        if strategy.closedtrades.exit_comment(k) == "STOP"
+            brake += 1
+    seenClosed := strategy.closedtrades
+
+// ---------------------------------------------------------------- regular-hours bar
+if rth
+    ymPrev := ym
+    // ---- session change: finalize the previous session, then reset
+    if na(curSess) or d8 != curSess
+        int n = array.size(sO)
+        for ev in evs
+            if ev.phase == 0
+                ev.brk := "N"
+            if ev.phase == 1 and ev.fol == ""
+                ev.fol := "N"
+            ev.phase := 2
+            if mode == "EVENTS" and ev.emitted
+                string tail = ""
+                if ev.brk == "B"
+                    float stop = ev.L + STOP_ATR * ev.a
+                    int e = ev.bpos + 1
+                    float r = na
+                    float rs = na
+                    float o = na
+                    if e < n
+                        o := array.get(sO, e)
+                        if o < stop and ev.nxt < o
+                            float px = array.get(sC, n - 1)
+                            bool done = false
+                            for k = e to n - 1
+                                if not done
+                                    if array.get(sH, k) >= stop
+                                        px := math.max(stop, array.get(sO, k))
+                                        done := true
+                                    else if array.get(sL, k) <= ev.nxt
+                                        px := ev.nxt
+                                        done := true
+                            r := (o - px - costPts) / (stop - o)
+                            rs := (o - px - stressPts) / (stop - o)
+                    float stopAtr = na(r) ? na : (stop - o) / ev.a
+                    float tgtAtr = na(r) ? na : (o - ev.nxt) / ev.a
+                    float twSum = 0.0
+                    float twsSum = 0.0
+                    int twN = 0
+                    if not na(r) and n > 1
+                        array<int> pool = array.new<int>()
+                        for i = 0 to n - 2
+                            if not na(array.get(sA, i))
+                                array.push(pool, i)
+                        int ps = array.size(pool)
+                        int seed = (ev.id * 7919 + 17) % 2147483648
+                        if ps > 0
+                            for k = 1 to nTwins
+                                seed := lcg(seed)
+                                int i = array.get(pool, seed % ps)
+                                float o2 = array.get(sO, i + 1)
+                                float ai = array.get(sA, i)
+                                float st2 = o2 + stopAtr * ai
+                                float tg2 = o2 - tgtAtr * ai
+                                if o2 < st2 and tg2 < o2
+                                    float px2 = array.get(sC, n - 1)
+                                    bool done2 = false
+                                    for j2 = i + 1 to n - 1
+                                        if not done2
+                                            if array.get(sH, j2) >= st2
+                                                px2 := math.max(st2, array.get(sO, j2))
+                                                done2 := true
+                                            else if array.get(sL, j2) <= tg2
+                                                px2 := tg2
+                                                done2 := true
+                                    twSum += (o2 - px2 - costPts) / (st2 - o2)
+                                    twsSum += (o2 - px2 - stressPts) / (st2 - o2)
+                                    twN += 1
+                    tail := "|e1=" + fmt(r) + "|e1s=" + fmt(rs) + "|o=" + fmt(o) + "|sa=" + fmt(stopAtr) + "|ta=" + fmt(tgtAtr) + "|tw=" + (twN > 0 ? fmt(twSum / twN) : "na") + "|tws=" + (twN > 0 ? fmt(twsSum / twN) : "na") + "|tn=" + str.tostring(twN)
+                strategy.close("T" + str.tostring(ev.id), comment="X|b=" + ev.brk + "|bp=" + str.tostring(ev.bpos) + "|f=" + ev.fol + "|drb=" + fmt(ev.drb) + "|rb=" + fmt(ev.rb) + tail)
+        array.clear(evs)
+        if not na(curSess)
+            prevSessLow := curSessLow
+        curSess := d8
+        curSessLow := na
+        array.clear(sO), array.clear(sH), array.clear(sL), array.clear(sC), array.clear(sA)
+        array.clear(pivPx), array.clear(pivFrom)
+        map.clear(armed), map.clear(retired)
+        brake := 0
+
+    // ---- this bar
+    gi += 1
+    int pos = array.size(sO)
+    float pc = prevClose
+    float aPrev = atrV                                    // ATR of the previous regular-hours bar (v3: atr[t-1])
+    array.push(sO, open), array.push(sH, high), array.push(sL, low), array.push(sC, close)
+    curSessLow := na(curSessLow) ? low : math.min(curSessLow, low)
+
+    // ATR(14), Wilder, seeded with the mean of the first 14 true ranges (qqq_mtf_data.atr14)
+    float tr = na(prevClose) ? high - low : math.max(high - low, math.abs(high - prevClose), math.abs(low - prevClose))
+    if na(atrV)
+        array.push(trSeed, tr)
+        if array.size(trSeed) == 14
+            atrV := array.avg(trSeed)
+    else
+        atrV := (atrV * 13 + tr) / 14
+    array.push(sA, atrV)
+
+    // SMA20, EMA200 (seeded with the SMA of the first 200 closes), RVOL = volume / mean of the previous 20 volumes
+    float rvol = array.size(last20v) == 20 and array.avg(last20v) > 0 ? volume / array.avg(last20v) : na
+    array.push(last20c, close)
+    if array.size(last20c) > 20
+        array.shift(last20c)
+    float sma20 = array.size(last20c) == 20 ? array.avg(last20c) : na
+    array.push(last20v, volume)
+    if array.size(last20v) > 20
+        array.shift(last20v)
+    if na(ema200)
+        emaN += 1
+        emaSeed += close
+        if emaN == 200
+            ema200 := emaSeed / 200
+    else
+        ema200 := ema200 + (2.0 / 201.0) * (close - ema200)
+
+    // QQQ order flow over the last 6 regular-hours bars
+    array.push(last6d, qDelta), array.push(last6v, qVol)
+    if array.size(last6d) > 6
+        array.shift(last6d), array.shift(last6v)
+    float cd6 = na
+    if array.size(last6d) == 6
+        float sd = 0.0
+        float sv = 0.0
+        bool ok = true
+        for k = 0 to 5
+            if na(array.get(last6d, k)) or na(array.get(last6v, k))
+                ok := false
+            else
+                sd += array.get(last6d, k)
+                sv += array.get(last6v, k)
+        cd6 := ok and sv > 0 ? sd / sv : na
+
+    // swing lows: a 5/5 pivot at p is confirmed on bar p+5 and is a level from bar p+6 (v3 audit item 5)
+    int p = pos - 5
+    if p >= 5
+        float lp = array.get(sL, p)
+        bool isPiv = true
+        for k = p - 5 to p + 5
+            if k != p and not (lp < array.get(sL, k))
+                isPiv := false
+        if isPiv
+            array.push(pivPx, lp)
+            array.push(pivFrom, p + 6)
+
+    // ---- resolve open events: follow-through first (from the bar after the break), then breaks
+    bool enteredThisBar = false
+    for ev in evs
+        if ev.phase == 1 and pos > ev.bpos
+            if low <= ev.nxt
+                ev.fol := "R"
+                ev.phase := 2
+            else if close >= ev.L
+                ev.fol := "C"
+                ev.phase := 2
+    for ev in evs
+        if ev.phase == 0 and pos > ev.pos
+            if close <= ev.L - BREAK_ATR * ev.a
+                ev.brk := "B"
+                ev.bpos := pos
+                ev.drb := qRatio
+                ev.rb := (close - open) / ev.a
+                ev.phase := 1
+                if ev.emitted and not na(qRatio)
+                    array.push(qB, qRatio), array.push(qRb, ev.rb)
+                map.put(retired, ev.key, true)
+                if ev.emitted and not na(qRatio) and qRatio <= thrB and m <= 925
+                    cSig += 1
+                if mode == "E1" and ev.emitted and not na(qRatio) and qRatio <= thrB and m <= 925 and strategy.position_size == 0 and brake < 2 and strategy.opentrades == 0 and not enteredThisBar
+                    float stopE = ev.L + STOP_ATR * ev.a
+                    if stopE - close >= 0.25 * ev.a
+                        strategy.entry("E1", strategy.short, qty=1, comment="E1|L=" + fmt(ev.L) + "|a=" + fmt(ev.a) + "|st=" + fmt(stopE) + "|tg=" + fmt(ev.nxt) + "|drb=" + fmt(qRatio) + "|lv=" + ev.name)
+                        strategy.exit("E1x", "E1", stop=stopE, limit=ev.nxt, comment_loss="STOP", comment_profit="TGT")
+                        enteredThisBar := true
+            else if close >= ev.L + REJECT_ATR * ev.a
+                ev.brk := "R"
+                ev.phase := 2
+                map.put(armed, ev.key, pos)
+            else if pos >= ev.pos + BREAK_BARS
+                ev.brk := "N"
+                ev.phase := 2
+                map.put(armed, ev.key, ev.pos + BREAK_BARS)
+
+    // ---- levels known at this bar: prior-session low, opening-range low (from bar 3), confirmed swing lows
+    array<string> lvN = array.new<string>()
+    array<float> lvP = array.new<float>()
+    if not na(prevSessLow)
+        array.push(lvN, "PSL"), array.push(lvP, prevSessLow)
+    if pos >= 3
+        array.push(lvN, "ORL"), array.push(lvP, math.min(array.get(sL, 0), math.min(array.get(sL, 1), array.get(sL, 2))))
+    if array.size(pivPx) > 0
+        for k = 0 to array.size(pivPx) - 1
+            if array.get(pivFrom, k) <= pos
+                array.push(lvN, "SSL"), array.push(lvP, array.get(pivPx, k))
+
+    // ---- touches on this bar (v3: prior close above L + 0.1 ATR, low at or below it)
+    if not na(aPrev) and aPrev > 0 and not na(pc) and array.size(lvP) > 0
+        for k = 0 to array.size(lvP) - 1
+            float Lk = array.get(lvP, k)
+            string key = array.get(lvN, k) + "|" + str.tostring(Lk, "#.####")
+            bool skip = map.contains(retired, key) or (map.contains(armed, key) and pos <= map.get(armed, key))
+            if not skip and pc > Lk + TOUCH_ATR * aPrev and low <= Lk + TOUCH_ATR * aPrev
+                float best = na
+                for q = 0 to array.size(lvP) - 1
+                    float pq = array.get(lvP, q)
+                    if pq < Lk - NEXT_MIN_ATR * aPrev and (na(best) or pq > best)
+                        best := pq
+                bool syn = na(best)
+                float nx = syn ? Lk - SYNTH_ATR * aPrev : best
+                Ev ev = Ev.new(nextId, gi, pos, array.get(lvN, k), Lk, aPrev, nx, syn)
+                ev.drt := qRatio
+                ev.cd6 := cd6
+                ev.key := key
+                ev.emitted := emitDay
+                nextId += 1
+                map.put(armed, key, PENDING)
+                array.push(evs, ev)
+                if emitDay
+                    cTouch += 1
+                    if not na(qRatio) and qRatio <= thrT
+                        cFlagT += 1
+                    if not na(qRatio)
+                        array.push(qT, qRatio), array.push(qRt, (close - open) / aPrev)
+                if mode == "EVENTS" and emitDay
+                    string ent = "T|lv=" + ev.name + "|L=" + fmt(Lk) + "|a=" + fmt(aPrev) + "|nx=" + fmt(nx) + "|sy=" + (syn ? "1" : "0") + "|drt=" + fmt(qRatio) + "|cd6=" + fmt(cd6) + "|rt=" + fmt((close - open) / aPrev) + "|cab=" + (close > Lk ? "1" : "0") + "|s20=" + tri(not na(sma20), close < sma20) + "|e200=" + tri(not na(ema200), close < ema200) + "|rv15=" + tri(not na(rvol), rvol >= 1.5) + "|d=" + str.tostring(d8) + "|m=" + str.tostring(m)
+                    strategy.entry("T" + str.tostring(ev.id), strategy.long, qty=1, comment=ent)
+
+    // ---- month counters and session-end flat for E1
+    if emitDay
+        cEmit := true
+        cBars += 1
+        cFp += na(qRatio) ? 0 : 1
+    if mode == "E1" and m == 950 and strategy.position_size != 0
+        strategy.close_all(comment="EOD")
+    prevClose := close

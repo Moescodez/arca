@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arca · Replay</title><link rel="stylesheet" href="/static/strategy_evidence.css?v=2"><link rel="stylesheet" href="/static/terminal.css?v=3"><link rel="stylesheet" href="/static/replay.css?v=1"></head><body>
+<header class="top"><a class="brand" href="/terminal#home">Arca</a><nav aria-label="Primary"><a href="/terminal#home">Home</a><a class="on" href="/terminal#research">Research</a><a href="/terminal#strategies">Strategies</a><a href="/terminal#library">Library</a><a href="/terminal#settings">Settings</a></nav></header>
+<main>
+<section class="replay-intro"><h1>Replay</h1><p class="lede">Step through one session of a registered preset. Candles arrive from the server only when the clock reaches them, and every marker is the engine's own output.</p>
+<p class="labels" id="labels"></p>
+<p class="resolution" id="resolution"></p><p class="links"><a href="/research/futures/record">Research record: every saved result by market and strategy</a></p></section>
+
+<form id="setup" class="setup" aria-label="Replay setup">
+<label>Instrument<select id="instrument"><option>MNQ</option><option disabled>MES, not yet</option><option disabled>M2K, not yet</option><option disabled>ES, NQ, RTY, not yet</option></select></label>
+<label>Registered preset<select id="preset"></select></label>
+<label>Session<select id="session"></select></label>
+<label>Contract<input id="contract" readonly></label>
+<label>Costs<select id="slip"><option value="1">1 adverse tick per side</option><option value="3">3 adverse ticks per side</option></select></label>
+<button class="primary" id="load">Load session</button>
+</form>
+<p class="sub" id="setup-note"></p>
+<p id="status" role="status" aria-live="polite"></p>
+
+<section id="stage" hidden>
+<div class="transport" role="group" aria-label="Replay controls">
+<button type="button" id="play" class="primary">Play</button>
+<button type="button" id="step-minute">Step 1 minute</button>
+<button type="button" id="step-bar">Next signal bar</button>
+<button type="button" id="step-event">Next event</button>
+<button type="button" id="reset">Reset</button>
+<label class="inline">Speed<select id="speed"><option value="1">1 min/s</option><option value="2">2 min/s</option><option value="5" selected>5 min/s</option><option value="15">15 min/s</option><option value="60">60 min/s</option></select></label>
+<label class="inline">Chart<select id="display"><option value="1">1m</option><option value="5">5m</option><option value="15">15m</option><option value="60">1h</option></select></label>
+<div class="clock"><strong id="clock">--:--</strong><small id="clock-note"></small></div>
+</div>
+<div class="timeline" id="timeline" role="img" aria-label="Session progress"><span class="window" title="Signal window, bars ending 09:50 to 11:30"></span><span class="fill" id="timeline-fill"></span><span id="timeline-ticks"></span></div>
+<div class="timeline-axis"><span>09:30</span><span>10:30</span><span>11:30</span><span>12:30</span><span>13:30</span><span>14:30</span><span>15:30</span><span>16:00</span></div>
+
+<div class="stage-grid">
+<div class="charts">
+<div id="chart" class="chart" aria-label="Price chart"></div>
+<p class="sub chart-note" id="chart-note"></p>
+<h3>Equity, this session</h3>
+<div id="equity-chart" class="equity-chart" aria-label="Equity chart"></div>
+<p class="sub">Closed net plus the open position marked at the minute close, after fees.</p>
+</div>
+<aside class="panels">
+<div class="panel" id="panel-uncertain" hidden><h3>Execution uncertain</h3><div id="uncertain"></div></div>
+<div class="panel"><h3>Position</h3><dl id="position" class="facts"></dl></div>
+<div class="panel"><h3>Account model</h3><dl id="account" class="facts"></dl><p class="cap">Frozen research thresholds, not current Topstep rules.</p></div>
+<div class="panel"><h3>Hourly trend, last completed bar</h3><dl id="hour" class="facts"></dl><p class="cap">Changes only when a 60-minute bar completes. Six complete hours a session. The 15:30 stub shown on the 1h chart is never used.</p></div>
+<div class="panel"><h3>15-minute structure</h3><dl id="structure" class="facts"></dl></div>
+<div class="panel"><h3>Latest rule check</h3><div id="rule"></div></div>
+</aside>
+</div>
+
+<div class="tables">
+<div><h2>Decisions this session</h2><div class="scroll"><table><thead><tr><th>Signal bar end</th><th>Side</th><th>Close</th><th>Stop</th><th>Limit</th><th>Qty</th><th>Outcome</th></tr></thead><tbody id="decisions"></tbody></table></div></div>
+<div><h2>Trades to this point</h2><p class="sub">Every trade the preset has made up to the clock. Select one to inspect it.</p><div class="scroll"><table><thead><tr><th>Session</th><th>Side</th><th>Entry</th><th>Stop</th><th>Target</th><th>Exit</th><th>Reason</th><th>Qty</th><th>Net</th><th>R</th><th>Flags</th></tr></thead><tbody id="trades"></tbody></table></div><div id="trade-detail" class="panel" hidden></div></div>
+</div>
+
+<div class="tables">
+<div><div class="head"><h2>Event log</h2><label class="check"><input type="checkbox" id="log-bars">Include bar closes</label></div><div id="log" class="log" tabindex="0" aria-label="Event log"></div></div>
+<div><h2>Evidence</h2><dl id="evidence" class="facts"></dl>
+<p class="actions"><button type="button" id="verify-playback">Compare with a headless run</button><button type="button" id="verify-saved">Compare with the saved run</button></p>
+<p id="verify-result" role="status"></p>
+<p class="links"><a id="export-json" download>Download report (JSON)</a><a id="export-csv" download>Download trades (CSV)</a></p>
+<details><summary>Execution assumptions</summary><ul id="assumptions" class="assumptions"></ul></details>
+</div>
+</div>
+</section>
+<p class="sub attribution">Charts by <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a>, Copyright (c) 2025 TradingView, Inc., <a href="/static/vendor/lightweight-charts-5.0.9/LICENSE">Apache 2.0</a>, served from this app. Arca's own licensed data only. No TradingView account, chart or data is touched.</p>
+</main>
+<script src="/static/vendor/lightweight-charts-5.0.9/lightweight-charts.standalone.production.js"></script>
+<script src="/static/replay.js?v=2"></script>
+</body></html>

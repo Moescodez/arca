@@ -1,0 +1,19 @@
+{
+ "id": "ARCA-CONTRACT-COSTS-2026-11-13",
+ "verified": "2026-11-13 from each firm's official commission page (docs/research/funded_accounts/PROVIDER_RULES_2026-11-13.md)",
+ "use": "Current round-turn commission plus exchange, NFA and clearing fees per contract, by firm, for new research sizing. Not applied retroactively: frozen results keep their recorded fees (index micros $1.22, MGC $1.92, GC $4.32).",
+ "round_turn_usd": {
+  "Topstep_TopstepX": {"NQ": 3.78, "MNQ": 1.22, "ES": 3.78, "MES": 1.22, "GC": 4.32, "MGC": 1.92,
+                        "source": "https://help.topstep.com/en/articles/8284213-topstepx-commissions-and-fees",
+                        "note": "Topstep's Live Funded Account page gives NQ and ES at $3.80"},
+  "Tradeify": {"NQ": 5.76, "MNQ": 1.82, "ES": 5.76, "MES": 1.82, "GC": 6.20, "MGC": 2.12,
+               "source": "https://help.tradeify.co/en/articles/10468315-trading-commission-fees"},
+  "Apex_Rithmic": {"NQ": 3.98, "MNQ": 1.02, "ES": 3.98, "MES": 1.02, "GC": 4.62, "MGC": 1.52,
+                   "source": "https://apextraderfunding.com/help-center/rithmic/rithmic-commissions-instruments/"},
+  "Apex_Tradovate": {"NQ": 3.10, "MNQ": 1.04, "ES": 3.10, "MES": 1.04, "GC": 3.54, "MGC": 1.34,
+                     "source": "https://apextraderfunding.com/help-center/tradovate/tradovate-commission-instruments/"}
+ },
+ "contract_specs": {"NQ": {"tick": 0.25, "tick_value": 5.0}, "MNQ": {"tick": 0.25, "tick_value": 0.5},
+                    "ES": {"tick": 0.25, "tick_value": 12.5}, "MES": {"tick": 0.25, "tick_value": 1.25},
+                    "GC": {"tick": 0.1, "tick_value": 10.0}, "MGC": {"tick": 0.1, "tick_value": 1.0}}
+}

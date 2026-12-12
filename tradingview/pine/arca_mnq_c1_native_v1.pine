@@ -1,0 +1,330 @@
+//@version=6
+// Arca MNQ-C1 native v1. A port of TF-TRADEFIRST-MNQ-C1-v1 (reports/futures/trade_first/v1/engine.py, config C1)
+// for one individual MNQ contract at a time on a 1-minute chart. Not the registered A1 executor.
+// Known differences from the frozen engine: docs/research/TRADINGVIEW_RESEARCH_WORKFLOW.md.
+strategy("Arca MNQ-C1 native v1", shorttitle = "C1 native v1", overlay = true,
+     initial_capital = 50000, currency = currency.USD,
+     default_qty_type = strategy.fixed, default_qty_value = 1, pyramiding = 0,
+     commission_type = strategy.commission.cash_per_contract, commission_value = 0.61,
+     slippage = 1, backtest_fill_limits_assumption = 1, margin_long = 0, margin_short = 0,
+     calc_on_order_fills = false, calc_on_every_tick = false, process_orders_on_close = false,
+     use_bar_magnifier = false)
+
+TZ = "America/New_York"
+FEE = 1.22  // round trip per contract, as the engine books it
+
+// Development parity runs. Each starts from Arca's saved account state at that contract's first session.
+i_run = input.string("MNQU2025 base", "Run", options = ["MNQM2025 base", "MNQU2025 base", "MNQZ2025 base", "MNQH2026 base",
+     "MNQM2025 stress", "MNQU2025 stress", "MNQZ2025 stress", "MNQH2026 stress"])
+EVAL_START = 20250414
+EVAL_END = 20260102
+EXCLUDED = "20250703,20250704,20251128,20251224"
+NON_TRADE = "20250418,20250526,20250619,20250901,20251127,20251225,20260101"
+
+runContract = str.split(i_run, " ").get(0)
+stress = str.contains(i_run, "stress")
+expectedSlip = stress ? 3 : 1
+segStart = switch runContract
+    "MNQM2025" => 20250319
+    "MNQU2025" => 20250617
+    "MNQZ2025" => 20250917
+    => 20251216
+segEnd = switch runContract
+    "MNQM2025" => 20250616
+    "MNQU2025" => 20250916
+    "MNQZ2025" => 20251215
+    => 20260102
+startPnl = switch i_run
+    "MNQU2025 base" => 1289.50
+    "MNQZ2025 base" => 2804.34
+    "MNQH2026 base" => 2918.60
+    "MNQU2025 stress" => 712.72
+    "MNQZ2025 stress" => 2145.56
+    "MNQH2026 stress" => 2205.82
+    => 0.0
+startHigh = switch i_run
+    "MNQU2025 base" => 1289.50
+    "MNQZ2025 base" => 2976.00
+    "MNQH2026 base" => 3700.16
+    "MNQU2025 stress" => 998.92
+    "MNQZ2025 stress" => 2323.22
+    "MNQH2026 stress" => 3021.38
+    => 0.0
+
+if timeframe.period != "1"
+    runtime.error("Use a 1-minute chart.")
+if syminfo.ticker != runContract
+    runtime.error("Chart symbol must be CME_MINI:" + runContract + " for this run.")
+if syminfo.mintick != 0.25 or syminfo.pointvalue != 2
+    runtime.error("Use an individual MNQ contract: tick 0.25, $2 per point.")
+
+tick = syminfo.mintick
+pv = syminfo.pointvalue
+
+// The engine's tickround: d > 0 rounds up, d < 0 rounds down.
+f_round(float x, int d) =>
+    d > 0 ? math.ceil(x / tick - 1e-9) * tick : math.floor(x / tick + 1e-9) * tick
+
+var array<string> excludedList = str.split(EXCLUDED, ",")
+var array<string> nonTradeList = str.split(NON_TRADE, ",")
+
+etDate = year(time, TZ) * 10000 + month(time, TZ) * 100 + dayofmonth(time, TZ)
+etMin = hour(time, TZ) * 60 + minute(time, TZ)
+isRth = etMin >= 570 and etMin <= 959  // 09:30 to 15:59 minute starts
+
+// Session state
+var int curDate = na
+var bool curScheduled = false
+var bool curExcluded = false
+var bool curInSeg = false
+var int curCount = 0
+var float curHigh = na
+var float curLow = na
+var float prevHigh = na
+var float prevLow = na
+var bool prevOk = false
+var bool dayEvaluated = false
+var float dayStart = 0.0
+var int tradesAtDayStart = 0
+var int defects = 0
+var string defectDates = ""
+
+// 5-minute bars from regular-hours minutes, as resample_rth builds them
+var int bBucket = -1
+var int bCount = 0
+var int i5 = 0
+var float bH = na
+var float bL = na
+var float bC = na
+var float bV = 0.0
+
+// ATR14 as the engine computes it: ewm(alpha=1/14, adjust=False) seeded with the first true range,
+// valid after 14 bars, reset at the contract's first selected session
+var float atr = na
+var int atrN = 0
+var float prevC5 = na
+
+// Account, as EODLossLimit and run_config keep it
+var float eodHigh = startHigh
+var float eodFloor = math.min(0.0, startHigh - 2000.0)
+var bool breached = false
+var int lastExitTime = 0
+var int closedSeen = 0
+// Running receipt written into each entry's comment, so the Strategy report's newest trade carries it.
+// Same formulas as f_summary below: entries by minute and side, exits by minute and quantity.
+var int feRun = 0
+var int fxRun = 0
+
+// The order between signal and fill, then the open trade
+var bool pend = false
+var int pendBar = na
+var int pendDir = 0
+var float pendStop = na
+var float pendLimit = na
+var int pendQty = 0
+var float pendPnl = 0.0
+var int tDir = 0
+var float tEntry = na
+var int tQty = 0
+var float tPnl = 0.0
+
+// Counters
+var int nSignals = 0
+var int rejAccount = 0
+var int rejPosition = 0
+var int rejCap = 0
+var int rejLock = 0
+var int rejStop = 0
+var int rejRisk = 0
+var int iocDeviations = 0
+var int entryMinuteTargets = 0
+var int accountStops = 0
+var int slipSeen = -1
+
+pnlNow = startPnl + strategy.netprofit
+
+// A new date's first regular-hours minute closes the previous date
+if isRth and (na(curDate) or etDate != curDate)
+    if not na(curDate) and curScheduled
+        complete = curCount == 390
+        if curInSeg and not curExcluded and not complete
+            defects += 1
+            defectDates := defectDates + str.tostring(curDate) + " "
+        prevOk := curInSeg and not curExcluded and complete
+        prevHigh := curHigh
+        prevLow := curLow
+    if not na(curDate) and dayEvaluated
+        eodHigh := math.max(eodHigh, pnlNow)
+        eodFloor := math.min(0.0, eodHigh - 2000.0)
+    curDate := etDate
+    curScheduled := not nonTradeList.includes(str.tostring(etDate))
+    curExcluded := excludedList.includes(str.tostring(etDate))
+    curInSeg := etDate >= segStart and etDate <= segEnd
+    curCount := 0
+    curHigh := high
+    curLow := low
+    i5 := 0
+    bBucket := -1
+    bCount := 0
+    dayEvaluated := curScheduled and not curExcluded and curInSeg and etDate >= EVAL_START and etDate <= EVAL_END
+    dayStart := pnlNow
+    tradesAtDayStart := strategy.closedtrades + strategy.opentrades
+    if etDate == segStart
+        atr := na
+        atrN := 0
+        prevC5 := na
+
+if isRth and curScheduled
+    curCount += 1
+    curHigh := math.max(curHigh, high)
+    curLow := math.min(curLow, low)
+
+// Exits that happened on this bar
+if strategy.closedtrades > closedSeen
+    for k = closedSeen to strategy.closedtrades - 1
+        fxRun := (fxRun * 31 + int(strategy.closedtrades.exit_time(k) / 60000) * int(math.abs(strategy.closedtrades.size(k)))) % 1000003
+    lastExitTime := strategy.closedtrades.exit_time(strategy.closedtrades - 1)
+    closedSeen := strategy.closedtrades
+    if pnlNow <= eodFloor + 1e-9
+        breached := true
+
+// The fill bar: check the IOC conditions against the actual fill, then set target and account stop
+if pend and bar_index == pendBar + 1
+    pend := false
+    if strategy.opentrades > 0
+        entryPx = strategy.opentrades.entry_price(0)
+        if slipSeen < 0
+            slipSeen := int(math.round(pendDir * (entryPx - open) / tick))
+        tDir := pendDir
+        tEntry := entryPx
+        tQty := pendQty
+        tPnl := pendPnl
+        if pendDir * (entryPx - pendLimit) > 1e-9 or pendDir * (entryPx - pendStop) <= 0
+            // The engine would not have traded: IOC_PRICE_LIMIT_NOT_FILLED or GAP_INVALIDATED_STOP
+            iocDeviations += 1
+            strategy.close("C1", comment = "IOC_DEVIATION")
+        else
+            risk = pendDir * (entryPx - pendStop)
+            target = f_round(entryPx + pendDir * 2 * risk, -pendDir)
+            curFloor = math.max(eodFloor, dayStart - 500.0)
+            acctStop = entryPx + pendDir * (curFloor - pendPnl + FEE * pendQty) / (pv * pendQty)
+            binding = pendDir * (acctStop - pendStop) > 1e-9
+            protective = binding ? f_round(acctStop, -pendDir) : pendStop
+            if binding
+                accountStops += 1
+            strategy.exit("C1x", "C1", stop = protective, limit = target, comment_profit = "TARGET_2R", comment_loss = binding ? "ACCOUNT_STOP" : "STOP")
+            // The engine also checks the target inside the entry minute; this port cannot
+            if pendDir == 1 ? high >= target + tick : low <= target - tick
+                entryMinuteTargets += 1
+
+// Loss-limit observation while a position is open
+if strategy.position_size != 0
+    adverse = tDir == 1 ? low : high
+    lowEq = tPnl + tDir * (adverse - tEntry) * pv * tQty - FEE * tQty
+    if lowEq <= eodFloor + 1e-9
+        breached := true
+
+// Forced flat: an order at the 15:54 close fills at the 15:55 open, with slippage
+if strategy.position_size != 0 and isRth and etMin == 954
+    strategy.close("C1", comment = "FORCED_FLAT_1555")
+
+// Build the 5-minute bar and evaluate the signal on its close
+if isRth and curScheduled and not curExcluded and curInSeg
+    bucket = int(math.floor((etMin - 570) / 5.0))
+    if bucket != bBucket
+        bBucket := bucket
+        bCount := 0
+        bH := high
+        bL := low
+        bV := 0.0
+    bCount += 1
+    bH := math.max(bH, high)
+    bL := math.min(bL, low)
+    bC := close
+    bV += volume
+    if (etMin - 570) % 5 == 4 and bCount == 5
+        tr = na(prevC5) ? bH - bL : math.max(bH - bL, math.max(math.abs(bH - prevC5), math.abs(bL - prevC5)))
+        atr := na(atr) ? tr : atr + (tr - atr) / 14.0
+        atrN += 1
+        prevC5 := bC
+        idx = i5
+        i5 += 1
+        endClock = 570 + 5 * (bucket + 1)
+        rollDay = etDate == segStart
+        if dayEvaluated and not rollDay and idx >= 3 and endClock >= 585 and endClock <= 690 and atrN >= 14 and atr > 0 and prevOk
+            longSig = bL <= prevLow - tick and bC >= prevLow + tick
+            shortSig = bH >= prevHigh + tick and bC <= prevHigh - tick
+            d = longSig and not shortSig ? 1 : shortSig and not longSig ? -1 : 0
+            if d != 0
+                nSignals += 1
+                stopPx = f_round((d == 1 ? bL : bH) - d * tick, -d)
+                limitPx = f_round(bC + d * 0.25 * atr, -d)
+                nToday = strategy.closedtrades + strategy.opentrades - tradesAtDayStart
+                if breached
+                    rejAccount += 1
+                else if strategy.position_size != 0 or time_close < lastExitTime + 60000
+                    rejPosition += 1
+                else if nToday >= 2
+                    rejCap += 1
+                else if pnlNow - dayStart <= -500
+                    rejLock += 1
+                else
+                    cap = math.min(math.min(250.0, 0.005 * (50000 + pnlNow)), math.min(500 + (pnlNow - dayStart), pnlNow - eodFloor - 100))
+                    worst = d * (limitPx - stopPx)
+                    per = (worst + 3 * tick) * pv + FEE
+                    byRisk = per > 0 ? int(math.floor(math.max(0.0, cap) / per)) : 0
+                    qty = math.min(10, math.min(byRisk, int(math.floor(bV * 0.01))))
+                    if worst <= 0
+                        rejStop += 1
+                    else if qty < 1
+                        rejRisk += 1
+                    else
+                        feRun := (feRun * 31 + int(time_close / 60000) * (d == 1 ? 1 : 2)) % 1000003
+                        receipt = "C1 " + (d == 1 ? "L" : "S") + "|n=" + str.tostring(strategy.closedtrades + 1) + "|fe=" + str.tostring(feRun) + "|fx=" + str.tostring(fxRun) + "|net=" + str.tostring(strategy.netprofit, "0.00")
+                        strategy.entry("C1", d == 1 ? strategy.long : strategy.short, qty = qty, comment = receipt)
+                        strategy.exit("C1x", "C1", stop = stopPx, comment_loss = "STOP")
+                        pend := true
+                        pendBar := bar_index
+                        pendDir := d
+                        pendStop := stopPx
+                        pendLimit := limitPx
+                        pendQty := qty
+                        pendPnl := pnlNow
+
+// Fingerprints of the closed trades, from the documented strategy.closedtrades functions.
+// Entries: entry minute and side. Exits: exit minute and quantity. Arca computes the same from its ledger.
+f_summary() =>
+    int fe = 0
+    int fx = 0
+    int targets = 0
+    int stops = 0
+    int flats = 0
+    int n = strategy.closedtrades
+    if n > 0
+        for i = 0 to n - 1
+            side = strategy.closedtrades.size(i) > 0 ? 1 : 2
+            em = int(strategy.closedtrades.entry_time(i) / 60000)
+            xm = int(strategy.closedtrades.exit_time(i) / 60000)
+            q = int(math.abs(strategy.closedtrades.size(i)))
+            fe := (fe * 31 + em * side) % 1000003
+            fx := (fx * 31 + xm * q) % 1000003
+            reason = strategy.closedtrades.exit_comment(i)
+            targets += reason == "TARGET_2R" ? 1 : 0
+            stops += reason == "STOP" or reason == "ACCOUNT_STOP" ? 1 : 0
+            flats += reason == "FORCED_FLAT_1555" ? 1 : 0
+    [n, fe, fx, targets, stops, flats]
+
+var table info = table.new(position.top_right, 2, 16, bgcolor = color.new(color.black, 15), border_width = 1)
+if barstate.islastconfirmedhistory or barstate.islast
+    [n, fe, fx, targets, stops, flats] = f_summary()
+    labels = array.from("Run", "Closed trades", "Net profit", "Entry fingerprint", "Exit fingerprint", "Targets / stops / flats",
+         "IOC deviations", "Entry-minute targets missed", "Incomplete sessions", "Slippage seen (ticks)", "Signals", "Rejected: position / 2 a day",
+         "Rejected: lock / risk / stop", "Account-bound stops", "Breached", "Account P&L at end")
+    values = array.from(i_run, str.tostring(n), str.tostring(strategy.netprofit, "#.00"), str.tostring(fe), str.tostring(fx),
+         str.tostring(targets) + " / " + str.tostring(stops) + " / " + str.tostring(flats), str.tostring(iocDeviations), str.tostring(entryMinuteTargets),
+         str.tostring(defects) + " " + defectDates, slipSeen < 0 ? "no fill" : str.tostring(slipSeen) + (slipSeen == expectedSlip ? "" : "  ≠ " + str.tostring(expectedSlip) + ": fix Properties"),
+         str.tostring(nSignals), str.tostring(rejPosition) + " / " + str.tostring(rejCap), str.tostring(rejLock) + " / " + str.tostring(rejRisk) + " / " + str.tostring(rejStop),
+         str.tostring(accountStops), breached ? "yes" : "no", str.tostring(pnlNow, "#.00"))
+    for r = 0 to 15
+        table.cell(info, 0, r, labels.get(r), text_color = color.white, text_size = size.small)
+        table.cell(info, 1, r, values.get(r), text_color = color.white, text_size = size.small)

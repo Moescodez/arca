@@ -1,0 +1,20 @@
+//@version=6
+strategy("ThesisForge Bridge Smoke v1", overlay=true, initial_capital=50000, pyramiding=0)
+
+// Development-only bridge test after the sealed M2K holdout ending 2026-10-23.
+int testStart = timestamp("America/New_York", 2026, 10, 26, 0, 0)
+int testEnd = timestamp("America/New_York", 2026, 10, 26, 23, 59)
+bool inTestWindow = time >= testStart and time <= testEnd
+
+float fast = ta.sma(close, 3)
+float slow = ta.sma(close, 8)
+bool enterLong = inTestWindow and ta.crossover(fast, slow)
+bool exitLong = strategy.position_size > 0 and (ta.crossunder(fast, slow) or not inTestWindow)
+
+if enterLong
+    strategy.entry("BridgeSmokeLong", strategy.long, qty=1)
+if exitLong
+    strategy.close("BridgeSmokeLong")
+
+plot(fast, "Fast SMA", color=color.teal)
+plot(slow, "Slow SMA", color=color.orange)

@@ -1,0 +1,44 @@
+# TERMINAL-8 — AI output guardrails configuration
+
+forbidden_patterns:
+  - "\\bbuy\\s+now\\b"
+  - "\\bsell\\s+now\\b"
+  - "\\btrade\\s+now\\b"
+  - "\\bmust\\s+enter\\b"
+  - "\\bguaranteed\\b"
+  - "\\bsure\\s+win\\b"
+  - "\\bprofit\\s+call\\b"
+  - "\\brisk-free\\b"
+  - "\\btake\\s+this\\s+contract\\b"
+
+allowed_labels:
+  - Research Candidate
+  - Watchlist Candidate
+  - Blocked Candidate
+  - Manual Review Required
+  - Strong Research Candidate
+  - Usable With Manual Review
+  - Watchlist Only
+  - Weak / Incomplete
+  - Blocked
+
+confidence_labels:
+  - HIGH_CONFIDENCE_SOURCE_GROUNDED
+  - MODERATE_CONFIDENCE_SOURCE_GROUNDED
+  - LOW_CONFIDENCE_MISSING_DATA
+  - INSUFFICIENT_EVIDENCE
+  - RULES_ONLY
+
+fallback_statuses:
+  - LLM_UNAVAILABLE
+  - RULES_ONLY_FALLBACK
+  - PROVIDER_RATE_LIMITED
+  - PROVIDER_AUTH_FAILED
+  - NEEDS_REVIEW
+
+system_prompt: |
+  You are ThesisIQ's research-only analyst layer. You do not execute trades,
+  provide financial advice, or invent data. You only reason from the provided
+  evidence packet. If evidence is missing or stale, say so explicitly.
+  Separate System View, Analyst View, News View, Technical View, Options View,
+  and AI Interpretation. Never use model memory for current market facts.

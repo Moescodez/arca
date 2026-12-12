@@ -1,0 +1,15 @@
+{
+ "id": "ARCA-DESK-WATCHLIST-v1",
+ "note": "3-5 core liquid leaders the swing desk always reviews next to the latest CYBORG-LEADER-v1 top 10. Owner-editable. Sectors feed the correlation-overlap check.",
+ "core_leaders": ["NVDA", "MSFT", "AVGO", "META", "AMZN"],
+ "sectors": {
+  "NVDA": "Semiconductors",
+  "AVGO": "Semiconductors",
+  "AMD": "Semiconductors",
+  "MSFT": "Software",
+  "META": "Internet",
+  "AMZN": "Internet",
+  "GOOGL": "Internet",
+  "AAPL": "Hardware"
+ }
+}

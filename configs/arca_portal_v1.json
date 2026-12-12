@@ -1,0 +1,222 @@
+{
+ "id": "ARCA-PORTAL-v1",
+ "purpose": "Local command center over saved Arca files, 127.0.0.1 only. GET endpoints read only. v2.1 adds three CSRF-guarded POST actions whose writes are scoped below; no paid API, no broker, no trial.",
+ "owner_request": "2026-12-11: build the Arca Command Portal and a one-click VS Code icon ($0, 0 trials, local commit only)",
+ "host": "127.0.0.1",
+ "port": 8740,
+ "deny_read_prefixes": [
+  ".env",
+  "data/historical",
+  "data/futures/massive",
+  "data/cyborg/leader_v1",
+  "logs",
+  "reports/futures/prospective"
+ ],
+ "deny_read_patterns": [
+  "data/desk/live_cache/*/raw/*",
+  "data/desk/live_cache/*/*_inputs.json"
+ ],
+ "display_rule": "No raw bars and no absolute price levels from protected windows: the portal shows statuses, counts, hashes, ratios (ATR, %, bps), sizes and dollar risk only.",
+ "spend_sources": [
+  {
+   "study": "SIP-ORB5-SLIPCENSUS-v1",
+   "kind": "ledger",
+   "path": "data/research/sip_orb5_long_v1/spend_ledger.json",
+   "cap_usd": 5.0,
+   "registry_rows": [
+    2397,
+    2399
+   ],
+   "match": [
+    "SIP-ORB5"
+   ]
+  },
+  {
+   "study": "SIP-ORB5-SLIPCENSUS-v2",
+   "kind": "ledger",
+   "path": "data/research/sip_orb5_long_v1/v2/spend_ledger.json",
+   "cap_usd": 12.0,
+   "registry_rows": [
+    2400,
+    2401,
+    2402
+   ],
+   "match": [
+    "SIP-ORB5"
+   ]
+  },
+  {
+   "study": "ODDLOT-TENDER-v1 stage 0b",
+   "kind": "receipt",
+   "path": "reports/research/oddlot_tender_v1/stage0b/STAGE0B_RESULT.json",
+   "field": [
+    "databento_purchase",
+    "quoted_cost_usd"
+   ],
+   "cap_field": [
+    "databento_purchase",
+    "cap_usd"
+   ],
+   "entries_field": [
+    "databento_purchase",
+    "bars_bought"
+   ],
+   "registry_rows": [
+    2393,
+    2394
+   ],
+   "match": [
+    "ODDLOT-TENDER"
+   ]
+  },
+  {
+   "study": "FLOWTREND-CL Databento CL 1m 2010-06..2021-06",
+   "kind": "quote",
+   "path": "reports/research/flowtrend_cl/databento_cost_v2.json",
+   "field": [
+    "total_usd"
+   ],
+   "cap_field": [
+    "limit_usd"
+   ],
+   "acquisition_prefixes": [
+    "DATA-DATABENTO-CL-FLOWTREND-DISC"
+   ],
+   "match": [
+    "FLOWTREND-CL"
+   ],
+   "basis": "Quote for all twelve chunks. v1 took four and v2 the remaining eight; every file's row count equals the quoted records (checkpoint 2026-12-08). Billing of one refused 2014 request is not verified."
+  },
+  {
+   "study": "MNQ-C1 historical package (NQ B + MNQ A1)",
+   "kind": "quote",
+   "path": "reports/research/c1_hist_b_v1/databento_cost.json",
+   "field": [
+    "total_usd"
+   ],
+   "cap_field": [
+    "limit_usd"
+   ],
+   "acquisition_prefixes": [
+    "DATA-DATABENTO-NQ-C1-HIST-B-v1",
+    "DATA-DATABENTO-MNQ-C1-A1-v1"
+   ],
+   "match": [
+    "MNQ-C1"
+   ],
+   "basis": "Quote $7.70 (B $5.71, A1 $1.99). Both datasets were fetched and receipted (checkpoint). The c1_a1_run_v1 copy of the same quote is not counted twice."
+  },
+  {
+   "study": "Gold MGC history 2018-07..2024",
+   "kind": "quote",
+   "path": "reports/futures/claude_research/gold_mgc_hist_v1/cost.json",
+   "field": [
+    "total_usd"
+   ],
+   "acquisition_prefixes": [
+    "GOLD-MGC-HIST-ACQUISITION-v1"
+   ],
+   "match": [
+    "Gold intraday"
+   ],
+   "basis": "docs/research/MNQ_C1_A1_DATABENTO_COST.md: 'Already used: ... $10.07 + $12.83'; delivery receipts are in the registry."
+  },
+  {
+   "study": "Gold GC history 2018-07..2024",
+   "kind": "quote",
+   "path": "reports/futures/claude_research/gold_gc_hist_v1/cost.json",
+   "field": [
+    "total_usd"
+   ],
+   "acquisition_prefixes": [
+    "GOLD-GC-HIST-ACQUISITION-v1"
+   ],
+   "match": [
+    "Gold intraday"
+   ],
+   "basis": "Checkpoint: 'Spend was $12.83 of credit'; delivery receipts are in the registry."
+  }
+ ],
+ "spend_note": "Counted: spend ledgers, purchase receipts, and whole-package get_cost quotes whose delivery the registry receipts. Databento amounts were drawn from the $125 new-account credit; the live balance is unverified. A quote without delivery receipts is QUOTE_ONLY and not counted. An unlisted spend_ledger.json under data/research is reported as UNMAPPED.",
+ "links": {
+  "arca_intelligence": "http://127.0.0.1:8710",
+  "desk_terminal": "http://127.0.0.1:8712"
+ },
+ "ui_version": "2.1.0 (2026-12-11, owner request: v2.1 interactive desk workstation)",
+ "pipeline": {
+  "source": "CLAUDE.md, Research pod (owner 2026-12-02; balanced synthesis 2026-12-08)",
+  "steps": [
+   {
+    "step": "Green build",
+    "who": "green-team-builder",
+    "detail": "Turns the owner's thesis into the strongest honestly testable build: mechanism × instrument × horizon, frequency first."
+   },
+   {
+    "step": "Red team",
+    "who": "red-team-critic",
+    "detail": "Hard veto on integrity and arithmetic only; everything else goes on a risk scorecard."
+   },
+   {
+    "step": "Green Repair",
+    "who": "green-team-builder",
+    "detail": "One pass: two concrete fixes for every non-integrity blocker. Never reads outcomes."
+   },
+   {
+    "step": "Owner decision",
+    "who": "owner",
+    "detail": "Best repaired build and the red-team scorecard side by side. A go allows a registration, not a pass.",
+    "gate": true
+   },
+   {
+    "step": "Build",
+    "who": "quant-engineer",
+    "detail": "Implements the approved spec with synthetic, look-ahead and hash-pinning tests."
+   },
+   {
+    "step": "Registration",
+    "who": "main session",
+    "detail": "Only the main session registers, after owner approval. Every trial is counted."
+   },
+   {
+    "step": "Run",
+    "who": "main session",
+    "detail": "Runs once on the registered window. Never an identical configuration twice."
+   },
+   {
+    "step": "Evidence review",
+    "who": "red-team-critic",
+    "detail": "Post-result review: fills, costs, benchmarks, sample and power arithmetic."
+   },
+   {
+    "step": "Sizing",
+    "who": "portfolio-risk-manager",
+    "detail": "$400 primary risk scenario with $250, $500 and $1,000 alongside; sleeve fit."
+   },
+   {
+    "step": "Disposition",
+    "who": "main session",
+    "detail": "Recorded in the registry and DEAD_ENDS; evidence backed up by the owner."
+   }
+  ]
+ },
+ "actions": {
+  "owner_request": "2026-12-11: v2.1 Interactive Desk Workstation: log a PAPER decision, size a setup, trigger the live desk fetch ($0, 0 trials, local commit only)",
+  "journal": "data/journal/arca_desk_v1.jsonl",
+  "journal_book": "PAPER",
+  "writes": [
+   "data/journal/arca_desk_v1.jsonl (POST /api/desk/log, through src/desk/five_agent.journal_log)",
+   "data/desk/live_cache/<date>/ (POST /api/desk/fetch, through scripts/arca_desk.py --fetch and live_fetch.guard_path)"
+  ],
+  "fetch_command": "scripts/arca_desk.py --mode swing|day --fetch (no other arguments; one run at a time)",
+  "fetch_timeout_seconds": 1800,
+  "max_body_bytes": 16384,
+  "csrf": "Origin must be http://127.0.0.1:<port> or http://localhost:<port>; Sec-Fetch-Site must be same-origin when sent; Content-Type application/json; X-Arca-Token from GET /api/session (new random token per server start; no CORS header is ever sent)",
+  "never": [
+   "data/historical (read or write)",
+   "src/data_acquisition/protected.py (write)",
+   "paid Databento endpoints",
+   "broker execution (stays false)",
+   "trial registration"
+  ]
+ }
+}

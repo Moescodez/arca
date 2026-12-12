@@ -1,0 +1,22 @@
+{
+ "id": "PROP-PASS-SIM-LABS100K-STATIC-v1",
+ "status": "Vendor rules read 2026-11-29 (reports/Funded futures firm scan 2026.md); research values, re-check on topstep.com before any purchase.",
+ "account": "Topstep Labs 100K Static Combine",
+ "price_usd_one_time": 199,
+ "starting_balance": 100000,
+ "profit_target": 8000,
+ "max_loss_limit": 4000,
+ "mll_static": true,
+ "mll_mode": "static: floor fixed at start - 4,000; checked after every trade",
+ "daily_loss_limit": 2000,
+ "daily_loss_limit_action": "stop trading for the rest of the day",
+ "consistency_best_day_share_of_target": 0.55,
+ "minimum_trading_days": 2,
+ "monthly_fee_usd": 0,
+ "max_days": 60,
+ "max_days_note": "90-calendar-day expiry, about 60 trading days",
+ "risk_per_trade_usd": 400,
+ "sources": [
+  "research_notes/Funded futures firm scan 2026/major_us_futures_firms.md"
+ ]
+}

@@ -1,0 +1,17 @@
+{
+ "id": "PROP-PASS-SIM-v1",
+ "status": "Research values frozen from docs/research/funded_accounts/PROVIDER_RULES_2026-11-13.md, not current vendor rules (CLAUDE.md).",
+ "account": "Topstep 50K Trading Combine, Standard path",
+ "starting_balance": 50000,
+ "profit_target": 3000,
+ "max_loss_limit": 2000,
+ "mll_mode": "EOD trailing from the starting balance; once the end-of-day balance reaches start + 2,000 the level locks at the starting balance. A breach is checked after every trade (intraday) against the level set at the previous end of day.",
+ "daily_loss_limit": 1000,
+ "daily_loss_limit_action": "stop trading for the rest of the day (not a failure)",
+ "consistency_best_day_share_of_target": 0.55,
+ "consistency_rule": "if the best day exceeds 55% of the target, the target rises to best day / 0.55",
+ "minimum_trading_days": 2,
+ "monthly_fee_usd": 49,
+ "max_days": 250,
+ "sources": ["[T1] [T2] [T3] [T4] [T6] in PROVIDER_RULES_2026-11-13.md"]
+}

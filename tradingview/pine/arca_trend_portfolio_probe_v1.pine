@@ -1,0 +1,80 @@
+//@version=6
+strategy("ARCA TREND-PORTFOLIO data probe v1", overlay=true, pyramiding=100, initial_capital=1000000, default_qty_type=strategy.fixed, default_qty_value=1)
+// Engineering data check only (no returns, no signals). Spec: docs/research/trend_portfolio/SCOPE_v1.md.
+// For 11 daily series per group: first bar, bar count, days missing vs the chart after the first bar, rolls (changes in
+// the raw-minus-back-adjusted offset), days with |back-adjusted change| > 15% of the raw price (data-error flag), and
+// days with a non-positive back-adjusted price (additive back-adjustment). One marker per series on the report date:
+//   P|sym|f=first|b=bars|m=missing|r=rolls|x=big|n=nonpos
+// Run on a daily chart of CBOT:ZN1!, Deep Backtesting 1985-01-01..2022-10-31 (protected index windows not loaded).
+grp = input.string("A", "Group", options=["A", "B"])
+rep = input.int(20221003, "Report on first bar on/after (yyyymmdd)")
+ET = "America/New_York"
+d8 = year(time, ET) * 10000 + month(time, ET) * 100 + dayofmonth(time, ET)
+bool GA = grp == "A"
+s00 = GA ? "CME_MINI:ES1!" : "CME:6A1!"
+s01 = GA ? "CME_MINI:NQ1!" : "CME:6C1!"
+s02 = GA ? "CME_MINI:RTY1!" : "CME:6S1!"
+s03 = GA ? "CBOT_MINI:YM1!" : "COMEX:GC1!"
+s04 = GA ? "CBOT:ZT1!" : "COMEX:SI1!"
+s05 = GA ? "CBOT:ZF1!" : "COMEX:HG1!"
+s06 = GA ? "CBOT:ZN1!" : "NYMEX:CL1!"
+s07 = GA ? "CBOT:ZB1!" : "NYMEX:NG1!"
+s08 = GA ? "CME:6E1!" : "CBOT:ZC1!"
+s09 = GA ? "CME:6J1!" : "CBOT:ZS1!"
+s10 = GA ? "CME:6B1!" : "CBOT:ZW1!"
+
+raw(string s) => request.security(ticker.modify(s, backadjustment = backadjustment.off), "D", close, gaps = barmerge.gaps_on, lookahead = barmerge.lookahead_off)
+adj(string s) => request.security(ticker.modify(s, backadjustment = backadjustment.on), "D", close, gaps = barmerge.gaps_on, lookahead = barmerge.lookahead_off)
+
+var array<int> first = array.new<int>(11, 0)
+var array<int> nb = array.new<int>(11, 0)
+var array<int> nmiss = array.new<int>(11, 0)
+var array<int> nroll = array.new<int>(11, 0)
+var array<int> nbig = array.new<int>(11, 0)
+var array<int> nneg = array.new<int>(11, 0)
+var array<float> lastOff = array.new<float>(11, na)
+var array<float> lastAdj = array.new<float>(11, na)
+var array<float> lastRaw = array.new<float>(11, na)
+
+upd(int k, float r, float a) =>
+    if not na(a) and not na(r)
+        if array.get(first, k) == 0
+            array.set(first, k, d8)
+        array.set(nb, k, array.get(nb, k) + 1)
+        float off = r - a
+        float lo = array.get(lastOff, k)
+        if not na(lo) and math.abs(off - lo) > 1e-9 * math.max(1.0, math.abs(r))
+            array.set(nroll, k, array.get(nroll, k) + 1)
+        array.set(lastOff, k, off)
+        float la = array.get(lastAdj, k)
+        float lr = array.get(lastRaw, k)
+        if not na(la) and not na(lr) and lr > 0 and math.abs(a - la) / lr > 0.15
+            array.set(nbig, k, array.get(nbig, k) + 1)
+        if a <= 0
+            array.set(nneg, k, array.get(nneg, k) + 1)
+        array.set(lastAdj, k, a)
+        array.set(lastRaw, k, r)
+    else if array.get(first, k) != 0
+        array.set(nmiss, k, array.get(nmiss, k) + 1)
+
+upd(0, raw(s00), adj(s00))
+upd(1, raw(s01), adj(s01))
+upd(2, raw(s02), adj(s02))
+upd(3, raw(s03), adj(s03))
+upd(4, raw(s04), adj(s04))
+upd(5, raw(s05), adj(s05))
+upd(6, raw(s06), adj(s06))
+upd(7, raw(s07), adj(s07))
+upd(8, raw(s08), adj(s08))
+upd(9, raw(s09), adj(s09))
+upd(10, raw(s10), adj(s10))
+
+if strategy.position_size > 0
+    strategy.close_all()
+var bool done = false
+if not done and d8 >= rep
+    done := true
+    array<string> syms = array.from(s00, s01, s02, s03, s04, s05, s06, s07, s08, s09, s10)
+    for k = 0 to 10
+        string sym = array.get(str.split(array.get(syms, k), ":"), 1)
+        strategy.entry("P" + str.tostring(k), strategy.long, qty = 1, comment = "P|" + sym + "|f=" + str.tostring(array.get(first, k)) + "|b=" + str.tostring(array.get(nb, k)) + "|m=" + str.tostring(array.get(nmiss, k)) + "|r=" + str.tostring(array.get(nroll, k)) + "|x=" + str.tostring(array.get(nbig, k)) + "|n=" + str.tostring(array.get(nneg, k)))

@@ -1,0 +1,33 @@
+# Phase 12B — strategy strictness profiles (research-only)
+# Profiles change classification visibility, not underlying safety gates.
+
+default_profile: strict
+
+profiles:
+  strict:
+    description: Current conservative behavior — only high-quality Research Candidates.
+    min_confluence_research: 75
+    min_confluence_watchlist: 55
+    min_setup_grade_watchlist: B
+    allow_study_candidate: false
+    require_top5_gates: true
+    min_backtest_for_research: DEVELOPING
+  balanced:
+    description: More Watchlist Candidates; still blocks missing evidence.
+    min_confluence_research: 75
+    min_confluence_watchlist: 45
+    min_setup_grade_watchlist: C
+    allow_study_candidate: false
+    require_top5_gates: true
+    min_backtest_for_research: DEVELOPING
+  discovery:
+    description: Surfaces Study Candidates for weak evidence; never Research without gates.
+    min_confluence_research: 75
+    min_confluence_watchlist: 35
+    min_setup_grade_watchlist: C
+    allow_study_candidate: true
+    study_max_confluence: 54
+    require_top5_gates: true
+    min_backtest_for_research: DEVELOPING
+
+research_only: true

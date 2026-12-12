@@ -1,0 +1,15 @@
+{
+ "id": "ARCA-TV-RESEARCH-v1",
+ "adopted": "2026-11-13",
+ "purpose": "Storage-light research: TradingView Premium runs native Deep Backtesting (operator actions only); Arca prepares packages, checks duplicates and protected windows, imports the official exports and evaluates them.",
+ "protected_windows": [
+  {"from": "2022-11-01", "to": "2023-10-31", "markets": "index futures", "reason": "reserved reclaim evaluation (Arca reserved_never_served)"},
+  {"from": "2023-11-01", "to": "2024-10-31", "markets": "index futures", "reason": "reserved MNQ-C1 independent evaluation (Arca reserved_never_served)"},
+  {"from": "2026-07-01", "to": "2026-10-23", "markets": "index futures", "reason": "sealed M2K holdout (applied to all index futures for safety)"}
+ ],
+ "index_futures": ["NQ", "MNQ", "ES", "MES", "RTY", "M2K", "YM", "MYM"],
+ "tradingview_limits": "Deep Backtesting on Premium: up to 2 million bars; continuous futures history reaches about N x 3 years back for N-minute bars (1-minute from about 2023-11). Bar Magnifier ('Bar detalization'): at most 200,000 lower-timeframe bars. Source: docs/research/tradingview_integration/AUDIT_2026-11-13.md",
+ "no_official_backtest_api": "TradingView documents no API to run the Strategy Tester or export results; the beta MCP run-pine-backtest tool's terms bar storing or research use, so it is not used",
+ "exports": "Strategy Tester 'List of trades' CSV (required) and the full XLSX report (optional; its Properties sheet is checked against the package)",
+ "label": "TRADINGVIEW SIMULATION EVIDENCE: not independently reproduced unless an Arca comparison is recorded; native results carry the unresolved look-ahead warning and cannot support promotion"
+}

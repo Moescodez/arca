@@ -1,0 +1,238 @@
+# Phase 13-Lite — Market Pulse universe (rules-only, no LLM default)
+# Research-only market context basket — not trade advice.
+
+groups:
+  core_index:
+    label: Core Index Direction
+    description: Broad equity index proxies for tape direction
+    symbols:
+      SPY:
+        category: index
+        role: benchmark
+        bullish_meaning: Large-cap equity breadth improving
+        bearish_meaning: Large-cap equity breadth weakening
+        risk_on_off_interpretation: Risk-on when rising with breadth confirmation
+        fallback_symbol: QQQ
+        refresh_priority: high
+      QQQ:
+        category: index
+        role: growth_proxy
+        bullish_meaning: Growth/tech leadership supporting risk appetite
+        bearish_meaning: Growth/tech lagging the tape
+        risk_on_off_interpretation: Risk-on when outperforming SPY
+        fallback_symbol: SPY
+        refresh_priority: high
+      IWM:
+        category: index
+        role: small_cap
+        bullish_meaning: Small-cap participation broadening
+        bearish_meaning: Small caps lagging — narrow leadership
+        risk_on_off_interpretation: Risk-on when IWM confirms large-cap strength
+        fallback_symbol: SPY
+        refresh_priority: high
+      DIA:
+        category: index
+        role: blue_chip
+        bullish_meaning: Dow industrials steady — defensive growth mix
+        bearish_meaning: Blue-chip weakness — caution on cyclicals
+        risk_on_off_interpretation: Neutral-to-risk-on when aligned with SPY
+        fallback_symbol: SPY
+        refresh_priority: medium
+
+  volatility:
+    label: Volatility Pressure
+    description: Fear gauge and implied stress
+    symbols:
+      VIX:
+        category: volatility
+        role: fear_gauge
+        bullish_meaning: Volatility compressing — calmer tape
+        bearish_meaning: Volatility expanding — stress rising
+        risk_on_off_interpretation: Risk-off when VIX rises; risk-on when VIX falls from elevated levels
+        fallback_symbol: SPY
+        refresh_priority: high
+
+  tech_ai_semis:
+    label: Tech/Semis Leadership
+    description: AI and semiconductor leadership cluster
+    symbols:
+      SMH:
+        category: sector_etf
+        role: semis_basket
+        bullish_meaning: Semiconductor complex leading
+        bearish_meaning: Semis lagging — AI trade cooling
+        risk_on_off_interpretation: Risk-on when SMH leads SPY
+        fallback_symbol: SOXX
+        refresh_priority: high
+      SOXX:
+        category: sector_etf
+        role: semis_alt
+        bullish_meaning: Chip ETF strength confirms semi cycle
+        bearish_meaning: Chip ETF weakness — supply/demand concern
+        risk_on_off_interpretation: Risk-on when rising with NVDA/AMD
+        fallback_symbol: SMH
+        refresh_priority: medium
+      XLK:
+        category: sector_etf
+        role: tech_sector
+        bullish_meaning: Technology sector leadership intact
+        bearish_meaning: Tech sector rotation out
+        risk_on_off_interpretation: Risk-on when XLK outperforms
+        fallback_symbol: QQQ
+        refresh_priority: medium
+      NVDA:
+        category: single_stock
+        role: ai_leader
+        bullish_meaning: AI infrastructure leader holding trend
+        bearish_meaning: AI leader rolling over — sentiment shift
+        risk_on_off_interpretation: Risk-on when NVDA confirms SMH
+        fallback_symbol: SMH
+        refresh_priority: high
+      AMD:
+        category: single_stock
+        role: semi_peer
+        bullish_meaning: Semi peer confirming sector strength
+        bearish_meaning: Semi peer diverging negatively
+        risk_on_off_interpretation: Risk-on when AMD tracks SMH higher
+        fallback_symbol: NVDA
+        refresh_priority: medium
+
+  rates_bonds:
+    label: Rates/Bonds Pressure
+    description: Rate sensitivity and credit stress proxies
+    symbols:
+      TLT:
+        category: bond_etf
+        role: long_duration
+        bullish_meaning: Long bonds bid — growth/inflation fears easing
+        bearish_meaning: Long bonds sold — rates rising / growth firm
+        risk_on_off_interpretation: Risk-off when TLT rallies sharply; risk-on when TLT falls gently
+        fallback_symbol: LQD
+        refresh_priority: medium
+      HYG:
+        category: bond_etf
+        role: high_yield
+        bullish_meaning: High-yield credit holding — risk appetite ok
+        bearish_meaning: High-yield stress — credit spreads widening
+        risk_on_off_interpretation: Risk-on when HYG stable/rising; risk-off when HYG falls
+        fallback_symbol: LQD
+        refresh_priority: medium
+      LQD:
+        category: bond_etf
+        role: investment_grade
+        bullish_meaning: IG credit stable — funding conditions ok
+        bearish_meaning: IG credit soft — defensive bond bid
+        risk_on_off_interpretation: Neutral; divergence from HYG signals credit stress
+        fallback_symbol: TLT
+        refresh_priority: low
+
+  dollar_commodities:
+    label: Dollar/Commodity Pressure
+    description: USD strength and commodity inflation signals
+    symbols:
+      UUP:
+        category: currency_etf
+        role: dollar_index
+        bullish_meaning: Dollar firm — headwind for risk assets abroad
+        bearish_meaning: Dollar soft — tailwind for global risk
+        risk_on_off_interpretation: Risk-off when dollar spikes; risk-on when dollar eases
+        fallback_symbol: GLD
+        refresh_priority: medium
+      GLD:
+        category: commodity_etf
+        role: gold
+        bullish_meaning: Gold bid — hedging / real-rate concern
+        bearish_meaning: Gold offered — growth optimism / strong dollar
+        risk_on_off_interpretation: Defensive bid when gold rises with weak equities
+        fallback_symbol: UUP
+        refresh_priority: medium
+      USO:
+        category: commodity_etf
+        role: oil
+        bullish_meaning: Oil firm — cyclical demand signal
+        bearish_meaning: Oil weak — demand concern or supply glut
+        risk_on_off_interpretation: Cyclical risk-on when oil rises with equities
+        fallback_symbol: XLE
+        refresh_priority: low
+
+  sectors:
+    label: Sector Rotation
+    description: Style and sector leadership rotation
+    symbols:
+      XLF:
+        category: sector_etf
+        role: financials
+        bullish_meaning: Financials leading — curve/steeper growth bet
+        bearish_meaning: Financials lagging — rate or credit worry
+        risk_on_off_interpretation: Risk-on when XLF leads cyclicals
+        fallback_symbol: SPY
+        refresh_priority: medium
+      XLE:
+        category: sector_etf
+        role: energy
+        bullish_meaning: Energy strength — inflation/cyclical bid
+        bearish_meaning: Energy weakness — demand or policy drag
+        risk_on_off_interpretation: Cyclical risk-on when XLE confirms oil
+        fallback_symbol: USO
+        refresh_priority: medium
+      XLU:
+        category: sector_etf
+        role: utilities
+        bullish_meaning: Utilities bid — defensive rotation
+        bearish_meaning: Utilities lag — risk-on rotation out of defensives
+        risk_on_off_interpretation: Risk-off when XLU outperforms SPY
+        fallback_symbol: XLP
+        refresh_priority: low
+      XLY:
+        category: sector_etf
+        role: discretionary
+        bullish_meaning: Consumer discretionary strong — consumer risk-on
+        bearish_meaning: Discretionary weak — consumer caution
+        risk_on_off_interpretation: Risk-on when XLY leads
+        fallback_symbol: SPY
+        refresh_priority: medium
+      XLP:
+        category: sector_etf
+        role: staples
+        bullish_meaning: Staples bid — defensive rotation
+        bearish_meaning: Staples lag — growth/cyclical preference
+        risk_on_off_interpretation: Risk-off when XLP outperforms
+        fallback_symbol: XLU
+        refresh_priority: low
+      XLV:
+        category: sector_etf
+        role: healthcare
+        bullish_meaning: Healthcare steady — defensive quality bid
+        bearish_meaning: Healthcare lag — growth chasing elsewhere
+        risk_on_off_interpretation: Defensive when XLV leads on down days
+        fallback_symbol: SPY
+        refresh_priority: low
+      XLI:
+        category: sector_etf
+        role: industrials
+        bullish_meaning: Industrials firm — cyclical expansion signal
+        bearish_meaning: Industrials soft — macro slowdown concern
+        risk_on_off_interpretation: Risk-on when XLI confirms IWM/SPY
+        fallback_symbol: SPY
+        refresh_priority: medium
+
+  crypto_risk:
+    label: Crypto Risk Appetite
+    description: High-beta crypto risk sentiment
+    symbols:
+      BTC-USD:
+        category: crypto
+        role: crypto_benchmark
+        bullish_meaning: Bitcoin holding — speculative appetite present
+        bearish_meaning: Bitcoin weak — speculative risk fading
+        risk_on_off_interpretation: Risk-on when BTC rises with QQQ; risk-off when BTC decouples lower
+        fallback_symbol: ETH-USD
+        refresh_priority: medium
+      ETH-USD:
+        category: crypto
+        role: crypto_alt
+        bullish_meaning: Ether confirming crypto risk bid
+        bearish_meaning: Ether lagging — narrow crypto leadership
+        risk_on_off_interpretation: Risk-on when ETH tracks BTC higher
+        fallback_symbol: BTC-USD
+        refresh_priority: low

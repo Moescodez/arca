@@ -1,0 +1,360 @@
+// ===================================================================== MOMVOL-CENSUS core v1 (generated into each script)
+// Pine twin of src/research/momvol_census.py (Census). The feature and threshold code is MOMVOL-CONTINUATION core v1's,
+// unchanged; the census replaces its one-position books with exit-free events (every eligible bar where an arm's condition
+// holds) and aggregates forward moves at 3, 6, 12 and 18 bars by arm x horizon x factor level. Causal: every value at a bar
+// uses bars up to that bar's close only. Edit this file and rebuild (scripts/tradingview/build_momvol_census.py).
+type CEng
+    float atr = na
+    float pc = na
+    int nTR = 0
+    float sumTR = 0.0
+    int d8 = na
+    bool nf = false
+    int recFrom = 0
+    int recUntil = 99999999
+    int sessions = 0
+    int full = 0
+    int firstS = 0
+    int lastS = 0
+    array<float> cl
+    array<float> vo
+    array<float> v15
+    array<float> mHist
+    array<int> mCnt
+    array<float> rvHist
+    array<int> rvCnt
+    array<float> aHist
+    array<int> aCnt
+    array<float> mDay
+    array<float> rvDay
+    array<float> aDay
+    array<float> vHist
+    array<int> vN
+    array<int> vPtr
+    array<int> cSigFlat
+    array<int> cNFlat
+    array<int> cSigTot
+    array<int> cNTot
+    array<int> daySig
+    array<int> dayN
+    float thrM = na
+    float thrV = na
+    float thrV1 = na
+    float aLo = na
+    float aHi = na
+    array<float> pCell
+    array<int> kN
+    array<float> kS1
+    array<float> kS2
+    array<float> kC
+    array<float> kQ
+    array<float> kR
+    array<float> kP
+    array<int> kG
+    array<float> dS
+    array<int> dN
+    array<float> xS
+    array<int> pArm
+    array<int> pD8
+    array<int> pMin
+    array<int> pDir
+    array<float> pAtr
+    array<int> pTerc
+    array<int> pRvt
+    array<int> oArm
+    array<int> oD8
+    array<int> oMin
+    array<int> oDir
+    array<float> oAtr
+    array<int> oTerc
+    array<int> oRvt
+    array<float> oEntry
+    array<int> oHeld
+
+cs_new(int recFrom, int recUntil) =>
+    CEng.new(recFrom = recFrom, recUntil = recUntil, cl = array.new_float(78, na), vo = array.new_float(78, na), v15 = array.new_float(78, na),
+         mHist = array.new_float(), mCnt = array.new_int(), rvHist = array.new_float(), rvCnt = array.new_int(), aHist = array.new_float(),
+         aCnt = array.new_int(), mDay = array.new_float(), rvDay = array.new_float(), aDay = array.new_float(),
+         vHist = array.new_float(78 * 20, na), vN = array.new_int(78, 0), vPtr = array.new_int(78, 0),
+         cSigFlat = array.new_int(), cNFlat = array.new_int(), cSigTot = array.new_int(30, 0), cNTot = array.new_int(30, 0),
+         daySig = array.new_int(30, 0), dayN = array.new_int(30, 0), pCell = array.new_float(30, na),
+         kN = array.new_int(228, 0), kS1 = array.new_float(228, 0.0), kS2 = array.new_float(228, 0.0), kC = array.new_float(228, 0.0),
+         kQ = array.new_float(228, 0.0), kR = array.new_float(228, 0.0), kP = array.new_float(228, 0.0), kG = array.new_int(228, 0),
+         dS = array.new_float(228, 0.0), dN = array.new_int(228, 0), xS = array.new_float(32, 0.0),
+         pArm = array.new_int(), pD8 = array.new_int(), pMin = array.new_int(), pDir = array.new_int(), pAtr = array.new_float(),
+         pTerc = array.new_int(), pRvt = array.new_int(), oArm = array.new_int(), oD8 = array.new_int(), oMin = array.new_int(),
+         oDir = array.new_int(), oAtr = array.new_float(), oTerc = array.new_int(), oRvt = array.new_int(), oEntry = array.new_float(),
+         oHeld = array.new_int())
+
+cs_arm(int k) =>
+    k == 0 ? "SIG" : k == 1 ? "MOM" : "RND"
+
+cs_f6(float x) =>
+    na(x) ? "na" : str.tostring(x, "#.######")
+
+cs_hIdx(int h) =>
+    h == 3 ? 0 : h == 6 ? 1 : h == 12 ? 2 : h == 18 ? 3 : -1
+
+cs_h(int i) =>
+    i == 0 ? 3 : i == 1 ? 6 : i == 2 ? 12 : 18
+
+// Key order = Python KEYS: arm x horizon x [ALL; TOD 0-2; VOL 0-2; SIDE -1,1; YEAR 2012-2018; RVT 0-2] (19 levels)
+cs_key(int arm, int hi, int off) =>
+    (arm * 4 + hi) * 19 + off
+
+cs_lvlName(int off) =>
+    off == 0 ? "ALL,0" : off <= 3 ? "TOD," + str.tostring(off - 1) : off <= 6 ? "VOL," + str.tostring(off - 4) :
+         off == 7 ? "SIDE,-1" : off == 8 ? "SIDE,1" : off <= 15 ? "YEAR," + str.tostring(2003 + off) : "RVT," + str.tostring(off - 16)
+
+cs_roll(array<float> hist, array<int> cnt, array<float> day) =>
+    for x in day
+        array.push(hist, x)
+    array.push(cnt, array.size(day))
+    array<float> out = hist
+    if array.size(cnt) > 250
+        int k = array.shift(cnt)
+        out := array.copy(array.slice(hist, k, array.size(hist)))
+    out
+
+cs_cut(array<float> hist, float num, float den) =>
+    float t = na
+    int n = array.size(hist)
+    if n >= 200
+        array<float> s = array.copy(hist)
+        array.sort(s)
+        t := array.get(s, int(math.floor(num * n / den)))
+    t
+
+method cs_addOne(CEng e, int i, float x, float inv) =>
+    array.set(e.kN, i, array.get(e.kN, i) + 1)
+    array.set(e.kS1, i, array.get(e.kS1, i) + x)
+    array.set(e.kS2, i, array.get(e.kS2, i) + x * x)
+    array.set(e.kC, i, array.get(e.kC, i) + inv)
+    array.set(e.dS, i, array.get(e.dS, i) + x)
+    array.set(e.dN, i, array.get(e.dN, i) + 1)
+
+method cs_add(CEng e, int j, int hi, float x) =>
+    int arm = array.get(e.oArm, j)
+    float inv = 1.0 / array.get(e.oAtr, j)
+    int mn = array.get(e.oMin, j)
+    int yr = math.min(math.max(int(array.get(e.oD8, j) / 10000), 2012), 2018)
+    int dir = array.get(e.oDir, j)
+    int terc = array.get(e.oTerc, j)
+    e.cs_addOne(cs_key(arm, hi, 0), x, inv)
+    e.cs_addOne(cs_key(arm, hi, 1 + (mn <= 685 ? 0 : mn <= 775 ? 1 : 2)), x, inv)
+    e.cs_addOne(cs_key(arm, hi, dir == -1 ? 7 : 8), x, inv)
+    e.cs_addOne(cs_key(arm, hi, 9 + yr - 2012), x, inv)
+    e.cs_addOne(cs_key(arm, hi, 16 + array.get(e.oRvt, j)), x, inv)
+    if terc >= 0
+        e.cs_addOne(cs_key(arm, hi, 4 + terc), x, inv)
+
+method cs_endSession(CEng e) =>
+    array.clear(e.pArm)
+    array.clear(e.pD8)
+    array.clear(e.pMin)
+    array.clear(e.pDir)
+    array.clear(e.pAtr)
+    array.clear(e.pTerc)
+    array.clear(e.pRvt)
+    array.clear(e.oArm)
+    array.clear(e.oD8)
+    array.clear(e.oMin)
+    array.clear(e.oDir)
+    array.clear(e.oAtr)
+    array.clear(e.oTerc)
+    array.clear(e.oRvt)
+    array.clear(e.oEntry)
+    array.clear(e.oHeld)
+    if not e.nf
+        e.mHist := cs_roll(e.mHist, e.mCnt, e.mDay)
+        e.rvHist := cs_roll(e.rvHist, e.rvCnt, e.rvDay)
+        e.aHist := cs_roll(e.aHist, e.aCnt, e.aDay)
+        for c = 0 to 29
+            array.push(e.cSigFlat, array.get(e.daySig, c))
+            array.push(e.cNFlat, array.get(e.dayN, c))
+            array.set(e.cSigTot, c, array.get(e.cSigTot, c) + array.get(e.daySig, c))
+            array.set(e.cNTot, c, array.get(e.cNTot, c) + array.get(e.dayN, c))
+        if array.size(e.cSigFlat) > 250 * 30
+            for c = 0 to 29
+                array.set(e.cSigTot, c, array.get(e.cSigTot, c) - array.get(e.cSigFlat, c))
+                array.set(e.cNTot, c, array.get(e.cNTot, c) - array.get(e.cNFlat, c))
+            e.cSigFlat := array.copy(array.slice(e.cSigFlat, 30, array.size(e.cSigFlat)))
+            e.cNFlat := array.copy(array.slice(e.cNFlat, 30, array.size(e.cNFlat)))
+    for s = 0 to 77
+        float v = array.get(e.v15, s)
+        if not na(v)
+            int p = array.get(e.vPtr, s)
+            array.set(e.vHist, s * 20 + p, v)
+            array.set(e.vPtr, s, (p + 1) % 20)
+            array.set(e.vN, s, math.min(array.get(e.vN, s) + 1, 20))
+    for i = 0 to 227
+        int n = array.get(e.dN, i)
+        if n > 0
+            float sm = array.get(e.dS, i)
+            array.set(e.kQ, i, array.get(e.kQ, i) + sm * sm)
+            array.set(e.kR, i, array.get(e.kR, i) + sm * n)
+            array.set(e.kP, i, array.get(e.kP, i) + n * n)
+            array.set(e.kG, i, array.get(e.kG, i) + 1)
+    // pairs SR = (SIG, RND), SM = (SIG, MOM) at the ALL level: sum Sa*Sb, Sa*nb, na*Sb, na*nb
+    for pr = 0 to 1
+        int b = pr == 0 ? 2 : 1
+        for hi = 0 to 3
+            int ia = cs_key(0, hi, 0)
+            int ib = cs_key(b, hi, 0)
+            int base = (pr * 4 + hi) * 4
+            array.set(e.xS, base, array.get(e.xS, base) + array.get(e.dS, ia) * array.get(e.dS, ib))
+            array.set(e.xS, base + 1, array.get(e.xS, base + 1) + array.get(e.dS, ia) * array.get(e.dN, ib))
+            array.set(e.xS, base + 2, array.get(e.xS, base + 2) + array.get(e.dN, ia) * array.get(e.dS, ib))
+            array.set(e.xS, base + 3, array.get(e.xS, base + 3) + array.get(e.dN, ia) * array.get(e.dN, ib))
+    array.fill(e.dS, 0.0)
+    array.fill(e.dN, 0)
+
+method cs_startSession(CEng e, int d8, bool nf) =>
+    e.d8 := d8
+    e.nf := nf
+    if d8 >= e.recFrom and d8 <= e.recUntil
+        e.sessions += 1
+        e.full += nf ? 0 : 1
+        e.firstS := e.firstS == 0 ? d8 : e.firstS
+        e.lastS := d8
+    array.fill(e.cl, na)
+    array.fill(e.vo, na)
+    array.fill(e.v15, na)
+    array.clear(e.mDay)
+    array.clear(e.rvDay)
+    array.clear(e.aDay)
+    array.fill(e.daySig, 0)
+    array.fill(e.dayN, 0)
+    e.thrM := cs_cut(e.mHist, 2.0, 3.0)
+    e.thrV := cs_cut(e.rvHist, 2.0, 3.0)
+    e.thrV1 := cs_cut(e.rvHist, 1.0, 3.0)
+    e.aLo := cs_cut(e.aHist, 1.0, 3.0)
+    e.aHi := cs_cut(e.aHist, 2.0, 3.0)
+    for c = 0 to 29
+        int n = array.get(e.cNTot, c)
+        array.set(e.pCell, c, n > 0 ? float(array.get(e.cSigTot, c)) / n : na)
+
+method cs_advance(CEng e, float o, float c) =>
+    int np = array.size(e.pArm)
+    if np > 0
+        for j = 0 to np - 1
+            array.push(e.oArm, array.get(e.pArm, j))
+            array.push(e.oD8, array.get(e.pD8, j))
+            array.push(e.oMin, array.get(e.pMin, j))
+            array.push(e.oDir, array.get(e.pDir, j))
+            array.push(e.oAtr, array.get(e.pAtr, j))
+            array.push(e.oTerc, array.get(e.pTerc, j))
+            array.push(e.oRvt, array.get(e.pRvt, j))
+            array.push(e.oEntry, o)
+            array.push(e.oHeld, 0)
+        array.clear(e.pArm)
+        array.clear(e.pD8)
+        array.clear(e.pMin)
+        array.clear(e.pDir)
+        array.clear(e.pAtr)
+        array.clear(e.pTerc)
+        array.clear(e.pRvt)
+    int no = array.size(e.oArm)
+    if no > 0
+        for j = no - 1 to 0
+            int held = array.get(e.oHeld, j) + 1
+            array.set(e.oHeld, j, held)
+        for j = 0 to no - 1
+            int hi = cs_hIdx(array.get(e.oHeld, j))
+            if hi >= 0
+                e.cs_add(j, hi, array.get(e.oDir, j) * (c - array.get(e.oEntry, j)) / array.get(e.oAtr, j))
+        for j = no - 1 to 0
+            if array.get(e.oHeld, j) >= 18
+                array.remove(e.oArm, j)
+                array.remove(e.oD8, j)
+                array.remove(e.oMin, j)
+                array.remove(e.oDir, j)
+                array.remove(e.oAtr, j)
+                array.remove(e.oTerc, j)
+                array.remove(e.oRvt, j)
+                array.remove(e.oEntry, j)
+                array.remove(e.oHeld, j)
+
+// One bar (feature code identical to MOMVOL core v1's mv_step).
+method cs_step(CEng e, int d8, int t, float o, float h, float l, float c, float v, bool nf) =>
+    if t >= 570 and t <= 955
+        if na(e.d8) or e.d8 != d8
+            if not na(e.d8)
+                e.cs_endSession()
+            e.cs_startSession(d8, nf)
+        float tr = na(e.pc) ? h - l : math.max(h - l, math.abs(h - e.pc), math.abs(l - e.pc))
+        if e.nTR < 14
+            e.sumTR := e.sumTR + tr
+            e.nTR := e.nTR + 1
+            e.atr := e.nTR == 14 ? e.sumTR / 14 : na
+        else
+            e.atr := (e.atr * 13 + tr) / 14
+        e.pc := c
+        e.cs_advance(o, c)
+        int slot = int((t - 570) / 5)
+        array.set(e.cl, slot, c)
+        array.set(e.vo, slot, v)
+        float v15 = slot >= 2 and not na(array.get(e.vo, slot - 1)) and not na(array.get(e.vo, slot - 2)) ? v + array.get(e.vo, slot - 1) + array.get(e.vo, slot - 2) : na
+        array.set(e.v15, slot, v15)
+        if not e.nf and t >= 595 and t <= 860 and not na(e.atr) and e.atr > 0
+            float c15 = slot >= 3 ? array.get(e.cl, slot - 3) : na
+            float m = na(c15) ? na : (c - c15) / e.atr
+            int nb = array.get(e.vN, slot)
+            float med = na
+            if nb >= 10
+                array<float> sb = array.copy(array.slice(e.vHist, slot * 20, slot * 20 + nb))
+                array.sort(sb)
+                med := nb % 2 == 1 ? array.get(sb, int(nb / 2)) : (array.get(sb, int(nb / 2) - 1) + array.get(sb, int(nb / 2))) / 2
+            float rv = na(v15) or na(med) or med <= 0 ? na : v15 / med
+            if not na(m)
+                array.push(e.mDay, math.abs(m))
+            if not na(rv)
+                array.push(e.rvDay, rv)
+            array.push(e.aDay, e.atr)
+            int terc = na(e.aLo) ? -1 : e.atr < e.aLo ? 0 : e.atr >= e.aHi ? 2 : 1
+            int cell = terc < 0 ? -1 : int(math.floor((t - 570) / 30.0)) * 3 + terc
+            if not na(m) and not na(rv) and not na(e.thrM) and not na(e.thrV)
+                bool sig = math.abs(m) >= e.thrM and rv >= e.thrV
+                bool mom = math.abs(m) >= e.thrM
+                if cell >= 0
+                    array.set(e.dayN, cell, array.get(e.dayN, cell) + 1)
+                    array.set(e.daySig, cell, array.get(e.daySig, cell) + (sig ? 1 : 0))
+                float u = (d8 * 1440.0 + t) * 0.6180339887
+                u := u - math.floor(u)
+                float p = cell >= 0 ? array.get(e.pCell, cell) : na
+                bool rnd = not na(p) and u < p
+                if m != 0 and d8 >= e.recFrom and d8 <= e.recUntil
+                    int d = m > 0 ? 1 : -1
+                    int rvt = rv < e.thrV1 ? 0 : rv >= e.thrV ? 2 : 1
+                    for k = 0 to 2
+                        bool on = k == 0 ? sig : k == 1 ? mom : rnd
+                        if on
+                            array.push(e.pArm, k)
+                            array.push(e.pD8, d8)
+                            array.push(e.pMin, t)
+                            array.push(e.pDir, d)
+                            array.push(e.pAtr, e.atr)
+                            array.push(e.pTerc, terc)
+                            array.push(e.pRvt, rvt)
+
+method cs_finish(CEng e) =>
+    if not na(e.d8)
+        e.cs_endSession()
+
+// All records in Python's order: 228 K records, 8 X records, 1 M record.
+method cs_records(CEng e) =>
+    array<string> out = array.new_string()
+    for a = 0 to 2
+        for hi = 0 to 3
+            for off = 0 to 18
+                int i = cs_key(a, hi, off)
+                array.push(out, "K," + cs_arm(a) + "," + str.tostring(cs_h(hi)) + "," + cs_lvlName(off) + "," + str.tostring(array.get(e.kN, i)) + "," +
+                     cs_f6(array.get(e.kS1, i)) + "," + cs_f6(array.get(e.kS2, i)) + "," + cs_f6(array.get(e.kC, i)) + "," + cs_f6(array.get(e.kQ, i)) + "," +
+                     cs_f6(array.get(e.kR, i)) + "," + cs_f6(array.get(e.kP, i)) + "," + str.tostring(array.get(e.kG, i)))
+    for pr = 0 to 1
+        for hi = 0 to 3
+            int base = (pr * 4 + hi) * 4
+            array.push(out, "X," + (pr == 0 ? "SR" : "SM") + "," + str.tostring(cs_h(hi)) + "," + cs_f6(array.get(e.xS, base)) + "," +
+                 cs_f6(array.get(e.xS, base + 1)) + "," + cs_f6(array.get(e.xS, base + 2)) + "," + cs_f6(array.get(e.xS, base + 3)))
+    array.push(out, "M," + str.tostring(e.sessions) + "," + str.tostring(e.full) + "," + str.tostring(e.firstS) + "," + str.tostring(e.lastS))
+    out

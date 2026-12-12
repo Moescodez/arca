@@ -1,0 +1,51 @@
+# Sleeve A. Forward paper trial requested and approved by the owner on 2026-12-07; the red-team spec review was waived by the owner.
+title: CYBORG-PAPER-TRACKER-v1 - prior-day-high breakout on the clear Top-10 names of the CYBORG-LEADER-v1 list, forward on paper (Sleeve A)
+as_of: "2026-12-07T17:00:00+00:00"
+mechanism: >-
+  No edge is claimed and the prior is negative. The CYBORG-LEADER-v1 list ranks liquid US common stocks in an uptrend
+  by their 20-session return (interim warm-up rule). The question is whether the list's top names, bought when they
+  break the prior day's high, continue upward over the rest of the week (short-horizon momentum continuation in
+  leaders) by more than the same breakout earns on the other uptrend names of the same day. If the ranking carries
+  information, the Top-10 book beats that pool; if only the breakout rule carries it, both earn the same.
+who_pays: >-
+  If the effect exists, it is paid by holders who sell strength early in names with recent large gains (the
+  disposition effect) and by slow institutional adjustment to news. A small account can take it because the names
+  need only $100M of median daily dollar volume. The daily trend and pattern rules tested here before found no such
+  payment, so the expected answer is that nobody pays.
+falsifier: >-
+  On the first 100 entries on clear names (or those made from the interim-rule lists through 2027-02-03), the mean R
+  after 5 bps slippage a side is not above zero on a one-sided sign-flip test at 0.10 that flips whole entry weeks
+  (NOT_SUPPORTED), or it is above zero but the weekly mean difference against the pool book is not
+  (RULE_POSITIVE_RANK_NOT_SHOWN). Fewer than 60 closed entries or 6 entry weeks is INSUFFICIENT_SAMPLE; coverage
+  below 90% is INTEGRITY_LIMITED.
+what_differs: >-
+  The closed daily-pattern studies (the five-year daily pattern study at -0.038R on 552 trades, H1-H6 daily trend and
+  pullback, sector relative strength) searched historical data for a rule. This trial searches nothing: it is one
+  fixed rule, approved by the owner as written, scored forward only, on lists recorded before their session's bar
+  exists, to measure the list the owner already reads each morning. No historical bar is opened, no parameter is
+  chosen from data, and the result cannot be promoted. It is a measurement of an untested screen, not a reopened
+  search for daily chart patterns.
+markets: [US common stocks]
+horizon: daily
+entry_type: long stock on a break of the prior day's high, on the list's own session; simulated on paper from daily bars
+keywords: [momentum, breakout, relative strength, leaders, trailing stop, ATR, forward, paper]
+directional: true
+data:
+  sources:
+    - the CYBORG-LEADER-v1 morning list, recorded in the tracker ledger before its session's daily bar exists
+    - Massive grouped daily bars for US common stocks from 2026-12-07, under CYBORG-LEADER-v1-SCREEN-COLLECTION-AUTH-1 and the owner's grant CYBORG-LEADER-v1-PAPER-USE-GRANT-1
+    - SEC 8-K item 2.02 acceptance times and the Finnhub earnings calendar, as read by the morning run, for the clear and warning groups
+  available_at: >-
+    The list and its levels use bars up to the close of the session before the entry session. Earnings tags use
+    filings accepted before the morning run. Each daily bar is read only after its session closes (18:00 ET).
+  needs_order_flow: false
+sample: {trades_per_year: 650, discovery_years: 0.16, validation_years: 0}
+sample_basis: >-
+  Forward only, so no outcome-blind count on real bars exists. Monday's list has 7 clear names of 10. With a breakout
+  on roughly four names in ten and one open trade per ticker, about 2.6 entries a session are assumed (not measured):
+  about 100 over the 40 sessions from 2026-12-07 to 2027-02-03. There is no validation leg: the owner approved one
+  forward sample, so the best label is development-level and a second, independent trial would be needed before any
+  trading-candidate claim.
+benchmarks:
+  - "random-entry twin with the same exits: every other liquid uptrend name of the same list under the same entry, invalidation, trail and time exit (the whole population a random draw would sample from, so no draw is needed); no twin is dropped on information after entry"
+  - "direction-only baseline: each Top-10 name bought at the session's open and sold at the close of the week's last session"

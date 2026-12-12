@@ -1,0 +1,430 @@
+{
+ "source": "reports/futures/native_workflow/window-snapshots/unreadable-1795204269.json (account name redacted)",
+ "windows": [
+  "NVDA / SKH"
+ ],
+ "nodes": [
+  {
+   "AXRole": "AXApplication",
+   "AXTitle": "TradingView",
+   "depth": 0
+  },
+  {
+   "AXRole": "AXWindow",
+   "AXTitle": "NVDA / SKH",
+   "depth": 1
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "NVDA / SKH",
+   "depth": 2
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 3
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 4
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 5
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 6
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 7
+  },
+  {
+   "AXRole": "AXScrollArea",
+   "depth": 8
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXWebArea",
+   "AXTitle": "",
+   "depth": 9
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 10
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 11
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 12
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXButton",
+   "AXTitle": "",
+   "depth": 13
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 13
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 14
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXStaticText",
+   "AXTitle": "",
+   "depth": 14
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXStaticText",
+   "AXTitle": "",
+   "depth": 14
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXStaticText",
+   "AXTitle": "",
+   "depth": 14
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXStaticText",
+   "AXTitle": "",
+   "depth": 14
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXStaticText",
+   "AXTitle": "",
+   "depth": 14
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXStaticText",
+   "AXTitle": "",
+   "depth": 14
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 14
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 14
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 13
+  },
+  {
+   "AXDescription": "New tab",
+   "AXRole": "AXButton",
+   "AXTitle": "New tab",
+   "depth": 14
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 13
+  },
+  {
+   "AXDescription": "Open new window",
+   "AXRole": "AXButton",
+   "AXTitle": "Open new window",
+   "depth": 13
+  },
+  {
+   "AXDescription": "Main menu",
+   "AXRole": "AXButton",
+   "AXTitle": "Main menu",
+   "depth": 13
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 7
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 8
+  },
+  {
+   "AXRole": "AXScrollArea",
+   "depth": 9
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXWebArea",
+   "AXTitle": "Live stock, index, futures, Forex and Bitcoin charts on TradingView",
+   "depth": 10
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 11
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 12
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 13
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 13
+  },
+  {
+   "AXDescription": "Logged in as [redacted] Active layout: SKH",
+   "AXRole": "AXPopUpButton",
+   "AXTitle": "Logged in as [redacted] Active layout: SKH",
+   "depth": 14
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXStaticText",
+   "AXTitle": "",
+   "depth": 14
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 13
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 14
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 13
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXToolbar",
+   "AXTitle": "",
+   "depth": 14
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 13
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 14
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 14
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 13
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 14
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 13
+  },
+  {
+   "AXDescription": "Trading panel",
+   "AXRole": "AXGroup",
+   "AXTitle": "Trading panel",
+   "depth": 13
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 14
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 14
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 14
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 11
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 12
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 12
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 12
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 12
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 11
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 12
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 13
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 14
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 13
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 11
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 11
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 12
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 13
+  },
+  {
+   "AXDescription": "",
+   "AXRole": "AXGroup",
+   "AXTitle": "",
+   "depth": 14
+  },
+  {
+   "AXRole": "AXButton",
+   "depth": 2
+  },
+  {
+   "AXRole": "AXButton",
+   "depth": 2
+  },
+  {
+   "AXRole": "AXGroup",
+   "depth": 3
+  },
+  {
+   "AXRole": "AXGroup",
+   "depth": 4
+  },
+  {
+   "AXRole": "AXButton",
+   "depth": 2
+  }
+ ]
+}

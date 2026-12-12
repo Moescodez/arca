@@ -1,0 +1,152 @@
+{
+ "id": "ARCA-DESK-5AGENT-v1.1-FETCH",
+ "sleeve": "A",
+ "evidence_label": "DISCRETIONARY_PROCESS_UNTESTED",
+ "owner_request": "2026-12-11: upgrade the desk to v1.1 so agents pull live data through already-configured $0 sources; math stays in Python; no trial, no paid endpoint, no push",
+ "extends": "configs/arca_desk_v1.json (unchanged: every v1 threshold still comes from there)",
+ "broker_execution_enabled": false,
+ "live_cache": "data/desk/live_cache",
+ "forbidden_paths": [
+  "data/historical",
+  "src/data_acquisition/protected.py"
+ ],
+ "storage": "DESK_LIVE_ONLY: decision support for the owner's own account. Never research evidence, never read by a study, never registered. data/ is gitignored.",
+ "sources": {
+  "daily_bars": {
+   "provider": "massive",
+   "endpoint": "/v2/aggs/ticker/{ticker}/range/1/day/{from}/{to}",
+   "lookback_calendar_days": 400,
+   "plan": "Massive Stocks Basic (verified 2026-12-11: daily aggs 200 with status DELAYED = end of day; snapshots and options 403 NOT_AUTHORIZED; about 5 requests a minute)"
+  },
+  "first5_volume": {
+   "provider": "massive",
+   "endpoint": "/v2/aggs/ticker/{ticker}/range/5/minute/{from}/{to}",
+   "sessions": 14,
+   "lookback_calendar_days": 28,
+   "note": "v1.1 RVOL denominator; v1.2 no longer calls it (Yahoo supplies numerator and denominator from one source). Kept for callers of first5_avg_volume"
+  },
+  "massive_pace_seconds": 12.5,
+  "quotes": {
+   "provider": "finnhub",
+   "endpoint": "/quote",
+   "note": "free tier, verified 2026-12-11: open, high, low, last, prior close; no volume"
+  },
+  "news": {
+   "provider": "finnhub",
+   "endpoint": "/company-news",
+   "day_lookback_days": 2,
+   "swing_lookback_days": 7,
+   "max_headlines": 8,
+   "max_scan_headlines": 250,
+   "scan_note": "v1.2: the raw cache keeps up to 250 newest headlines so the baseline grader sees everything since the prior close (found live 2026-12-11 14:30 ET: 8 headlines covered only 12:25-12:55); candidates files still show max_headlines"
+  },
+  "earnings": {
+   "provider": "finnhub",
+   "endpoint": "/calendar/earnings",
+   "horizon_days": 120,
+   "cross_check": "CYBORG-LEADER-v1 expected_next (SEC Item 2.02 + 364 days); the earlier date decides",
+   "recent": "v1.2: /calendar/earnings from the previous weekday to today with epsActual/epsEstimate (day catalyst)"
+  },
+  "filings": {
+   "provider": "sec_edgar",
+   "module": "src/desk/sec_events.py",
+   "note": "8-Ks dated today or the previous weekday"
+  },
+  "option_chain": {
+   "provider": "yahoo",
+   "endpoint": "https://query1.finance.yahoo.com/v7/finance/options/{ticker} (session cookie + crumb)",
+   "status": "LIVE_AT_ZERO_COST_UNOFFICIAL",
+   "verified": "2026-12-11 14:15 ET: NVDA 26 expiries with bid, ask, OI and vendor IV; no greeks",
+   "greeks": "IV solved from the bid/ask mid (European Black-Scholes, bisection), delta from that IV; r = ^IRX; no dividend",
+   "rate_source": "Yahoo chart ^IRX (13-week T-bill yield, percent)",
+   "max_expiries": 6,
+   "max_itm_pct": 35.0,
+   "quote_delay_note": "Yahoo option quotes may be delayed up to 15 minutes",
+   "not_available": "Verified 2026-12-11: Massive options 403, Finnhub option-chain 403, Alpha Vantage options premium, Cboe delayed-quotes CDN 403 (Cloudflare), Webull sandbox-only",
+   "override": "--chain FILE (owner reads) wins for that ticker",
+   "parameter_note": "max_expiries and max_itm_pct are new v1.2 request-size limits; pick_contract's thresholds are unchanged"
+  },
+  "macro": {
+   "provider": "static",
+   "file": "configs/desk_macro_calendar_v1.json",
+   "note": "Finnhub economic calendar is premium (403, verified 2026-12-11); dates come from the official Fed and BLS schedules"
+  },
+  "intraday_5m": {
+   "provider": "yahoo",
+   "endpoint": "https://query1.finance.yahoo.com/v8/finance/chart/{ticker}?interval=5m&range=1mo",
+   "range": "1mo",
+   "sessions": 14,
+   "min_sessions": 10,
+   "first_bar_final_et": "09:36",
+   "terms": "Yahoo Finance public chart JSON, no key, unofficial: personal decision support only; it may change or rate-limit",
+   "verified": "2026-12-11 14:14 ET: SPY and NVDA 09:30 bars with volume; 22 sessions of 5-minute history",
+   "same_source_rule": "RVOL = today's 09:30 bar volume / mean 09:30 bar volume of the prior 14 sessions, both from Yahoo. Vendors' 09:30 volumes differ materially, so the sources are never mixed",
+   "first_bar_final_et_note": "new v1.2 parameter: the 09:30 bar is used only when fetched at or after 09:36 ET (one minute for late prints)"
+  },
+  "revisions": {
+   "provider": "alphavantage",
+   "endpoint": "EARNINGS_ESTIMATES",
+   "plan": "free tier, 25 requests a day; swing trend-passing names only, cached per day",
+   "verified": "2026-12-11: NVDA 42 estimate rows with 7/30/60/90-day history",
+   "rule": "next fiscal quarter mean EPS estimate vs 30 days ago: up / down, flat inside +/- flat_band_pct",
+   "flat_band_pct": 1.0,
+   "parameter_note": "flat_band_pct is a new v1.2 setting, owner-editable"
+  }
+ },
+ "paid_endpoints_used": [],
+ "share_fallback": {
+  "purpose": "share-sized alternative computed beside the 70-delta call check, so a large cap whose one contract exceeds the $500 budget does not dead-end at 0 contracts",
+  "risk_budget": "swing.sleeve_risk_pct_max x account (the same $500 at $25k)",
+  "stop_rule": "stop at the 50-DMA (the swing exit line), never closer than min_stop_atr x ATR14; refused when the close is already at or below the 50-DMA",
+  "min_stop_atr": 1.0,
+  "max_notional_pct_of_account": 20.0,
+  "parameter_note": "min_stop_atr and max_notional_pct_of_account are new v1.1 settings chosen 2026-12-11, owner-editable"
+ },
+ "day_auto_levels": "prior-session high, 20-session high and 252-session high from daily bars (the owner may add levels with --set TICKER.resistance_levels=[...])",
+ "version": "v1.2",
+ "v1_2_owner_request": "2026-12-11 14:08 ET: plug every desk gap at $0 (09:30-09:35 bar and RVOL, option chain, catalyst grade, critic, stale pre-market cache); no paid call, no trial, no push",
+ "baseline_agents": {
+  "module": "src/desk/baseline_agents.py",
+  "label": "BASELINE_RULES_v1: deterministic keyword and actual-vs-estimate rules, run on every --fetch; a desk subagent or the owner may overwrite",
+  "day_fresh_since": "the previous weekday's 16:00 ET close",
+  "large_surprise_eps_pct": 10.0,
+  "already_priced_gap_atr": 3.0,
+  "primary_wires": [
+   "business wire",
+   "businesswire",
+   "pr newswire",
+   "prnewswire",
+   "globenewswire",
+   "globe newswire",
+   "accesswire"
+  ],
+  "name_aliases": {
+   "GOOGL": [
+    "google",
+    "alphabet"
+   ],
+   "GOOG": [
+    "google",
+    "alphabet"
+   ],
+   "META": [
+    "meta",
+    "facebook"
+   ],
+   "AVGO": [
+    "broadcom"
+   ],
+   "AMZN": [
+    "amazon",
+    "aws"
+   ],
+   "MSFT": [
+    "microsoft"
+   ],
+   "NVDA": [
+    "nvidia"
+   ]
+  },
+  "parameter_note": "large_surprise_eps_pct, already_priced_gap_atr (the grader's own '> 3 ATR'), primary_wires and name_aliases are new v1.2 settings, owner-editable"
+ }
+}

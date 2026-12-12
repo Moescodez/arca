@@ -1,0 +1,41 @@
+{
+ "id": "ARCA-DESK-WEBULL-v1",
+ "status": "Stage W1 (owner-approved 2026-11-23: 'start W1 with the sandbox test account'); historical bars and economic calendar added (owner: 'add 1 and 2'); order-flow reads added 2026-11-24 (owner: 'add webull order flow to the desk')",
+ "environment": "sandbox",
+ "environment_note": "sandbox = api.sandbox.webull.com (paperTrade key; market data may be delayed or synthetic). Switching to production needs an explicit owner approval recorded here, plus a market-data subscription",
+ "hosts": {
+  "sandbox": "api.sandbox.webull.com",
+  "production": "api.webull.com"
+ },
+ "python": "~/.arca/webull-venv/bin/python",
+ "python_note": "Separate environment with webull-openapi-python-sdk 3.1.1. It is kept out of Arca's .venv because the SDK needs protobuf < 6 and Arca's .venv has 7.35",
+ "credentials": "WEBULL_APP_KEY and WEBULL_APP_SECRET in the repository .env only (gitignored). Never logged, stored or returned",
+ "allowed_underlyings": [
+  "QQQ",
+  "TQQQ",
+  "SQQQ"
+ ],
+ "option_underlyings": [
+  "TQQQ",
+  "SQQQ"
+ ],
+ "max_symbols": 20,
+ "timeout_seconds": 20,
+ "actions": [
+  "stock_snapshot",
+  "option_contracts",
+  "option_snapshot",
+  "stock_bars",
+  "economic_calendar",
+  "footprint",
+  "trade_ticks",
+  "capital_flow",
+  "auction_imbalance",
+  "futures_footprint",
+  "futures_depth",
+  "futures_ticks"
+ ],
+ "storage": "DISPLAY_ONLY: Webull quotes are shown, never written to the journal or any file, until Webull's terms are confirmed to allow storage for personal research",
+ "trading": "NONE: the fetcher imports no webull.trade module and calls only the read actions listed. Any Webull key carries trading permission, so this restriction is enforced in code and tested",
+ "order_flow_note": "Order flow is display only. Webull keeps short history only (footprint <= 1200 bars, ticks <= 1000-1200 latest, capital flow 1-5 days), so it cannot back a historical backtest. Futures need a CME market-data permission; capital flow and NOII are documented for US_STOCK and may be refused for ETFs. Response layouts are unconfirmed"
+}

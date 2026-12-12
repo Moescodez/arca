@@ -1,0 +1,99 @@
+# =============================================================================
+# SOXL Ultimate Prediction Engine — Git Ignore
+# =============================================================================
+
+# --- Secrets ---
+.env
+.env.save
+.env.*
+!.env.example
+*.pem
+*.key
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+
+# --- Virtual environments ---
+.venv/
+venv/
+env/
+ENV/
+
+# --- IDE ---
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# --- macOS ---
+.DS_Store
+
+# --- Caches ---
+.cache/
+/data/cache/
+
+# --- Logs & outputs ---
+logs/*.log
+logs/journal/*.jsonl
+logs/notion_sync/
+outputs/*.json
+/reports/*.xlsx
+/reports/*.json
+/reports/*.md
+/reports/*.csv
+/reports/archive/
+models/*.pkl
+
+# --- pytest ---
+.pytest_cache/
+
+# --- Disposable generated artifacts (added 2026-11-07) ---
+# Temporary chart data written while building PPTX decks (PROJECT_MAP: safe-to-remove candidate)
+.chart-data-*/
+# Dependency installs, recreatable from package.json (backup_thesisforge.py skips them too)
+node_modules/
+# TypeScript incremental build cache (an existing tracked copy stays tracked)
+*.tsbuildinfo
+# Not ignored on purpose: recovery/ (operator apps, action audit trails, diagnostics, backups),
+# research_notes/, .codex-artifacts/, .cursor/ and sites/ are evidence or authored files.
+
+# Local runtime / heavy files
+/data/
+/reports/
+logs/
+logs/learning/
+ai_cache/
+.cache/
+.venv/
+__pycache__/
+.pytest_cache/
+*.jsonl
+*.sqlite
+*.db
+*.parquet
+*.pkl
+
+# Local runtime / heavy files
+/data/
+/reports/
+logs/
+logs/learning/
+ai_cache/
+.cache/
+.venv/
+__pycache__/
+.pytest_cache/
+*.jsonl
+*.sqlite
+*.db
+*.parquet
+*.pkl
+STOP_TRADINGVIEW_UNATTENDED

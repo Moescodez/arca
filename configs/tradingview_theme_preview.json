@@ -1,0 +1,14 @@
+{
+  "schema_version": "tradingview_observed_theme_preview_v1",
+  "scope": "isolated_preview_only",
+  "provenance": "visual observation of authenticated SKH layout on 2026-10-25; approximate colors",
+  "background": {"top": "#080506", "bottom": "#7d1520"},
+  "candles": {"up": "#26a69a", "down": "#ef5350"},
+  "moving_average_20": "#ffea3a",
+  "session_vwap": "#2962ff",
+  "long_trend": "#ff8f00",
+  "support": "#43a047",
+  "resistance": "#e53955",
+  "rsi": "#304ffe",
+  "warning": "Inspired by observed preferences; not copied TradingView interface assets or code."
+}

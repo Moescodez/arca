@@ -1,0 +1,75 @@
+{
+ "id": "ARCA-DESK-5AGENT-v1",
+ "sleeve": "A",
+ "evidence_label": "DISCRETIONARY_PROCESS_UNTESTED",
+ "purpose": "Daily decision and process workflow for the owner's personal account (Sleeve A). A checklist and journal, not a strategy, not a backtest and not evidence of an edge. Every input is the owner's own observation or an existing Arca output; the desk fetches nothing.",
+ "owner_request": "2026-12-10: build v1 of the Arca 5-Agent Trading Desk ($0, 0 trials, offline, no push)",
+ "broker_execution_enabled": false,
+ "account_size_usd": 25000,
+ "account_size_source": "Sleeve A constraints (owner, 2026-12-04): $25k, long-only, max 10 positions",
+ "long_only": true,
+ "day": {
+  "fixed_dollar_risk_usd": 400,
+  "risk_pct_min": 0.005,
+  "risk_pct_max": 0.01,
+  "stop_atr_mult": 0.25,
+  "min_price_usd": 5.0,
+  "min_gap_atr": 0.25,
+  "extended_gap_atr": 2.0,
+  "min_rvol_5m": 1.5,
+  "index_max_gap_atr": 1.5,
+  "min_room_to_level_atr": 0.5,
+  "min_catalyst_grade": "B-",
+  "intraday_leverage": 4.0,
+  "iml_min_cushion_pct": 25.0
+ },
+ "swing": {
+  "fast_sma": [
+   50,
+   60
+  ],
+  "slow_sma": 200,
+  "rs_lookback": 63,
+  "atr_window": 14,
+  "high_lookback": 20,
+  "pullback_atr_band": [
+   1.0,
+   3.0
+  ],
+  "pullback_pct_max": 15.0,
+  "contraction_window": 5,
+  "contraction_atr_ratio_max": 0.85,
+  "oscillators": "none (owner 2026-12-10: no RSI-14, MACD or ROC; pullbacks in ATR and percent)",
+  "dte_min": 30,
+  "dte_target_max": 60,
+  "dte_hard_max": 120,
+  "delta_target": 0.7,
+  "delta_band": [
+   0.6,
+   0.8
+  ],
+  "max_spread_pct_of_mid": 10.0,
+  "min_open_interest": 100,
+  "max_iv_to_hv": 1.5,
+  "sleeve_risk_pct_min": 0.01,
+  "sleeve_risk_pct_max": 0.02,
+  "premium_stop_pct": 40.0,
+  "time_exit_dte": 21,
+  "max_hold_sessions": 30,
+  "max_open_swings": 10,
+  "max_same_sector": 2
+ },
+ "grades": [
+  "A+",
+  "A",
+  "A-",
+  "B+",
+  "B",
+  "B-",
+  "C+",
+  "C",
+  "C-"
+ ],
+ "journal": "data/journal/arca_desk_v1.jsonl",
+ "reports": "reports/desk/arca_desk_v1"
+}

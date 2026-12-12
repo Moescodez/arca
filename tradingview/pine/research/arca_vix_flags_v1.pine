@@ -1,0 +1,16 @@
+//@version=6
+// ARCA VIX flags v1, for QQQ-SUPPORT-BREAK-v2-TV. It runs on the NASDAQ:QQQ daily chart through the TradingView
+// connector (run_pine_indicator, server-side); no desktop app is involved.
+// One value per QQQ session D: code = yyyymmdd * 10 + 2*H + U, or yyyymmdd * 10 + 9 when there is not enough history.
+//   H = 1 if the prior session's VIX close > the 70th percentile (nearest rank) of the 252 VIX closes before that day;
+//   U = 1 if the prior session's VIX close > the close of the session before it.
+// Only these flags leave TradingView; no VIX value is exported. Same-timeframe request, prior bars only, no look-ahead.
+indicator("ARCA VIX flags v1", overlay=false)
+vixC = request.security("CBOE:VIX", "D", close, lookahead=barmerge.lookahead_off, gaps=barmerge.gaps_off)
+prior  = vixC[1]
+prior2 = vixC[2]
+p70    = ta.percentile_nearest_rank(vixC[2], 252, 70)
+bool enough = not na(p70) and not na(prior) and not na(prior2) and bar_index > 260
+int ymd = year(time, syminfo.timezone) * 10000 + month(time, syminfo.timezone) * 100 + dayofmonth(time, syminfo.timezone)
+int code = enough ? 2 * (prior > p70 ? 1 : 0) + (prior > prior2 ? 1 : 0) : 9
+plot(ymd * 10 + code, "flag_code", precision=0)

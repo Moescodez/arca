@@ -1,0 +1,17 @@
+//@version=6
+// ARCA ACTIVITY STATE v1 — Pine Screener helper (indicator, not a strategy).
+// Purpose: narrow a futures watchlist to symbols in an "active" state, the only condition Arca's explosive-move screen
+// (ARCA-EXPLOSIVE-MOVE-SCREEN-v1) found informative: recent volatility and relative volume predict the SIZE of the next
+// 30 minutes, not its direction. This is a screener APPROXIMATION of those features (20-bar baselines instead of
+// same-time-of-day medians over 60 sessions); it is not a tested signal and implies no direction or edge.
+indicator("ARCA ACTIVITY STATE v1", overlay = false)
+len  = input.int(20, "Baseline bars", minval = 5)
+look = input.int(12, "Range look-back bars", minval = 3)
+rv   = ta.stdev(ta.change(close), 6) / ta.sma(ta.stdev(ta.change(close), 6), len)
+rvol = volume / ta.sma(volume, len)
+rng  = (ta.highest(high, look) - ta.lowest(low, look)) / ta.atr(look * 2)
+active = rv > 1.5 and rvol > 1.5 ? 1 : 0
+plot(rv,   "Volatility ratio")
+plot(rvol, "Relative volume")
+plot(rng,  "Range / ATR")
+plot(active, "Active (1/0)")

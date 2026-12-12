@@ -1,0 +1,20 @@
+{
+ "id": "TV-XAUUSD-G1-CROSSCHECK-v1",
+ "kind": "research_trial",
+ "role": "EXPLORATORY cross-check, signals only. Not a substitute for MGC (GOLD-XAUUSD-VALIDATION-LANE-v0 stays NOT_BUILT); G1 stays CLOSED_NO_TIMING_EDGE; no economics, spread, depth or volume claims (DATA-MASSIVE_FX-XAUUSD-v2 is EXPLORATORY_SPOT_INDICATIVE)",
+ "owner_request": "2026-11-16: 'lets do XAUSD' then 'Both' (fix MGC, then the XAUUSD G1 cross-check as a registered trial)",
+ "question": "Does TradingView Desktop (OANDA:XAUUSD) produce the same G1 signals as ARCA's verified G1 logic on ARCA's admitted XAUUSD minutes?",
+ "rules": "GOLD-SESSION-HYPOTHESES-v1 G1, unchanged in price terms: Asia range 18:00 ET prior day to 07:00 London; skip if range > 1.5*ATR20*asia_hours/23; first 5m bar ending in (08:05, 10:00] London closing >= 1 tick beyond; stop = range midpoint rounded away from entry; target 2R; time exit 08:15 ET",
+ "tick": 0.10,
+ "tick_reason": "MGC tick, so thresholds and rounding are identical in dollars to the frozen G1",
+ "atr20": "mean true range of the prior 20 sessions present in the data; spot has no contracts, so the prior session's last close is always used",
+ "arca_reference": "ARCA's G1 mirror (verified 99/99 signals and 238/238 decisions against TF-GOLD-SESSION-G1-v1) run on DATA-MASSIVE_FX-XAUUSD-v2, derived/XAUUSD_1m.csv.gz sha256 1a51a93e3def32f2c88772bd62b82842dd7eb04103cb401c78c060c954eb94d3",
+ "sessions": "2025 sessions present in the dataset whose [18:00 ET prior day, 08:15 ET) window passes the G1 gap rule on the Massive minutes (>= 98% of minutes present, no gap > 5 minutes)",
+ "warmup": "sessions from 2024-11-20 feed ATR20 only",
+ "tradingview": {"symbol": "OANDA:XAUUSD", "interval": "5 minutes", "window": "2024-11-20..2025-12-31", "quantity": 1, "commission": 0},
+ "partition": "XAUUSD 2025, overlapping MGC development; disclosed as not fresh evidence (DATA-MASSIVE_FX-XAUUSD-2Y-PLAN-v1). No 2026 date is read",
+ "metric": "agreement A = sessions where both sides signal with the same direction and signal-bar end / max(TradingView signals, ARCA signals)",
+ "decision_rule": "CROSSCHECK_CONSISTENT if A >= 0.90 and no causal problems; CROSSCHECK_PARTIAL if 0.70 <= A < 0.90; CROSSCHECK_INCONSISTENT otherwise. Asia high/low/stop differences are reported in ticks, descriptively. Thresholds fixed before any XAUUSD signal is computed",
+ "known_difference": "OANDA and Massive quote feeds differ (Massive basis undocumented); disagreements near the 1-tick threshold are expected and reported, never tuned away",
+ "status": "REGISTERED_BEFORE_SIGNALS (XAUUSD bars were seen only for admission, validation and MGC comparison; no G1 signal has ever been computed on XAUUSD)"
+}

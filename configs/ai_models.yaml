@@ -1,0 +1,41 @@
+# TERMINAL-8 — ThesisIQ LLM model aliases (config-driven routing)
+# Actual model names come from environment variables — never hardcode secrets here.
+
+aliases:
+  fast:
+    provider_env: THESIQ_LLM_PROVIDER
+    model_env: THESIQ_LLM_MODEL_FAST
+    fallback_model: gpt-4o-mini
+    max_tokens_env: THESIQ_LLM_MAX_TOKENS
+    default_max_tokens: 2048
+  standard:
+    provider_env: THESIQ_LLM_PROVIDER
+    model_env: THESIQ_LLM_MODEL_STANDARD
+    fallback_model: gpt-4o-mini
+    max_tokens_env: THESIQ_LLM_MAX_TOKENS
+    default_max_tokens: 4096
+  deep:
+    provider_env: THESIQ_LLM_PROVIDER
+    model_env: THESIQ_LLM_MODEL_DEEP
+    fallback_model: gpt-4o
+    max_tokens_env: THESIQ_LLM_MAX_TOKENS
+    default_max_tokens: 8192
+  cheap:
+    provider_env: THESIQ_LLM_PROVIDER
+    model_env: THESIQ_LLM_MODEL_FAST
+    fallback_model: gpt-4o-mini
+    max_tokens_env: THESIQ_LLM_MAX_TOKENS
+    default_max_tokens: 1024
+  offline_rules_only:
+    provider: rules
+    model: rules-only
+
+defaults:
+  brief_alias: standard
+  thesis_alias: standard
+  news_alias: fast
+  options_alias: fast
+  confluence_alias: fast
+  supervisor_alias: standard
+  batch_alias: fast
+  token_budget: 12000

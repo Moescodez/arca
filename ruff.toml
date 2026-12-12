@@ -1,0 +1,47 @@
+# Ruff configuration for Arca / SOXL Ultimate.
+#
+# Rule set is pinned explicitly so results do not drift with ruff's built-in
+# defaults. Gate changed files only; the repo has a large pre-existing backlog.
+#
+# NEVER run `ruff --fix` or `ruff format` across the repo: the two frozen
+# backtest modules below are hash-keyed (their hashes key saved results).
+# `force-exclude` keeps them excluded even when passed explicitly by path.
+
+target-version = "py312"   # matches Dockerfile and CI
+line-length = 120
+force-exclude = true
+
+extend-exclude = [
+    # Frozen, hash-keyed research engine (CLAUDE.md integrity lines)
+    "src/backtest/research_workbench.py",
+    "src/backtest/research_execution.py",
+    # Evidence, archives and generated output
+    "reports",
+    "recovery",
+    "data",
+    "logs",
+    "outputs",
+    "inbox",
+    "archive",
+    "legacy_archive",
+    "vendor",
+    ".codex-artifacts",
+    # Non-Python front ends and worktrees
+    "apps",
+    "sites",
+    "static",
+    "templates",
+    ".claude/worktrees",
+]
+
+[lint]
+# Pyflakes plus syntax and statement errors: real defects, low noise.
+select = ["E4", "E7", "E9", "F"]
+# Style-only rules the research code uses deliberately (compact one-liners,
+# lambdas, short math names). Ignored so the per-edit hook reports defects.
+ignore = [
+    "E701",  # multiple statements on one line (colon)
+    "E702",  # multiple statements on one line (semicolon)
+    "E731",  # lambda assignment
+    "E741",  # ambiguous variable name (l, I, O)
+]

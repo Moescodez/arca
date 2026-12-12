@@ -1,0 +1,88 @@
+{
+ "id": "ARCA-DESK-RISK-v1",
+ "status": "ACTIVE for src/desk/risk.py (Stage B, 2026-11-23)",
+ "adopted": "2026-11-23",
+ "approval": "Owner, 2026-11-23: '$50 per trade, $1,000 account, approve Stage A'; clarified the same day after the Stage B review: '$50 risk budget is only a technical configuration value. Keep the live trading risk limit at $5 unless I explicitly approve an increase.' Live increase explicitly approved later the same day: '$5 dollars per trade is very very low' then 'lets do 3 trades a day with 50 per trade'. Then on 2026-11-24 the owner set the policy: 'Risk policy: $5 is the default discretionary risk per trade pending my explicit approval of a higher amount. Do not interpret the existing $50 configuration as approval to risk $50.' and 'retain $50 as the current technical ceiling'. On 2026-11-25 the owner explicitly approved a higher live amount: 'no my actual trades are like 500 each depends on the setup', 'anything below 300 is not', 'there nothing that you can trade for 5 dollars', then 'ok' to the proposal 'live max $500 per trade'. On 2026-11-25 the owner removed the daily caps: 'no daily cap'. On 2026-11-29 the owner set $400: 'lets continue with $400 risk per trade' (after the funded-account scan chose Topstep Labs 100K Static, $4,000 static floor = 10 x $400).",
+ "scope_note": "Discretionary Trading Terminal only. Does not change research risk scenarios (configs/research_risk_scenarios_v1.json), MNQ-C1's frozen $250 rule, any registered trial or any paper protocol.",
+ "account_size_usd": 1000,
+ "live_risk_limit_usd": 400,
+ "live_risk_limit_note": "Binding maximum for every LIVE risk check and LIVE journal plan: $400 (owner, 2026-11-29; was $500 from 2026-11-25). Size within it varies by setup at the owner's discretion; the engine never rounds up. Only an explicit owner statement recorded here may change it; it may never exceed technical_ceiling_usd",
+ "technical_ceiling_usd": 400,
+ "technical_ceiling_note": "Equal to the live limit ($400, 2026-11-29); the engine requires live <= ceiling",
+ "technical_budget_usd": 400,
+ "technical_budget_note": "PAPER plans and what-if checks (equal to the technical ceiling), so paper sizing matches live sizing",
+ "daily_loss_cap_usd": null,
+ "max_trades_per_day": null,
+ "caps_note": "LIVE only (owner, 2026-11-23: '3 trades a day with 50 per trade'; daily loss cap $150 = 3 x $50 set by Claude to match, owner may change; it replaces the earlier $50 daily figure, which would have stopped the day after one full loss). Today = the New York trading date. Realised loss = the negative net P&L of LIVE trades closed today; trades = LIVE trades with an entry today. Reaching either cap gives STOP_FOR_THE_DAY, which the setup checklist treats as a block. PAPER is uncapped. The Desk places no orders, so this is a discipline control, not an enforcement on the broker. 2026-11-25: daily_loss_cap_usd ($150) and max_trades_per_day (3) were NOT changed with the $500 limit: with $500 trades, any single realised loss above $150 stops the day. The owner may set different caps. 2026-11-25: the owner removed both daily caps ('no daily cap'); daily_loss_cap_usd and max_trades_per_day are null, which the engine reports as 'not set', never as a STOP. The $500 per-trade limit still applies.",
+ "sizing": {
+  "contracts": "the largest quantity whose maximum loss is within the mode's limit (LIVE: live_risk_limit_usd; PAPER: technical_budget_usd); never rounded up; 0 means REJECTED_OVER_BUDGET",
+  "max_loss_basis": {
+   "long_call": "premium x 100 + fees to open + fees to close at a worst-case $0.01 (full premium; a stop never reduces the rejection test)",
+   "long_put": "same as long_call",
+   "debit_vertical": "net debit x 100 + all four leg fees; valid only if closed before expiration (see exposure)",
+   "anything_else": "REJECTED_UNDEFINED_OR_UNSUPPORTED_RISK"
+  },
+  "stop_based_loss": "may be displayed for information only",
+  "min_days_to_expiry": 1,
+  "expiry_rule": "no entry on expiration day; every position must be closed before expiration day so no automatic exercise or assignment can occur"
+ },
+ "instruments": {
+  "tradable": [
+   "TQQQ options",
+   "SQQQ options"
+  ],
+  "context_only": [
+   "QQQ (reference)",
+   "NQ/MNQ (MNQ-C1 v2 approved outputs only)"
+  ],
+  "enabled_structures": [
+   "long_call",
+   "long_put"
+  ],
+  "disabled_structures": {
+   "debit_call_vertical": "DISABLED pending owner decision: contains a short leg (assignment and pin risk)",
+   "debit_put_vertical": "DISABLED pending owner decision: contains a short leg (assignment and pin risk)"
+  },
+  "never_supported": [
+   "short calls",
+   "short puts",
+   "credit spreads",
+   "straddles/strangles sold",
+   "any undefined-risk position",
+   "exercise or assignment handling"
+  ]
+ },
+ "quote_gate": {
+  "source": "src/research/arca_options_brief.GATE (reused, not copied)",
+  "values_at_adoption": {
+   "max_spread_pct_of_mid": 10.0,
+   "min_open_interest": 100,
+   "max_quote_age_minutes": 20
+  },
+  "reject": [
+   "crossed",
+   "locked",
+   "one-sided",
+   "missing quote time",
+   "missing source tag"
+  ]
+ },
+ "fees": {
+  "status": "PINNED 2026-11-23 from https://robinhood.com/us/en/support/articles/trading-fees-on-robinhood (stock and ETF options; page undated, (c) 2026). Re-check when Robinhood or the regulators change rates",
+  "commission_per_contract_usd": 0.0,
+  "commission_source": "'commission free for stocks, ETFs, and their options' (the $0.35/$0.50 contract fee applies to index options only)",
+  "regulatory_and_clearing_per_contract_usd": 0.04,
+  "regulatory_and_clearing_applies_to": "every contract traded, buys and sells (combined Options Regulatory Fee and OCC clearing fee, effective 2025-01-10)",
+  "cat_per_contract_usd": 0.0003,
+  "cat_rounding": "per order: a total under $0.01 rounds down to $0, otherwise to the nearest penny; buys and sells",
+  "finra_taf_per_contract_sell_usd": 0.00329,
+  "finra_taf_rounding": "per order, nearest penny, maximum $9.79; sells only",
+  "finra_taf_paused": "FINRA pause 2026-10-01..2026-12-31. The engine charges TAF anyway (conservative), so results do not change on 2027-01-01",
+  "sec_fee_per_million_sell_principal_usd": 20.6,
+  "sec_fee_rounding": "per order, rounded up to the nearest penny; sells only; rate as of 2026-04-04. Charged on any option sale regardless of value",
+  "exercise_assignment_fee": "NOT FOUND on the support page. The Desk models closing trades only, never exercise or assignment",
+  "worst_case_close": "maximum loss assumes the position is sold to close at $0.01 per share, so closing fees are always included"
+ },
+ "execution": "manual only by the owner; no orders, no broker connection",
+ "account_size_note": "$1,000 is the figure on file (2026-11-23). At $500 per trade that is 50% of the account per trade; the owner has been asked for the real account size (2026-11-25). Not changed without it."
+}

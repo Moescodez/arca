@@ -1,0 +1,2 @@
+ticker,replay_date,market_date,timeframe,market_phase,trend_direction,pattern_name,pattern_direction,indicators_present,entry_trigger,entry_price,stop_price,target_price,exit_price,outcome,rr_planned,rr_realized,max_favorable_move,max_adverse_move,time_to_target,false_breakout,notes,screenshot_path_or_url,source
+SOXL,2026-06-01,2026-05-28,15m,accumulation,bullish,Bull Flag,bullish,"ema_20,vwap,rsi",breakout_above_flag_high,228.50,224.00,236.00,235.80,win,1.67,1.62,8.20,1.10,45m,false,Clean flag retest then breakout,screenshots/soxl_20260528_flag.png,tradingview_market_replay

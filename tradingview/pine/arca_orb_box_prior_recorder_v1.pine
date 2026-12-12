@@ -1,0 +1,296 @@
+//@version=6
+// ARCA ORB-BOX-PRIOR recorder v1 (spec docs/research/orb_box_prior/SPEC_v1.json; owner design approved 2026-12-01).
+// Mirrors src/research/orb_box_prior.py line for line. Chart: CME_MINI:NQ1! (MNQ1! for the parity check), 5 minutes.
+// Regular-hours bars (starting 09:30-15:55 ET) are selected here, so the chart's session setting does not matter.
+// Signals are detected live on completed bars; outcomes and twins are computed from the stored session bars when the
+// next session starts (nothing reads a bar before it exists). One marker trade per signal carries everything:
+//   entry comment  S|d8=|dir=|bh=|bl=|j=|a=
+//   exit comment   X|st=|en=|sp=|rk=|best=|x2f=|tn=|r1..r5=net R|t1..t5=twin mean net R|w1..w5=S,T,F,C (stop,target,flow,close)
+// Modes: EVENTS (evidence) and CENSUS (monthly counts only: breaks, signals, traded; no outcomes).
+// Protected windows (index family) emit nothing: 2022-11-01..2024-10-31 and from 2026-01-03.
+// Flow proxy: Bulk Volume Classification on the 5m bar (Easley, Lopez de Prado & O'Hara 2012). Not exchange aggressor flow.
+strategy("ARCA ORB-BOX-PRIOR recorder v1", overlay=true, initial_capital=100000, currency=currency.USD, pyramiding=200,
+     default_qty_type=strategy.fixed, default_qty_value=1, commission_type=strategy.commission.cash_per_contract,
+     commission_value=0, slippage=0, calc_on_order_fills=false, calc_on_every_tick=false, process_orders_on_close=false,
+     margin_long=0, margin_short=0, close_entries_rule="ANY")
+
+mode   = input.string("CENSUS", "Mode", options=["EVENTS", "CENSUS"])
+fromD8 = input.int(20150102, "Emit from (yyyymmdd)")
+toD8   = input.int(20181231, "Emit to (yyyymmdd)")
+nTwins = input.int(100, "Random twins per signal", minval=1, maxval=200)
+
+if timeframe.period != "5"
+    runtime.error("Use a 5-minute chart.")
+if syminfo.mintick != 0.25
+    runtime.error("Use NQ1! or MNQ1! (tick 0.25).")
+
+float TICK = 0.25
+float COST = 1.41
+float FLOW_THR = -2.0
+int RETEST_BARS = 6
+string ET = "America/New_York"
+
+// ---------------------------------------------------------------- time
+int m = hour(time, ET) * 60 + minute(time, ET)
+int d8 = year(time, ET) * 10000 + month(time, ET) * 100 + dayofmonth(time, ET)
+int ym = year(time, ET) * 100 + month(time, ET)
+bool rth = m >= 570 and m <= 955
+bool protectedDay = (d8 >= 20221101 and d8 <= 20241031) or d8 >= 20260103
+fmt(float x) => na(x) ? "na" : str.tostring(x, "#.####")
+lcg(int s) => (s * 48271) % 2147483647          // Park-Miller: products < 2^53, exact in Pine and Python
+
+erf(float x0) =>
+    float s = x0 >= 0 ? 1.0 : -1.0
+    float x = math.abs(x0)
+    float t = 1.0 / (1.0 + 0.3275911 * x)
+    float y = 1.0 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * math.exp(-x * x)
+    s * y
+phi(float z) => 0.5 * (1.0 + erf(z / math.sqrt(2.0)))
+
+popsd(array<float> a) =>
+    int n = array.size(a)
+    float mu = array.sum(a) / n
+    float acc = 0.0
+    for v in a
+        acc += (v - mu) * (v - mu)
+    math.sqrt(acc / n)
+
+// ---------------------------------------------------------------- state
+var float prevClose = na
+var float atrV = na
+var array<float> trSeed = array.new<float>()
+var array<float> coHist = array.new<float>()
+var array<float> slotBuf = array.new<float>(78 * 20, na)
+var array<int> slotCnt = array.new<int>(78, 0)
+var array<int> slotPos = array.new<int>(78, 0)
+
+var int curSess = na
+var float priorHi = na
+var float priorLo = na
+var float curHi = na
+var float curLo = na
+var float boxHi = na
+var float boxLo = na
+var int stL = 0
+var int stS = 0
+var int bL = -1
+var int bS = -1
+var array<int> sM = array.new<int>()
+var array<float> sO = array.new<float>()
+var array<float> sH = array.new<float>()
+var array<float> sL = array.new<float>()
+var array<float> sC = array.new<float>()
+var array<float> sA = array.new<float>()
+var array<float> sP = array.new<float>()
+var array<float> sD = array.new<float>()
+var array<int> gD = array.new<int>()
+var array<int> gJ = array.new<int>()
+var array<float> gA = array.new<float>()
+var array<int> gId = array.new<int>()
+var array<bool> gEmit = array.new<bool>()
+var int nextId = 0
+var int ymPrev = na
+var int cBreak = 0
+var int cSig = 0
+var int cTraded = 0
+
+// ---------------------------------------------------------------- one entry, all five exits (stop first; flat at end)
+simAll(int e, int d, float entry, float stop, float risk, float boxh, int endI, float priorLvl) =>
+    float x2 = not na(priorLvl) and d * (priorLvl - entry) >= risk ? priorLvl : na
+    float t1 = entry + d * 2 * risk
+    float t3 = entry + d * boxh
+    array<float> px = array.new<float>(5, na)
+    array<string> why = array.new<string>(5, "C")
+    int left = 5
+    for j = e to endI - 1
+        if left > 0
+            for k = 0 to 4
+                if na(array.get(px, k))
+                    bool hitStop = d > 0 ? array.get(sL, j) <= stop : array.get(sH, j) >= stop
+                    float tg = k == 0 ? t1 : k == 1 ? x2 : k == 2 ? t3 : na
+                    float pj = array.get(sP, j)
+                    if hitStop
+                        array.set(px, k, d > 0 ? math.min(stop, array.get(sO, j)) : math.max(stop, array.get(sO, j)))
+                        array.set(why, k, "S")
+                        left -= 1
+                    else if not na(tg) and (d > 0 ? array.get(sH, j) >= tg + TICK : array.get(sL, j) <= tg - TICK)
+                        array.set(px, k, d > 0 ? math.max(tg, array.get(sO, j)) : math.min(tg, array.get(sO, j)))
+                        array.set(why, k, "T")
+                        left -= 1
+                    else if k == 3 and j >= 1 and not na(pj) and d * pj <= FLOW_THR and d * (array.get(sC, j) - array.get(sC, j - 1)) < 0 and j + 1 <= endI
+                        array.set(px, k, array.get(sO, j + 1))
+                        array.set(why, k, "F")
+                        left -= 1
+    for k = 0 to 4
+        if na(array.get(px, k))
+            array.set(px, k, array.get(sO, endI))
+    [px, why, na(x2)]
+
+// ---------------------------------------------------------------- monthly census marker (counts only)
+if mode == "CENSUS" and rth and not na(ymPrev) and ym != ymPrev
+    strategy.entry("C" + str.tostring(ymPrev), strategy.long, qty=1, comment="CENSUS|m=" + str.tostring(ymPrev) + "|breaks=" + str.tostring(cBreak) + "|signals=" + str.tostring(cSig) + "|traded=" + str.tostring(cTraded))
+    cBreak := 0
+    cSig := 0
+    cTraded := 0
+if strategy.position_size != 0 and mode == "CENSUS"
+    strategy.close_all(comment="M_EXIT")
+
+// ---------------------------------------------------------------- regular-hours bar
+if rth
+    ymPrev := ym
+    // ---- session change: finalise the previous session's signals, then reset
+    if na(curSess) or d8 != curSess
+        int n = array.size(sO)
+        int endI = n - 1
+        if n > 0
+            for k = 0 to n - 1
+                if array.get(sM, k) == 955
+                    endI := k
+        float boxh = boxHi - boxLo
+        for s = 0 to array.size(gD) - 1
+            if array.size(gD) > 0
+                int d = array.get(gD, s)
+                int j = array.get(gJ, s)
+                float a = array.get(gA, s)
+                string id = "S" + str.tostring(array.get(gId, s))
+                int e = j + 1
+                string st = "OK"
+                float entry = na
+                float stop = na
+                float risk = na
+                if e >= endI
+                    st := "NO_ENTRY_BAR"
+                else
+                    entry := array.get(sO, e)
+                    stop := d > 0 ? boxLo - TICK : boxHi + TICK
+                    risk := d * (entry - stop)
+                    if risk <= 0 or risk < 0.25 * a
+                        st := "RISK_TOO_SMALL"
+                if st == "OK" and array.get(gEmit, s)
+                    cTraded += 1
+                if array.get(gEmit, s) and mode == "EVENTS"
+                    string tail = "X|st=" + st + "|en=" + fmt(entry) + "|sp=" + fmt(stop) + "|rk=" + fmt(risk)
+                    if st == "OK"
+                        float priorLvl = d > 0 ? priorHi : priorLo
+                        [px, why, x2f] = simAll(e, d, entry, stop, risk, boxh, endI, priorLvl)
+                        float best = math.max(0.0, d * (array.get(sO, endI) - entry))
+                        for k = e to endI - 1
+                            best := math.max(best, d * ((d > 0 ? array.get(sH, k) : array.get(sL, k)) - entry))
+                        // twins: causal random entries at or after the real entry bar
+                        float stopAtr = risk / a
+                        int seed = (curSess * 2 + (d > 0 ? 1 : 2)) % 2147483647   // the finalised session's date, not the current bar's
+                        int ps = endI - e
+                        array<float> tw = array.new<float>(5, 0.0)
+                        int tn = 0
+                        for q = 1 to nTwins
+                            seed := lcg(seed)
+                            int i = e + seed % ps
+                            float o2 = array.get(sO, i)
+                            float r2 = stopAtr * array.get(sA, i - 1)
+                            if r2 > 0
+                                float st2 = o2 - d * r2
+                                [px2, why2, f2] = simAll(i, d, o2, st2, r2, boxh, endI, priorLvl)
+                                for k = 0 to 4
+                                    array.set(tw, k, array.get(tw, k) + (d * (array.get(px2, k) - o2) - COST) / r2)
+                                tn += 1
+                        tail += "|best=" + fmt(best) + "|x2f=" + (x2f ? "1" : "0") + "|tn=" + str.tostring(tn)
+                        for k = 0 to 4
+                            tail += "|r" + str.tostring(k + 1) + "=" + fmt((d * (array.get(px, k) - entry) - COST) / risk)
+                        for k = 0 to 4
+                            tail += "|t" + str.tostring(k + 1) + "=" + (tn > 0 ? fmt(array.get(tw, k) / tn) : "na")
+                        for k = 0 to 4
+                            tail += "|w" + str.tostring(k + 1) + "=" + array.get(why, k)
+                    strategy.close(id, comment=tail)
+        if not na(curSess)
+            priorHi := curHi
+            priorLo := curLo
+        curSess := d8
+        curHi := na
+        curLo := na
+        boxHi := na
+        boxLo := na
+        stL := 0
+        stS := 0
+        bL := -1
+        bS := -1
+        array.clear(sM), array.clear(sO), array.clear(sH), array.clear(sL), array.clear(sC), array.clear(sA), array.clear(sP), array.clear(sD)
+        array.clear(gD), array.clear(gJ), array.clear(gA), array.clear(gId), array.clear(gEmit)
+
+    // ---- ATR(14), Wilder, seeded with the mean of the first 14 true ranges
+    float tr = na(prevClose) ? high - low : math.max(high - low, math.abs(high - prevClose), math.abs(low - prevClose))
+    if na(atrV)
+        array.push(trSeed, tr)
+        if array.size(trSeed) == 14
+            atrV := array.avg(trSeed)
+    else
+        atrV := (atrV * 13 + tr) / 14
+    prevClose := close
+    // ---- BVC delta (sigma from the previous 100 bars), then pressure against the slot's previous 20 sessions
+    float sig = array.size(coHist) == 100 ? popsd(coHist) : na
+    float delta = not na(sig) and sig > 0 ? nz(volume) * (2 * phi((close - open) / sig) - 1) : na
+    array.push(coHist, close - open)
+    if array.size(coHist) > 100
+        array.shift(coHist)
+    array.push(sM, m), array.push(sO, open), array.push(sH, high), array.push(sL, low), array.push(sC, close), array.push(sA, atrV), array.push(sD, delta)
+    int n = array.size(sO)
+    float p = na
+    if n >= 3 and not na(array.get(sD, n - 1)) and not na(array.get(sD, n - 2)) and not na(array.get(sD, n - 3))
+        float s3 = array.get(sD, n - 1) + array.get(sD, n - 2) + array.get(sD, n - 3)
+        int slot = int((m - 570) / 5)
+        int cnt = array.get(slotCnt, slot)
+        if cnt == 20
+            array<float> h20 = array.slice(slotBuf, slot * 20, slot * 20 + 20)
+            float sd = popsd(h20)
+            p := sd > 0 ? s3 / sd : na
+        int pos = array.get(slotPos, slot)
+        array.set(slotBuf, slot * 20 + pos, s3)
+        array.set(slotPos, slot, (pos + 1) % 20)
+        array.set(slotCnt, slot, math.min(20, cnt + 1))
+    array.push(sP, p)
+    curHi := na(curHi) ? high : math.max(curHi, high)
+    curLo := na(curLo) ? low : math.min(curLo, low)
+    int i = n - 1
+    // ---- box from the 09:30, 09:35, 09:40 bars
+    if m == 580 and n == 3 and array.get(sM, 0) == 570 and array.get(sM, 1) == 575
+        boxHi := math.max(array.get(sH, 0), array.get(sH, 1), array.get(sH, 2))
+        boxLo := math.min(array.get(sL, 0), array.get(sL, 1), array.get(sL, 2))
+    bool emitDay = not protectedDay and d8 >= fromD8 and d8 <= toD8
+    if not na(boxHi) and not na(atrV)
+        // long side
+        if stL == 1 and i > bL
+            if close - boxHi < -1e-9
+                stL := 3
+            else if low <= boxHi + TICK + 1e-9 and close - boxHi > 1e-9
+                stL := 2
+                array.push(gD, 1), array.push(gJ, i), array.push(gA, atrV), array.push(gId, nextId), array.push(gEmit, emitDay)
+                if emitDay
+                    cSig += 1
+                    if mode == "EVENTS"
+                        strategy.entry("S" + str.tostring(nextId), strategy.long, qty=1, comment="S|d8=" + str.tostring(d8) + "|dir=1|bh=" + fmt(boxHi) + "|bl=" + fmt(boxLo) + "|j=" + str.tostring(i) + "|a=" + fmt(atrV))
+                nextId += 1
+            else if i - bL >= RETEST_BARS
+                stL := 3
+        if stL == 0 and m >= 585 and m <= 685 and close >= boxHi + TICK - 1e-9
+            stL := 1
+            bL := i
+            if emitDay
+                cBreak += 1
+        // short side
+        if stS == 1 and i > bS
+            if boxLo - close < -1e-9
+                stS := 3
+            else if high >= boxLo - TICK - 1e-9 and boxLo - close > 1e-9
+                stS := 2
+                array.push(gD, -1), array.push(gJ, i), array.push(gA, atrV), array.push(gId, nextId), array.push(gEmit, emitDay)
+                if emitDay
+                    cSig += 1
+                    if mode == "EVENTS"
+                        strategy.entry("S" + str.tostring(nextId), strategy.long, qty=1, comment="S|d8=" + str.tostring(d8) + "|dir=-1|bh=" + fmt(boxHi) + "|bl=" + fmt(boxLo) + "|j=" + str.tostring(i) + "|a=" + fmt(atrV))
+                nextId += 1
+            else if i - bS >= RETEST_BARS
+                stS := 3
+        if stS == 0 and m >= 585 and m <= 685 and close <= boxLo - TICK + 1e-9
+            stS := 1
+            bS := i
+            if emitDay
+                cBreak += 1

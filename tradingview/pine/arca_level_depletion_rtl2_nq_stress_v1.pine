@@ -1,0 +1,417 @@
+//@version=6
+// ARCA LEVEL-DEPLETION R-TOUCH-LIMIT-v2 strategy, NQ continuous, stress 3-tick (generated; do not edit).
+// Anticipation of a breakout: at the close of a qualifying touch bar, a MARKETABLE LIMIT at L + d*max(2 ticks, 0.1 ATR), valid
+// for the next bar only (cancelled at that bar's close if unfilled); stop L - d*0.5 ATR; target fill + 2R; no time exit; flat at
+// 15:45 ET. Frozen research account (MNQ-equivalent): $250 risk cap, 2 trades a session, -$500 daily lock, $2,000 end-of-day
+// trailing floor, 1% liquidity cap, no re-entry on the exit bar, roll sessions excluded.
+// Orders are 1 NQ contract (MNQ history starts 2019-05); commission $6.10/side per NQ contract = MNQ $0.61/side in points.
+// ARCA re-sizes from the List of trades (entry comment carries level, stop, limit and the MNQ quantity the frozen account allows).
+// SAFETY: trades nothing until "Preregistration approved" is ticked AND a condition is chosen; never inside protected windows.
+// Differences from replay_resting_limit_v2: docs/research/level_depletion/tradingview/PARITY_REPORT.md.
+strategy("ARCA LEVEL-DEPLETION RTL2 stress 3-tick", overlay = true, initial_capital = 50000, currency = currency.USD, pyramiding = 0,
+     default_qty_type = strategy.fixed, default_qty_value = 1, commission_type = strategy.commission.cash_per_contract,
+     commission_value = 6.10, slippage = 3, backtest_fill_limits_assumption = 1, calc_on_order_fills = false,
+     calc_on_every_tick = false, process_orders_on_close = false, use_bar_magnifier = false, margin_long = 0, margin_short = 0)
+// ===================================================================== LEVEL-DEPLETION core v1 (generated into each script)
+// Port of src/research/level_depletion.py (LevelTracker). One function call per bar of the session window, causal: every
+// value at bar t uses bars up to t's close only. Differences from the Python tracker are listed in
+// docs/research/level_depletion/tradingview/PARITY_REPORT.md. Do not edit the generated copies; edit this file and rebuild.
+
+type Lv
+    string name
+    string fam
+    float price
+    int d
+    int activeFrom
+    bool armed = true
+    bool retired = false
+    int k = 0
+    int lastTouch = na
+    float prevRange = na
+    bool twoDay = false
+
+type Ev
+    string session
+    int t
+    string level
+    string fam
+    int side
+    float price
+    int k
+    float atr
+    float tol
+    bool confluent
+    int sinceActive
+    int sincePrev
+    float speed
+    int speedT
+    float rvol
+    int rvolT
+    float prevRangeAtr
+    bool twoDay
+    float distOpen
+    float close
+    float prior5
+
+type VolDay
+    map<int, float> v
+
+type Tr
+    int openMin
+    int closeMin
+    int orMin
+    int evFrom
+    int evUntil
+    float tick
+    int step
+    int minHist
+    float atr = na
+    array<float> trs
+    float prev5Close = na
+    int prev5Contract = na
+    string session = ""
+    int contract = na
+    bool hasPrev = false
+    float prevHigh = na
+    float prevLow = na
+    int prevContract = na
+    float prev2High = na
+    float prev2Low = na
+    float hi = na
+    float lo = na
+    float sessOpen = na
+    float orh = na
+    float orl = na
+    map<int, float> closes
+    map<int, float> vols
+    array<VolDay> volHist
+    array<Lv> levels
+    int bucket = na
+    float bh = na
+    float bl = na
+    array<float> speedHist
+    array<float> rvolHist
+
+ld_new(int openMin, int closeMin, int evFrom, int evUntil, float tick, int step, int minHist) =>
+    Tr.new(openMin = openMin, closeMin = closeMin, orMin = 30, evFrom = evFrom, evUntil = evUntil, tick = tick, step = step,
+         minHist = minHist, trs = array.new<float>(), closes = map.new<int, float>(), vols = map.new<int, float>(),
+         volHist = array.new<VolDay>(), levels = array.new<Lv>(), speedHist = array.new<float>(), rvolHist = array.new<float>())
+
+ld_insort(array<float> a, float x) =>
+    int lo = 0
+    int hi = array.size(a)
+    while lo < hi
+        int mid = int((lo + hi) / 2)
+        if array.get(a, mid) <= x
+            lo := mid + 1
+        else
+            hi := mid
+    array.insert(a, lo, x)
+
+ld_tercile(array<float> hist, float x, int minHist) =>
+    int out = na
+    int n = array.size(hist)
+    if not na(x) and n >= minHist
+        float lo = array.get(hist, int(n / 3))
+        float hi = array.get(hist, int(2 * n / 3))
+        out := x < lo ? 0 : x >= hi ? 2 : 1
+    out
+
+ld_median(array<float> a) =>
+    array<float> s = array.copy(a)
+    array.sort(s, order.ascending)
+    int n = array.size(s)
+    n % 2 == 1 ? array.get(s, int(n / 2)) : (array.get(s, int(n / 2) - 1) + array.get(s, int(n / 2))) / 2.0
+
+method ld_start(Tr self, string session, int contract) =>
+    if self.session != "" and not na(self.hi)
+        if self.hasPrev
+            self.prev2High := self.prevHigh
+            self.prev2Low := self.prevLow
+        self.prevHigh := self.hi
+        self.prevLow := self.lo
+        self.prevContract := self.contract
+        self.hasPrev := true
+        array.push(self.volHist, VolDay.new(self.vols))
+        if array.size(self.volHist) > 20
+            array.shift(self.volHist)
+    self.session := session
+    self.contract := contract
+    self.hi := na
+    self.lo := na
+    self.sessOpen := na
+    self.orh := na
+    self.orl := na
+    self.closes := map.new<int, float>()
+    self.vols := map.new<int, float>()
+    self.levels := array.new<Lv>()
+    self.bucket := na
+    if self.hasPrev and self.prevContract == contract
+        bool twoH = not na(self.prev2High) and self.prevHigh >= self.prev2High
+        bool twoL = not na(self.prev2Low) and self.prevLow <= self.prev2Low
+        float rng = self.prevHigh - self.prevLow
+        array.push(self.levels, Lv.new("PDH", "PD", self.prevHigh, 1, self.openMin, prevRange = rng, twoDay = twoH))
+        array.push(self.levels, Lv.new("PDL", "PD", self.prevLow, -1, self.openMin, prevRange = rng, twoDay = twoL))
+
+method ld_event(Tr self, int lvIdx, int t, float c, float atr, float tol, int sincePrev) =>
+    Lv lv = array.get(self.levels, lvIdx)
+    int d = lv.d
+    float L = lv.price
+    float c15 = map.contains(self.closes, t - 15) ? map.get(self.closes, t - 15) : na
+    float speed = na(c15) ? na : d * (c - c15) / atr
+    float rvol = na
+    array<float> base = array.new<float>()
+    for vd in self.volHist
+        bool all = true
+        float s = 0.0
+        for x = t - 15 + self.step to t by self.step
+            if not map.contains(vd.v, x)
+                all := false
+            else
+                s += map.get(vd.v, x)
+        if all
+            array.push(base, s)
+    bool curAll = true
+    float cur = 0.0
+    for x = t - 15 + self.step to t by self.step
+        if not map.contains(self.vols, x)
+            curAll := false
+        else
+            cur += map.get(self.vols, x)
+    if array.size(base) >= 10 and curAll
+        float med = ld_median(base)
+        rvol := med > 0 ? cur / med : na
+    bool conf = false
+    for [j, o] in self.levels
+        if j != lvIdx and not o.retired and t >= o.activeFrom and math.abs(o.price - L) <= .25 * atr
+            conf := true
+    float p5 = 0.0
+    for x = t - 5 + self.step to t by self.step
+        p5 += map.contains(self.vols, x) ? map.get(self.vols, x) : 0.0
+    Ev ev = Ev.new(self.session, t, lv.name, lv.fam, d, L, lv.k, atr, tol, conf, t - lv.activeFrom, sincePrev, speed,
+         ld_tercile(self.speedHist, speed, self.minHist), rvol, ld_tercile(self.rvolHist, rvol, self.minHist),
+         na(lv.prevRange) ? na : lv.prevRange / atr, lv.twoDay, d * (L - self.sessOpen) / atr, c, p5)
+    if not na(speed)
+        ld_insort(self.speedHist, speed)
+    if not na(rvol)
+        ld_insort(self.rvolHist, rvol)
+    ev
+
+method ld_five(Tr self, int t, float h, float l, float c, int contract) =>
+    int key = int(math.floor((t - self.openMin) / 5))
+    if na(self.bucket) or key != self.bucket
+        self.bucket := key
+        self.bh := h
+        self.bl := l
+    self.bh := math.max(self.bh, h)
+    self.bl := math.min(self.bl, l)
+    if (t - self.openMin + self.step) % 5 == 0
+        if not na(self.atr)
+            for lv in self.levels
+                if not lv.retired and t >= lv.activeFrom and lv.d * (c - lv.price) >= .25 * self.atr
+                    lv.retired := true
+        float pc = self.prev5Contract == contract ? self.prev5Close : na
+        float tr = na(pc) ? self.bh - self.bl : math.max(self.bh - self.bl, math.max(math.abs(self.bh - pc), math.abs(self.bl - pc)))
+        if na(self.atr)
+            array.push(self.trs, tr)
+            if array.size(self.trs) == 14
+                self.atr := array.avg(self.trs)
+        else
+            self.atr := (self.atr * 13 + tr) / 14
+        self.prev5Close := c
+        self.prev5Contract := contract
+
+// One bar of the session window. Returns the touch events completed at this bar's close.
+method ld_bar(Tr self, string session, int contract, int t, float o, float h, float l, float c, float v) =>
+    array<Ev> events = array.new<Ev>()
+    if session != self.session
+        self.ld_start(session, contract)
+    if t >= self.openMin and t < self.closeMin
+        if na(self.sessOpen)
+            self.sessOpen := o
+        self.hi := na(self.hi) ? h : math.max(self.hi, h)
+        self.lo := na(self.lo) ? l : math.min(self.lo, l)
+        int orEnd = self.openMin + self.orMin
+        if t < orEnd
+            self.orh := na(self.orh) ? h : math.max(self.orh, h)
+            self.orl := na(self.orl) ? l : math.min(self.orl, l)
+        else if t == orEnd and not na(self.orh)
+            array.push(self.levels, Lv.new("ORH", "OR", self.orh, 1, orEnd))
+            array.push(self.levels, Lv.new("ORL", "OR", self.orl, -1, orEnd))
+        float prevClose = map.contains(self.closes, t - self.step) ? map.get(self.closes, t - self.step) : na
+        map.put(self.closes, t, c)
+        map.put(self.vols, t, v)
+        float atr = self.atr
+        if not na(atr) and not na(prevClose)
+            float tol = math.max(2 * self.tick, .1 * atr)
+            for [i, lv] in self.levels
+                if not lv.retired and t >= lv.activeFrom
+                    float L = lv.price
+                    int d = lv.d
+                    bool reached = d == 1 ? h >= L - tol : l <= L + tol
+                    bool insideBefore = d == 1 ? prevClose < L - tol : prevClose > L + tol
+                    if lv.armed and reached and insideBefore
+                        lv.k += 1
+                        int sincePrev = na(lv.lastTouch) ? na : t - lv.lastTouch
+                        lv.armed := false
+                        lv.lastTouch := t
+                        if t >= self.evFrom and t < self.evUntil
+                            array.push(events, self.ld_event(i, t, c, atr, tol, sincePrev))
+                    if not lv.armed and not na(lv.lastTouch) and t - lv.lastTouch >= math.max(5, self.step) and d * (L - c) >= .5 * atr
+                        lv.armed := true
+        self.ld_five(t, h, l, c, contract)
+    events
+
+// Outcome label state (research mode only; the census never creates these).
+type Pend
+    int seq
+    string session
+    int t
+    int d
+    float beyond
+    float inside
+    int last
+    int seen
+    string label = ""
+
+// Returns "" while unresolved. Same rules as level_depletion.label_outcome.
+method ld_label_step(Pend p, int t, float h, float l) =>
+    if p.label == "" and t > p.t
+        if t > p.last
+            p.label := "NEITHER"
+        else
+            bool up = p.d == 1 ? h >= p.beyond : l <= p.beyond
+            bool dn = p.d == 1 ? l <= p.inside : h >= p.inside
+            p.label := up and dn ? "SAME_BAR_AMBIGUOUS" : up ? "BREAK" : dn ? "HOLD" : ""
+            p.seen := t
+    p.label
+
+method ld_label_close(Pend p, int step) =>
+    if p.label == ""
+        p.label := p.seen + step > p.last ? "NEITHER" : "CENSORED"
+    p.label
+// ===================================================================== end core
+
+
+string ET = "America/New_York"
+int STEP = timeframe.isminutes and (timeframe.multiplier == 1 or timeframe.multiplier == 5) ? timeframe.multiplier : 0
+string MKT = (syminfo.root == "NQ" or syminfo.root == "MNQ") ? "NQ" : (syminfo.root == "GC" or syminfo.root == "MGC") ? "GC" : "?"
+if STEP == 0
+    runtime.error("LEVEL-DEPLETION runs on 1-minute (frozen definition) or 5-minute (TradingView deep-history variant) charts only")
+if MKT == "?"
+    runtime.error("LEVEL-DEPLETION is defined for NQ/MNQ and GC/MGC continuous futures only")
+int OPENM = MKT == "NQ" ? 570 : 500
+int CLOSEM = MKT == "NQ" ? 960 : 810
+int EVFROM = OPENM + 30
+int EVUNTIL = MKT == "NQ" ? 930 : 780
+float TICK = syminfo.mintick
+// Unadjusted prices whatever the chart's B-ADJ setting; the raw-minus-adjusted offset changes only at a scheduled roll.
+[rO, rH, rL, rC, rV] = request.security(ticker.modify(syminfo.tickerid, backadjustment = backadjustment.off), timeframe.period, [open, high, low, close, volume], lookahead = barmerge.lookahead_off)
+float aC = request.security(ticker.modify(syminfo.tickerid, backadjustment = backadjustment.on), timeframe.period, close, lookahead = barmerge.lookahead_off)
+var int rollId = 0
+var float lastOff = na
+float off = rC - aC
+if not na(lastOff) and not na(off) and math.abs(off - lastOff) > TICK / 2
+    rollId += 1
+lastOff := na(off) ? lastOff : off
+int tMin = hour(time, ET) * 60 + minute(time, ET)
+int d8 = year(time, ET) * 10000 + month(time, ET) * 100 + dayofmonth(time, ET)
+bool protectedDay = MKT == "NQ" ? ((d8 >= 20221101 and d8 <= 20241031) or d8 >= 20260103) : d8 >= 20260701
+var array<int> NONFULL = array.from(
+     20100101, 20100118, 20100215, 20100402, 20100531, 20100705, 20100906, 20101125, 20101126, 20101224, 20110117, 20110221, 20110422, 20110530, 20110704, 20110905, 20111124, 20111125, 20111226, 20120102, 20120116, 20120220, 20120406, 20120528, 20120703, 20120704, 20120903, 20121029, 20121030, 20121122, 20121123, 20121224, 20121225, 20130101, 20130121, 20130218, 20130329, 20130527, 20130703, 20130704,
+     20130902, 20131128, 20131129, 20131224, 20131225, 20140101, 20140120, 20140217, 20140418, 20140526, 20140703, 20140704, 20140901, 20141127, 20141128, 20141224, 20141225, 20150101, 20150119, 20150216, 20150403, 20150525, 20150703, 20150907, 20151126, 20151127, 20151224, 20151225, 20160101, 20160118, 20160215, 20160325, 20160530, 20160704, 20160905, 20161124, 20161125, 20161226, 20170102, 20170116,
+     20170220, 20170414, 20170529, 20170703, 20170704, 20170904, 20171123, 20171124, 20171225, 20180101, 20180115, 20180219, 20180330, 20180528, 20180703, 20180704, 20180903, 20181122, 20181123, 20181205, 20181224, 20181225, 20190101, 20190121, 20190218, 20190419, 20190527, 20190703, 20190704, 20190902, 20191128, 20191129, 20191224, 20191225, 20200101, 20200120, 20200217, 20200410, 20200525, 20200703,
+     20200907, 20201126, 20201127, 20201224, 20201225, 20210101, 20210118, 20210215, 20210402, 20210531, 20210705, 20210906, 20211125, 20211126, 20211224, 20220117, 20220221, 20220415, 20220530, 20220620, 20220704, 20220905, 20221124, 20221125, 20221226, 20230102, 20230116, 20230220, 20230407, 20230529, 20230619, 20230703, 20230704, 20230904, 20231123, 20231124, 20231225, 20240101, 20240115, 20240219,
+     20240329, 20240527, 20240619, 20240703, 20240704, 20240902, 20241128, 20241129, 20241224, 20241225, 20250101, 20250109, 20250120, 20250217, 20250418, 20250526, 20250619, 20250703, 20250704, 20250901, 20251127, 20251128, 20251224, 20251225, 20260101, 20260119, 20260216, 20260403, 20260525, 20260619, 20260703, 20260907, 20261126, 20261127, 20261224, 20261225, 20270101, 20270118, 20270215, 20270326,
+     20270531, 20270618, 20270705, 20270906, 20271125, 20271126, 20271224)
+bool nonFull = array.binary_search(NONFULL, d8) >= 0
+bool inWin = tMin >= OPENM and tMin < CLOSEM
+
+string cond = input.string("NONE", "Condition (only the hypothesis that passed discovery)", options = ["NONE", "H1", "H2", "H3"])
+bool approved = input.bool(false, "Preregistration approved for this sample")
+int fromT = input.time(timestamp("2011-11-21T00:00:00"), "Trade from (ET)")
+int toT = input.time(timestamp("2011-11-21T00:00:00"), "Trade until (ET)")
+if syminfo.root != "NQ"
+    runtime.error("Run on CME_MINI:NQ1! (costs and sizing assume NQ bars with MNQ economics)")
+var Tr tr = ld_new(OPENM, CLOSEM, EVFROM, EVUNTIL, TICK, STEP, 200)
+var float pnl = 0.0
+var float hiPnl = 0.0
+var float floorV = -2000.0
+var float dayStart = 0.0
+var int dayTrades = 0
+var int lastD = na
+var int lastSessRoll = na
+var bool rollSess = false
+var int closedSeen = 0
+var int lockBar = -1
+var string pendId = ""
+var int pendBar = -1
+var float pStop = na
+var int pDir = 0
+var int pQty = 0
+var bool targetSet = false
+f_q(float x, int dir) =>
+    dir > 0 ? math.ceil(x / TICK - 1e-9) * TICK : math.floor(x / TICK + 1e-9) * TICK
+// account bookkeeping from closed trades (MNQ-equivalent: points x $2 x MNQ quantity - $1.22 x quantity)
+if strategy.closedtrades > closedSeen
+    for i = closedSeen to strategy.closedtrades - 1
+        float ep = strategy.closedtrades.entry_price(i)
+        float xp = strategy.closedtrades.exit_price(i)
+        int dd = strategy.closedtrades.size(i) > 0 ? 1 : -1
+        pnl += dd * (xp - ep) * 2 * pQty - 1.22 * pQty
+        lockBar := strategy.closedtrades.exit_bar_index(i)
+    closedSeen := strategy.closedtrades
+array<Ev> evs = array.new<Ev>()
+if protectedDay
+    tr := ld_new(OPENM, CLOSEM, EVFROM, EVUNTIL, TICK, STEP, 200)
+    strategy.cancel_all()
+    strategy.close_all(comment = "PROTECTED")
+else if not nonFull and inWin and not na(rC)
+    if na(lastD) or lastD != d8
+        if not na(lastD)
+            hiPnl := math.max(hiPnl, pnl)
+            floorV := math.min(0.0, hiPnl - 2000.0)
+        rollSess := not na(lastSessRoll) and rollId != lastSessRoll
+        lastSessRoll := rollId
+        dayStart := pnl
+        dayTrades := 0
+        lastD := d8
+    evs := tr.ld_bar(str.tostring(d8), rollId, tMin, rO, rH, rL, rC, rV)
+    // one-bar validity: an order sent at the previous bar's close is cancelled at this close if it did not fill
+    if pendId != "" and bar_index > pendBar
+        if strategy.position_size == 0
+            strategy.cancel(pendId)
+            strategy.cancel("X" + pendId)
+        else if not targetSet
+            float fill = strategy.position_avg_price
+            float risk = math.max(pDir * (fill - pStop), TICK)
+            strategy.exit("X" + pendId, from_entry = pendId, stop = pStop, limit = f_q(fill + pDir * 2 * risk, -pDir), comment_loss = "STOP", comment_profit = "TARGET_2R")
+            targetSet := true
+            dayTrades += 1                                   // a trade counts when it fills, as in the Python engine
+        pendId := strategy.position_size == 0 ? "" : pendId
+    if strategy.position_size != 0 and tMin + STEP == 945
+        strategy.close_all(comment = "FLAT_1545")
+    bool canTrade = approved and cond != "NONE" and time >= fromT and time < toT and not rollSess
+    if canTrade and strategy.position_size == 0 and pendId == "" and bar_index > lockBar and dayTrades < 2 and pnl - dayStart > -500 and tMin + STEP < 945
+        for e in evs
+            bool q = cond == "H1" ? e.k >= 3 : cond == "H2" ? e.speedT == 2 : e.rvolT == 2
+            if not e.confluent and q and pendId == ""
+                int dir = e.side
+                float lim = f_q(e.price + dir * math.max(2 * TICK, .1 * e.atr), dir)
+                float stp = f_q(e.price - dir * .5 * e.atr, -dir)
+                float cap = math.min(250.0, math.min(.005 * (50000 + pnl), math.min(500 + (pnl - dayStart), pnl - floorV - 1)))
+                float per = (dir * (lim - stp) + 3 * TICK) * 2 + 1.22
+                int qty = per > 0 ? math.min(10, int(math.floor(math.max(0, cap) / per))) : 0
+                if dir * (lim - stp) > 0 and qty >= 1 and qty <= int(e.prior5 * .01)
+                    string id = "E" + str.tostring(bar_index)
+                    string cmt = "RTL2|S=" + str.tostring(d8) + "|T=" + str.tostring(tMin) + "|L=" + e.level + "|K=" + str.tostring(e.k) +
+                         "|LIM=" + str.tostring(lim) + "|STP=" + str.tostring(stp) + "|Q=" + str.tostring(qty) + "|C=" + cond + "|E"
+                    strategy.entry(id, dir == 1 ? strategy.long : strategy.short, qty = 1, limit = lim, comment = cmt)
+                    // the planned target protects the fill bar; it is replaced by the actual-fill target at the next close
+                    strategy.exit("X" + id, from_entry = id, stop = stp, limit = f_q(lim + 2 * (lim - stp), -dir), comment_loss = "STOP", comment_profit = "TARGET_2R")
+                    pendId := id
+                    pendBar := bar_index
+                    pStop := stp
+                    pDir := dir
+                    pQty := qty
+                    targetSet := false

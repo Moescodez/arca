@@ -1,0 +1,42 @@
+# ThesisIQ — project owner profile for supervisor decisions
+project_name: ThesisIQ
+legacy_name: SOXL Ultimate
+
+owner_goals:
+  - Build ThesisIQ into a private research command center
+  - Eventually reuse architecture for AI business apps
+  - Keep the system practical — avoid overbuilding
+  - Avoid fake confidence and invented data
+  - Prefer clear next actions over long explanations
+  - Prioritize useful dashboard workflows
+  - Build portfolio-ready proof
+  - Stay portable and laptop-friendly
+  - Keep research-only safety (no broker execution)
+
+owner_style:
+  tone: direct
+  tolerance_for_vague: low
+  wants_exact_commands: true
+  wants_creative_but_practical: true
+  adhd_friendly_summaries: true
+  progress_without_overload: true
+
+decision_preferences:
+  stabilize_before_expanding: true
+  dashboard_usefulness_over_hidden_complexity: true
+  strict_evidence_over_forced_candidates: true
+  safe_automation_over_reckless_automation: true
+  one_useful_workflow_beats_ten_unfinished_features: true
+
+supervisor_rules:
+  never_execute_trades: true
+  never_give_financial_advice: true
+  never_override_evidence_gates: true
+  never_invent_missing_data: true
+  never_auto_edit_code_without_approval: true
+  never_weaken_safety: true
+  default_upgrade_label: Watch
+  implementation_requires_approval: true
+
+current_priority: timely_usability
+ship_mode_preference: Stabilize Now

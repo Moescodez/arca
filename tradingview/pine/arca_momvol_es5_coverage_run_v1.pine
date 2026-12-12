@@ -1,0 +1,212 @@
+//@version=6
+// ARCA MOMVOL ES5 coverage log v1 (MOMVOL-CONTINUATION-v1 step 0, owner-approved 2026-11-18). OUTCOME-BLIND.
+// NOT a trading strategy. A Deep Backtesting vehicle: one 1-contract marker trade per session, closed on the next bar; the entry
+// comment carries the session record, so the exported List of trades is the coverage table (P&L is meaningless; ignore it).
+// Record CS: bars, missing 5-minute slots, first/last bar, zero-volume and malformed bars, roll id, ATR14(5m) at 10:00 and 12:00
+// and its session mean, and signal COUNTS under the proposal's causal rule. No price path after a signal is ever examined.
+// Causal thresholds: |m| and rv top-tercile cut-offs are fixed at each session's first bar from the previous 250 sessions'
+// eligible bars only (>= 200 values); the current session's values join the history only after the session ends.
+strategy("ARCA MOMVOL ES5 coverage log", overlay = true, initial_capital = 1000000, currency = currency.USD, pyramiding = 1000,
+     close_entries_rule = "ANY", default_qty_type = strategy.fixed, default_qty_value = 1,
+     commission_type = strategy.commission.cash_per_contract, commission_value = 0, slippage = 0, backtest_fill_limits_assumption = 1,
+     calc_on_order_fills = false, calc_on_every_tick = false, process_orders_on_close = false, use_bar_magnifier = false, margin_long = 0, margin_short = 0)
+string ET = "America/New_York"
+if not (timeframe.isminutes and timeframe.multiplier == 5)
+    runtime.error("MOMVOL coverage runs on 5-minute charts only")
+if syminfo.root != "ES"
+    runtime.error("MOMVOL coverage is defined for ES continuous futures only")
+float TICK = syminfo.mintick
+int OPENM = 570
+int LASTM = 955
+int ELIG_FROM = 595          // bar starting 09:55 closes 10:00
+int ELIG_TO = 860            // bar starting 14:20 closes 14:25 (entry 14:25, 90-minute exit 15:55)
+int LOOKBACK = 250
+int MINHIST = 200
+int LOCKOUT = 95             // minutes between counted signals (next-bar entry + 18-bar hold); time-only, outcome-blind
+[rO, rH, rL, rC, rV] = request.security(ticker.modify(syminfo.tickerid, backadjustment = backadjustment.off), timeframe.period, [open, high, low, close, volume], lookahead = barmerge.lookahead_off)
+float aC = request.security(ticker.modify(syminfo.tickerid, backadjustment = backadjustment.on), timeframe.period, close, lookahead = barmerge.lookahead_off)
+var int rollId = 0
+var float lastOff = na
+float off = rC - aC
+if not na(lastOff) and not na(off) and math.abs(off - lastOff) > TICK / 2
+    rollId += 1
+lastOff := na(off) ? lastOff : off
+int tMin = hour(time, ET) * 60 + minute(time, ET)
+int d8 = year(time, ET) * 10000 + month(time, ET) * 100 + dayofmonth(time, ET)
+bool protectedDay = (d8 >= 20221101 and d8 <= 20241031) or d8 >= 20260103
+var array<int> NONFULL = array.from(
+     20100101, 20100118, 20100215, 20100402, 20100531, 20100705, 20100906, 20101125, 20101126, 20101224, 20110117, 20110221, 20110422, 20110530, 20110704, 20110905, 20111124, 20111125, 20111226, 20120102, 20120116, 20120220, 20120406, 20120528, 20120703, 20120704, 20120903, 20121029, 20121030, 20121122, 20121123, 20121224, 20121225, 20130101, 20130121, 20130218, 20130329, 20130527, 20130703, 20130704,
+     20130902, 20131128, 20131129, 20131224, 20131225, 20140101, 20140120, 20140217, 20140418, 20140526, 20140703, 20140704, 20140901, 20141127, 20141128, 20141224, 20141225, 20150101, 20150119, 20150216, 20150403, 20150525, 20150703, 20150907, 20151126, 20151127, 20151224, 20151225, 20160101, 20160118, 20160215, 20160325, 20160530, 20160704, 20160905, 20161124, 20161125, 20161226, 20170102, 20170116,
+     20170220, 20170414, 20170529, 20170703, 20170704, 20170904, 20171123, 20171124, 20171225, 20180101, 20180115, 20180219, 20180330, 20180528, 20180703, 20180704, 20180903, 20181122, 20181123, 20181205, 20181224, 20181225, 20190101, 20190121, 20190218, 20190419, 20190527, 20190703, 20190704, 20190902, 20191128, 20191129, 20191224, 20191225, 20200101, 20200120, 20200217, 20200410, 20200525, 20200703,
+     20200907, 20201126, 20201127, 20201224, 20201225, 20210101, 20210118, 20210215, 20210402, 20210531, 20210705, 20210906, 20211125, 20211126, 20211224, 20220117, 20220221, 20220415, 20220530, 20220620, 20220704, 20220905, 20221124, 20221125, 20221226, 20230102, 20230116, 20230220, 20230407, 20230529, 20230619, 20230703, 20230704, 20230904, 20231123, 20231124, 20231225, 20240101, 20240115, 20240219,
+     20240329, 20240527, 20240619, 20240703, 20240704, 20240902, 20241128, 20241129, 20241224, 20241225, 20250101, 20250109, 20250120, 20250217, 20250418, 20250526, 20250619, 20250703, 20250704, 20250901, 20251127, 20251128, 20251224, 20251225, 20260101, 20260119, 20260216, 20260403, 20260525, 20260619, 20260703, 20260907, 20261126, 20261127, 20261224, 20261225, 20270101, 20270118, 20270215, 20270326,
+     20270531, 20270618, 20270705, 20270906, 20271125, 20271126, 20271224)
+bool nonFull = array.binary_search(NONFULL, d8) >= 0
+bool inWin = tMin >= OPENM and tMin <= LASTM
+int fromT = input.time(timestamp("2011-11-21T00:00:00"), "Record from (ET)")
+int toT = input.time(timestamp("2022-10-22T00:00:00"), "Record until (ET)")
+bool inRange = time >= fromT and time < toT
+
+var array<int> seqA = array.from(0)
+var array<string> openIds = array.new<string>()
+f_emit(string rec) =>
+    int n = array.get(seqA, 0) + 1
+    array.set(seqA, 0, n)
+    string id = "R" + str.tostring(n)
+    strategy.entry(id, strategy.long, qty = 1, comment = rec + "|N=" + str.tostring(n) + "|E")
+    id
+for id in openIds
+    strategy.close(id, comment = "X")
+array.clear(openIds)
+
+// ATR14 (Wilder) on unadjusted RTH bars
+var float atr = na
+var float pc = na
+var int nTR = 0
+var float sumTR = 0.0
+// session state
+var int lastD = na
+var bool lastInRange = false
+var bool lastNF = false
+var int sessBars = 0
+var int gaps = 0
+var int firstM = na
+var int prevM = na
+var int zeroV = 0
+var int bad = 0
+var int sRoll = na
+var float a10 = na
+var float a12 = na
+var float aSum = 0.0
+var int aN = 0
+var int sigRaw = 0
+var int sigLock = 0
+var int momRaw = 0
+var int lastSigM = na
+var array<float> cl = array.new_float(78, na)
+var array<float> vo = array.new_float(78, na)
+// causal histories
+var array<float> mHist = array.new_float()
+var array<float> rvHist = array.new_float()
+var array<int> mCnt = array.new_int()
+var array<int> rvCnt = array.new_int()
+var array<float> mDay = array.new_float()
+var array<float> rvDay = array.new_float()
+var float thrM = na
+var float thrV = na
+var array<float> vHist = array.new_float(78 * 20, na)
+var array<int> vPtr = array.new_int(78, 0)
+var array<float> v15Day = array.new_float(78, na)
+
+f_push(array<float> hist, array<int> cnt, array<float> day) =>
+    for x in day
+        array.push(hist, x)
+    array.push(cnt, array.size(day))
+    if array.size(cnt) > LOOKBACK
+        int k = array.shift(cnt)
+        array.copy(array.slice(hist, k, array.size(hist)))
+    else
+        hist
+f_thr(array<float> hist) =>
+    float t = na
+    int n = array.size(hist)
+    if n >= MINHIST
+        array<float> s = array.copy(hist)
+        array.sort(s)
+        t := array.get(s, int(math.floor(2 * n / 3)))
+    t
+
+if not protectedDay and inWin and not na(rC)
+    if na(lastD) or lastD != d8
+        if not na(lastD)
+            if lastInRange
+                int miss = gaps + (na(firstM) ? 78 : int((firstM - OPENM) / 5)) + (na(prevM) ? 0 : int((LASTM - prevM) / 5))
+                string rec = "CS|S=" + str.tostring(lastD) + "|B=" + str.tostring(sessBars) + "|G=" + str.tostring(miss) +
+                     "|F=" + str.tostring(firstM) + "|L=" + str.tostring(prevM) + "|Z=" + str.tostring(zeroV) + "|X=" + str.tostring(bad) +
+                     "|R=" + str.tostring(sRoll) + "|NF=" + (lastNF ? "1" : "0") + "|A10=" + str.tostring(a10, "#.####") +
+                     "|A12=" + str.tostring(a12, "#.####") + "|AM=" + str.tostring(aN > 0 ? aSum / aN : na, "#.####") +
+                     "|SR=" + str.tostring(sigRaw) + "|SL=" + str.tostring(sigLock) + "|SM=" + str.tostring(momRaw) +
+                     "|TM=" + str.tostring(thrM, "#.####") + "|TV=" + str.tostring(thrV, "#.####")
+                array.push(openIds, f_emit(rec))
+            // the finished session's values join the histories only now (strictly before the next session's thresholds)
+            mHist := f_push(mHist, mCnt, mDay)
+            rvHist := f_push(rvHist, rvCnt, rvDay)
+            for s = 0 to 77
+                float v = array.get(v15Day, s)
+                if not na(v)
+                    int p = array.get(vPtr, s)
+                    array.set(vHist, s * 20 + p, v)
+                    array.set(vPtr, s, (p + 1) % 20)
+        array.clear(mDay)
+        array.clear(rvDay)
+        array.fill(v15Day, na)
+        array.fill(cl, na)
+        array.fill(vo, na)
+        thrM := f_thr(mHist)
+        thrV := f_thr(rvHist)
+        lastD := d8
+        lastInRange := inRange
+        lastNF := nonFull
+        sessBars := 0
+        gaps := 0
+        firstM := tMin
+        prevM := na
+        zeroV := 0
+        bad := 0
+        a10 := na
+        a12 := na
+        aSum := 0.0
+        aN := 0
+        sigRaw := 0
+        sigLock := 0
+        momRaw := 0
+        lastSigM := na
+    // bar bookkeeping
+    if not na(prevM) and tMin - prevM > 5
+        gaps += int((tMin - prevM) / 5) - 1
+    prevM := tMin
+    sessBars += 1
+    sRoll := rollId
+    zeroV += rV <= 0 ? 1 : 0
+    bad += (rH < rL or rO > rH or rO < rL or rC > rH or rC < rL or rL <= 0) ? 1 : 0
+    float trv = na(pc) ? rH - rL : math.max(rH - rL, math.abs(rH - pc), math.abs(rL - pc))
+    if nTR < 14
+        sumTR += trv
+        nTR += 1
+        atr := nTR == 14 ? sumTR / 14 : na
+    else
+        atr := (atr * 13 + trv) / 14
+    pc := rC
+    int slot = int((tMin - OPENM) / 5)
+    array.set(cl, slot, rC)
+    array.set(vo, slot, rV)
+    float v15 = slot >= 2 and not na(array.get(vo, slot - 1)) and not na(array.get(vo, slot - 2)) ? rV + array.get(vo, slot - 1) + array.get(vo, slot - 2) : na
+    array.set(v15Day, slot, v15)
+    if tMin == 595
+        a10 := atr
+    if tMin == 715
+        a12 := atr
+    if tMin >= ELIG_FROM and tMin <= ELIG_TO and not na(atr) and atr > 0
+        aSum += atr
+        aN += 1
+        float c15 = slot >= 3 ? array.get(cl, slot - 3) : na
+        float m = na(c15) ? na : (rC - c15) / atr
+        array<float> base = array.new_float()
+        for k = 0 to 19
+            float hv = array.get(vHist, slot * 20 + k)
+            if not na(hv)
+                array.push(base, hv)
+        float med = array.size(base) >= 10 ? array.median(base) : na
+        float rv = na(v15) or na(med) or med <= 0 ? na : v15 / med
+        if not na(m)
+            array.push(mDay, math.abs(m))
+        if not na(rv)
+            array.push(rvDay, rv)
+        bool momSig = not na(m) and not na(thrM) and math.abs(m) >= thrM
+        bool sig = momSig and not na(rv) and not na(thrV) and rv >= thrV
+        momRaw += momSig ? 1 : 0
+        if sig
+            sigRaw += 1
+            if na(lastSigM) or tMin - lastSigM >= LOCKOUT
+                sigLock += 1
+                lastSigM := tMin

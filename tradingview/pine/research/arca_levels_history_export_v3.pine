@@ -1,0 +1,124 @@
+//@version=6
+// ARCA LEVELS HISTORY EXPORT v3: export v2 (ACTIVE and CANDIDATE zones, rejection and touch ages) under the zone rules of
+// "Arca levels v2" / src/research/level_atlas_v2.py: rejections within 0.25 ATR of each other (audit item 13) and a
+// session clock that adds a week's sessions on weekly bars (item 4), so sessions_since_last_touch is in sessions on
+// both timeframes. Run on the chart's own timeframe (4h: 5/5 pivots; 1W: 2/2), on TradingView's long QQQ history,
+// server-side through the connector.
+// It snapshots the ACTIVE and CANDIDATE zones (top >= minTop) on the last bar before the cutoff
+// and plots them on the final bars: row k from the end is zone k. Nothing after the cutoff is exported; later bars
+// only carry the frozen snapshot.
+indicator("Arca levels history export v3", overlay=false)
+cutoff = input.time(timestamp("2022-11-01T00:00:00-04:00"), "Snapshot cutoff (exclusive)")
+L = input.int(5, "Pivot left"), R = input.int(5, "Pivot right")
+STALE  = input.int(120, "Retire after N sessions untouched")
+minTop = input.float(380.0, "Export only zones with top >= (QQQ stayed above 402 in the study window)")
+// Packed zone record: [top, bottom, role(+1 S / -1 R), flipped, rejections, state(0 cand / 1 active / 2 retired), activation yyyymmdd]
+int REC = 9   // + [7] bars since last rejection, [8] sessions since last touch (filled at snapshot)
+// Session clock (item 4): on weekly bars, the number of daily sessions in the week; otherwise 1 per new date.
+int nSessW = array.size(request.security_lower_tf(syminfo.tickerid, timeframe.isweekly ? "1D" : timeframe.period, time))
+int nSess = timeframe.isweekly ? nSessW : (ta.change(time("D")) != 0 ? 1 : 0)
+
+zones(int L, int R, int nS) =>
+    var array<float> z = array.new<float>()
+    var array<int> lastRej = array.new<int>()
+    var array<int> lastTouch = array.new<int>()
+    var int sess = 0
+    sess += nS
+    a = ta.atr(14)
+    n = array.size(z) / REC
+    // 1) breaks and touches on this bar's close
+    if not na(a) and n > 0
+        for k = 0 to n - 1
+            int o = k * REC
+            if array.get(z, o + 5) == 1
+                float top = array.get(z, o), float bot = array.get(z, o + 1), float role = array.get(z, o + 2)
+                if low <= top and high >= bot
+                    array.set(lastTouch, k, sess)
+                bool up = close >= top + 0.25 * a
+                bool dn = close <= bot - 0.25 * a
+                if (role == -1 and up) or (role == 1 and dn)
+                    if array.get(z, o + 3) == 1
+                        array.set(z, o + 5, 2)
+                    else
+                        array.set(z, o + 3, 1)
+                        array.set(z, o + 2, up ? 1 : -1)
+                else if sess - array.get(lastTouch, k) > STALE
+                    array.set(z, o + 5, 2)
+    // 2) pivots confirmed on this bar
+    ph = ta.pivothigh(high, L, R)
+    pl = ta.pivotlow(low, L, R)
+    float aP = a[R]
+    int p = bar_index - R
+    for side = 0 to 1
+        float price = side == 0 ? ph : pl
+        if not na(price) and not na(aP)
+            float role = side == 0 ? -1 : 1
+            float tol = 0.25 * aP
+            int match = -1
+            n2 = array.size(z) / REC
+            if n2 > 0
+                for k = 0 to n2 - 1
+                    int o = k * REC
+                    if match == -1 and array.get(z, o + 5) != 2 and array.get(z, o + 2) == role and array.get(z, o + 3) == 0
+                        if math.max(array.get(z, o), price) - math.min(array.get(z, o + 1), price) <= tol and p - array.get(lastRej, k) >= 5
+                            match := k
+            if match == -1
+                array.push(z, price), array.push(z, price), array.push(z, role), array.push(z, 0), array.push(z, 1), array.push(z, 0), array.push(z, 0), array.push(z, 0), array.push(z, 0)
+                array.push(lastRej, p), array.push(lastTouch, sess)
+            else
+                int o = match * REC
+                array.set(z, o, math.max(array.get(z, o), price))
+                array.set(z, o + 1, math.min(array.get(z, o + 1), price))
+                array.set(z, o + 4, array.get(z, o + 4) + 1)
+                if array.get(z, o + 5) == 0 and array.get(z, o + 4) >= 2
+                    array.set(z, o + 5, 1)
+                    array.set(z, o + 6, year(time, syminfo.timezone) * 10000 + month(time, syminfo.timezone) * 100 + dayofmonth(time, syminfo.timezone))
+                array.set(lastRej, match, p)
+                array.set(lastTouch, match, sess)
+    n3 = array.size(z) / REC
+    if n3 > 0
+        for k = 0 to n3 - 1
+            array.set(z, k * REC + 7, bar_index - array.get(lastRej, k))
+            array.set(z, k * REC + 8, sess - array.get(lastTouch, k))
+    array.copy(z)
+
+zz = zones(L, R, nSess)
+var array<float> snap = array.new<float>()
+float atrNow = ta.atr(14)
+var float atrSnap = na   // ATR14 at the snapshot bar: detector state only, so Python's ATR continues instead of warming up for 14 bars
+if time < cutoff
+    snap := array.new<float>()
+    atrSnap := atrNow
+    n = array.size(zz) / REC
+    if n > 0
+        for k = 0 to n - 1
+            if array.get(zz, k * REC + 5) != 2 and array.get(zz, k * REC) >= minTop
+                for f = 0 to REC - 1
+                    array.push(snap, array.get(zz, k * REC + f))
+int ns = array.size(snap) / REC
+int kk = last_bar_index - bar_index
+bool on = time >= cutoff and kk < ns
+// one plot carries a whole zone as a fixed-width integer string is not possible, so fields are separate plots
+float v0 = na, float v1 = na, float v2 = na, float v3 = na, float v4 = na, float v5 = na, float v6 = na, float v7 = na, float v8 = na
+if on
+    v0 := array.get(snap, kk * REC)
+    v1 := array.get(snap, kk * REC + 1)
+    v2 := array.get(snap, kk * REC + 2)
+    v3 := array.get(snap, kk * REC + 3)
+    v4 := array.get(snap, kk * REC + 4)
+    v5 := array.get(snap, kk * REC + 5)
+    v6 := array.get(snap, kk * REC + 6)
+    v7 := array.get(snap, kk * REC + 7)
+    v8 := array.get(snap, kk * REC + 8)
+plot(v0, "top")
+plot(v1, "bottom")
+plot(v2, "role")
+plot(v3, "flipped")
+plot(v4, "rejections")
+plot(v5, "state")
+plot(v6, "active_yyyymmdd")
+plot(v7, "bars_since_last_rejection")
+plot(v8, "sessions_since_last_touch")
+plot(ns, "zones_in_snapshot")
+plot(nSess, "sessions_this_bar")
+plot(time >= cutoff ? atrSnap : na, "atr14_at_snapshot")

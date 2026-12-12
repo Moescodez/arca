@@ -1,0 +1,278 @@
+//@version=6
+// =====================================================================================================================
+// ID: TLT-MONTHEND-FLOW-v1          Sleeve A (owner's personal account; never prop-firm evidence)          2026-12-08
+// Source rule: reports/research/sleeve_a_pine_2026-12-08/GREEN_BUILD_TLT_MONTHEND.md, section 2 (green-team build).
+// Spec: docs/research/tlt_monthend/SPEC_v1.json. Not registered by this file.
+//
+// CHART (the owner sets these by hand; the script cannot see the dividend setting):
+//   NASDAQ:TLT, 1D, regular session, dividend adjustment ON, standard candles.
+//   The script stops with a runtime error unless the chart is daily (1D) with standard candles.
+//
+// RULE (calendar only; no price input to any decision except the share count):
+//   tdLeft = trading days after the bar's own date up to month-end: weekdays, less the scheduled NYSE holidays computed
+//            below (New Year, Sunday -> Monday, Saturday -> none; MLK; Presidents; Good Friday from Easter (Meeus/Jones/
+//            Butcher computus); Memorial; Juneteenth from 2022; Independence; Labor; Thanksgiving; Christmas, Saturday ->
+//            Friday, Sunday -> Monday; Juneteenth and Independence use the same Saturday/Sunday observance as Christmas).
+//            Unscheduled closures (2012-10-29/30 Sandy, 2018-12-05 Bush, 2025-01-09 Carter) are NOT coded.
+//   C(X)   = close of the month's first bar with tdLeft <= X.
+//   Entry  = strategy.entry at the close of the bar that sets C(N) (process_orders_on_close = true), at most once a month,
+//            qty = floor(fixed dollars / close[1]); fixed share count, no % of equity, no compounding.
+//   Exit   = strategy.close at the close of the bar that sets C(0); fallback: the close of the next month's first bar.
+//            No stop. Results are read in bps (gates v3 G2).
+//
+// LOOK-AHEAD: no request.security / request.* call of any kind, so there is no higher-timeframe call to make
+//   non-repainting (owner requirement 4 is met by having none). No barstate.islast, varip, timenow or negative offsets.
+//   The table reads only closes already printed and changes no trading decision.
+//   backtest_fill_limits_assumption and use_bar_magnifier are inert here: every order is a market order filled at the
+//   bar's close (process_orders_on_close = true); there are no limit or intrabar orders.
+//
+// COSTS: commission $0.005 per share per side (cash_per_contract; Arca equity cost model,
+//   scripts/run_cross_market_pilot.py) + slippage 1 tick ($0.01) per side (assumed). About 3.3 bps round trip at ~$100.
+//   Stress (report only): slippage 2 ticks. Sizing: initial_capital 100000 is bookkeeping only; each trade is a fixed
+//   dollar amount (default $25,000).
+//
+// WINDOWS: Discovery 2010-01-01..2021-12-31 (default). Out-of-Sample 2022-01-01..2026-06-30 trades, and its table
+//   statistics show, only when "oosApproved" is ticked, which needs a separate owner approval. No entry after
+//   2026-06-30 under any inputs (2026-07-01 onward is protected). Dates are in the exchange time zone.
+// N = 3 is frozen. N = 2 and N = 5 are report-only neighbours set by hand; a 2-tick slippage run is report-only.
+//
+// STATUS: exploratory, native TradingView result, cannot support promotion. Carries TradingView's unresolved
+//   look-ahead warning policy (CLAUDE.md). 2010-2018 lies inside the source paper's sample.
+// =====================================================================================================================
+strategy("TLT-MONTHEND-FLOW-v1", shorttitle = "TLT-ME-v1", overlay = true, initial_capital = 100000,
+     default_qty_type = strategy.fixed, commission_type = strategy.commission.cash_per_contract,
+     commission_value = 0.005, slippage = 1, backtest_fill_limits_assumption = 1, use_bar_magnifier = true,
+     process_orders_on_close = true, calc_on_order_fills = false, calc_on_every_tick = false, pyramiding = 0,
+     fill_orders_on_standard_ohlc = true)
+
+// ---- inputs ---------------------------------------------------------------------------------------------------------
+string winSel = input.string("Discovery", "Window", options = ["Discovery", "Out-of-Sample"])
+bool oosApproved = input.bool(false, "oosApproved: Out-of-Sample approved by the owner")
+int N = input.int(3, "N: enter with N trading days left (frozen 3)", minval = 1)
+float dollars = input.float(25000.0, "Fixed dollars per trade", minval = 1.0)
+
+if not timeframe.isdaily or timeframe.multiplier != 1 or not chart.is_standard
+    runtime.error("TLT-MONTHEND-FLOW-v1 needs a 1D chart with standard candles.")
+
+// ---- calendar (integer arithmetic only) -----------------------------------------------------------------------------
+f_idiv(int a, int b) =>
+    math.floor(a / b)
+
+f_dim(int y, int m) =>
+    bool leap = (y % 4 == 0 and y % 100 != 0) or y % 400 == 0
+    m == 2 ? (leap ? 29 : 28) : (m == 4 or m == 6 or m == 9 or m == 11) ? 30 : 31
+
+// Day of week, 0 = Sunday .. 6 = Saturday (Sakamoto).
+f_dow(int y, int m, int d) =>
+    int yy = m < 3 ? y - 1 : y
+    int t = switch m
+        1 => 0
+        2 => 3
+        3 => 2
+        4 => 5
+        5 => 0
+        6 => 3
+        7 => 5
+        8 => 1
+        9 => 4
+        10 => 6
+        11 => 2
+        => 4
+    (yy + f_idiv(yy, 4) - f_idiv(yy, 100) + f_idiv(yy, 400) + t + d) % 7
+
+// Day of month of the n-th weekday wd (0 = Sunday) in month m.
+f_nthWd(int y, int m, int wd, int n) =>
+    1 + (wd - f_dow(y, m, 1) + 7) % 7 + 7 * (n - 1)
+
+// Day of month of the last weekday wd in month m.
+f_lastWd(int y, int m, int wd) =>
+    int last = f_dim(y, m)
+    last - (f_dow(y, m, last) - wd + 7) % 7
+
+// Gregorian Easter Sunday (Meeus/Jones/Butcher); returns [month, day].
+f_easter(int y) =>
+    int ea = y % 19
+    int eb = f_idiv(y, 100)
+    int ec = y % 100
+    int ed = f_idiv(eb, 4)
+    int ee = eb % 4
+    int ef = f_idiv(eb + 8, 25)
+    int eg = f_idiv(eb - ef + 1, 3)
+    int eh = (19 * ea + eb - ed - eg + 15) % 30
+    int ei = f_idiv(ec, 4)
+    int ek = ec % 4
+    int el = (32 + 2 * ee + 2 * ei - eh - ek) % 7
+    int em = f_idiv(ea + 11 * eh + 22 * el, 451)
+    int es = eh + el - 7 * em + 114
+    [f_idiv(es, 31), es % 31 + 1]
+
+f_goodFriday(int y, int m, int d) =>
+    [emo, eday] = f_easter(y)
+    int gm = eday > 2 ? emo : emo - 1
+    int gd = eday > 2 ? eday - 2 : eday + 29
+    m == gm and d == gd
+
+// Fixed-date holiday hm/hd: closed that weekday; Saturday -> Friday before (if satToFri); Sunday -> Monday after.
+f_fixedObs(int y, int m, int d, int hm, int hd, bool satToFri) =>
+    int w = f_dow(y, hm, hd)
+    bool r = false
+    if m == hm
+        if w >= 1 and w <= 5
+            r := d == hd
+        else if w == 6
+            r := satToFri and d == hd - 1
+        else
+            r := d == hd + 1
+    r
+
+f_isHoliday(int y, int m, int d) =>
+    bool h = f_fixedObs(y, m, d, 1, 1, false)
+    h := h or (m == 1 and d == f_nthWd(y, 1, 1, 3))
+    h := h or (m == 2 and d == f_nthWd(y, 2, 1, 3))
+    h := h or f_goodFriday(y, m, d)
+    h := h or (m == 5 and d == f_lastWd(y, 5, 1))
+    h := h or (y >= 2022 and f_fixedObs(y, m, d, 6, 19, true))
+    h := h or f_fixedObs(y, m, d, 7, 4, true)
+    h := h or (m == 9 and d == f_nthWd(y, 9, 1, 1))
+    h := h or (m == 11 and d == f_nthWd(y, 11, 4, 4))
+    h := h or f_fixedObs(y, m, d, 12, 25, true)
+    h
+
+// Scheduled trading days strictly after (y, m, d) up to the month's last day.
+f_tdLeft(int y, int m, int d) =>
+    int dim = f_dim(y, m)
+    int n = 0
+    if d < dim
+        for dd = d + 1 to dim
+            int w = f_dow(y, m, dd)
+            if w >= 1 and w <= 5 and not f_isHoliday(y, m, dd)
+                n += 1
+    n
+
+// ---- bar date, window ------------------------------------------------------------------------------------------------
+int bY = year(time, syminfo.timezone)
+int bM = month(time, syminfo.timezone)
+int bD = dayofmonth(time, syminfo.timezone)
+int ym = bY * 100 + bM
+int d8 = ym * 100 + bD
+int tdLeft = f_tdLeft(bY, bM, bD)
+
+bool isOos = winSel == "Out-of-Sample"
+int winFrom = isOos ? 20220101 : 20100101
+int winTo = isOos ? 20260630 : 20211231
+bool winOpen = not isOos or oosApproved
+bool inWin = winOpen and d8 >= winFrom and d8 <= winTo and d8 <= 20260630
+
+// ---- month state -----------------------------------------------------------------------------------------------------
+var int curYm = 0
+var bool monthFull = false
+var bool seenN = false
+var bool entered = false
+var bool closedOut = false
+var int badMonths = 0
+var int skippedMonths = 0
+var array<float> caps = array.new<float>(8, na)
+bool newMonth = ym != curYm
+if newMonth
+    if curYm != 0 and inWin[1] and tdLeft[1] != 0
+        badMonths += 1
+    monthFull := curYm != 0
+    curYm := ym
+    seenN := false
+    entered := false
+    closedOut := false
+    array.fill(caps, na)
+
+// C(X) captures for X = 0, N, 4, 4+N, 8, 8+N, 12, 12+N (closes already printed).
+array<int> xs = array.from(0, N, 4, 4 + N, 8, 8 + N, 12, 12 + N)
+for i = 0 to 7
+    if tdLeft <= array.get(xs, i) and na(array.get(caps, i))
+        array.set(caps, i, close)
+
+// ---- orders (exit first, then entry) ---------------------------------------------------------------------------------
+bool hasPos = strategy.position_size > 0
+if hasPos and newMonth
+    strategy.close("L", comment = "fallback exit: first bar of next month")
+else if hasPos and tdLeft <= 0
+    strategy.close("L", comment = "exit C(0)")
+
+bool firstN = tdLeft <= N and not seenN
+if tdLeft <= N
+    seenN := true
+if firstN and tdLeft > 0 and inWin and not entered and strategy.position_size == 0 and not na(close[1])
+    int q = math.floor(dollars / close[1])
+    if q >= 1
+        strategy.entry("L", strategy.long, qty = q, comment = "entry C(N)")
+    entered := true
+
+// ---- report-only statistics (selected window only; no effect on orders) ----------------------------------------------
+var array<float> sN = array.new<float>(6, 0.0)
+var array<float> sS = array.new<float>(6, 0.0)
+var array<float> sQ = array.new<float>(6, 0.0)
+if tdLeft <= 0 and not closedOut
+    closedOut := true
+    if inWin
+        float c0 = array.get(caps, 0)
+        float cN = array.get(caps, 1)
+        float c4 = array.get(caps, 2)
+        float c4N = array.get(caps, 3)
+        float c8 = array.get(caps, 4)
+        float c8N = array.get(caps, 5)
+        float c12 = array.get(caps, 6)
+        float c12N = array.get(caps, 7)
+        bool ok = monthFull and not na(c0) and not na(cN) and not na(c4) and not na(c4N) and not na(c8) and not na(c8N) and not na(c12) and not na(c12N)
+        if ok
+            float sig = c0 / cN - 1
+            float tw4 = c4 / c4N - 1
+            float tw8 = c8 / c8N - 1
+            float tw12 = c12 / c12N - 1
+            float twm = (tw4 + tw8 + tw12) / 3
+            array<float> v = array.from(sig, tw4, tw8, tw12, twm, sig - twm)
+            for i = 0 to 5
+                float x = array.get(v, i)
+                array.set(sN, i, array.get(sN, i) + 1)
+                array.set(sS, i, array.get(sS, i) + x)
+                array.set(sQ, i, array.get(sQ, i) + x * x)
+        else
+            skippedMonths += 1
+
+var float dN = 0.0
+var float dS = 0.0
+var float dQ = 0.0
+if inWin and not na(close[1])
+    float r = close / close[1] - 1
+    dN += 1
+    dS += r
+    dQ += r * r
+
+f_stats(float s, float q, float n) =>
+    float m = n > 0 ? s / n : na
+    float sd = n > 1 ? math.sqrt(math.max(q - n * m * m, 0.0) / (n - 1)) : na
+    float t = n > 1 and sd > 0 ? m / (sd / math.sqrt(n)) : na
+    [m, sd, t]
+
+f_row(table tbl, int row, string lbl, float n, float mean, float sdev, float tstat) =>
+    table.cell(tbl, 0, row, lbl, text_size = size.small, text_halign = text.align_left)
+    table.cell(tbl, 1, row, str.tostring(n, "#"), text_size = size.small)
+    table.cell(tbl, 2, row, str.tostring(mean * 10000, "#.0"), text_size = size.small)
+    table.cell(tbl, 3, row, str.tostring(sdev * 10000, "#.0"), text_size = size.small)
+    table.cell(tbl, 4, row, str.tostring(tstat, "#.00"), text_size = size.small)
+
+var table tb = table.new(position.top_right, 5, 12, bgcolor = color.white, border_color = color.gray, border_width = 1)
+string nS = str.tostring(N)
+table.cell(tb, 0, 0, "TLT-MONTHEND-FLOW-v1  " + winSel + (winOpen ? "" : " LOCKED (oosApproved off)"), text_size = size.small, text_halign = text.align_left)
+table.cell(tb, 1, 0, "n", text_size = size.small)
+table.cell(tb, 2, 0, "mean bps", text_size = size.small)
+table.cell(tb, 3, 0, "SD bps", text_size = size.small)
+table.cell(tb, 4, 0, "t", text_size = size.small)
+array<string> labels = array.from("(a) signal C(0)/C(" + nS + ")-1, gross", "(b) twin K=4: C(4)/C(4+" + nS + ")-1", "(b) twin K=8: C(8)/C(8+" + nS + ")-1", "(b) twin K=12: C(12)/C(12+" + nS + ")-1", "(b) twin mean", "(c) paired: signal - twin mean")
+for i = 0 to 5
+    [rm, rsd, rt] = f_stats(array.get(sS, i), array.get(sQ, i), array.get(sN, i))
+    f_row(tb, i + 1, array.get(labels, i), array.get(sN, i), rm, rsd, rt)
+[dm, dsd, dt] = f_stats(dS, dQ, dN)
+f_row(tb, 7, "(d) always-in: " + nS + " x daily mean; SD = daily SD x sqrt(" + nS + "); t of daily mean; n = days", dN, dm * N, dsd * math.sqrt(N), dt)
+table.cell(tb, 0, 8, "months whose last bar has tdLeft != 0 (must be 0)", text_size = size.small, text_halign = text.align_left)
+table.cell(tb, 1, 8, str.tostring(badMonths), text_size = size.small)
+table.cell(tb, 0, 9, "in-window months without full C(X) set (excluded)", text_size = size.small, text_halign = text.align_left)
+table.cell(tb, 1, 9, str.tostring(skippedMonths), text_size = size.small)
+table.cell(tb, 0, 10, "exploratory, native TradingView result, cannot support promotion", text_size = size.small, text_halign = text.align_left)

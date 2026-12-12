@@ -1,0 +1,100 @@
+{
+  "id": "CYBORG-LEADER-v1",
+  "sleeve": "A",
+  "purpose": "Live-assist screen and trade-discipline journal for the owner's personal equity and options account. Not a backtest and not evidence of an edge.",
+  "evidence_label": "RULE_SCREEN_UNTESTED",
+  "owner_approval": "2026-12-05: 'Approve CYBORG plan with Decision 2 updated (drop the $400 cap)'",
+  "owner_rule_changes": ["2026-12-07: interim warm-up ranking INTERIM_20D_WARMUP (screen.interim_warmup), used only while 20 to 63 sessions are stored"],
+  "broker_execution_enabled": false,
+  "universe": {
+    "massive_market": "stocks",
+    "massive_locale": "us",
+    "massive_type": "CS",
+    "adrs_included": false,
+    "extra_banned": ["SOXL", "SOXS", "SMH", "SOXX", "XLK", "XLF", "XLE", "XLV", "XLY", "XLI", "XLP", "XLU", "XLB", "XLC", "XLRE",
+                     "ARKK", "TECL", "TECS", "FNGU", "FNGD", "LABU", "LABD", "UVXY", "VXX", "SVXY", "VIXY", "VIX", "GLD", "SLV",
+                     "TLT", "TMF", "TMV", "RSP", "QQQE", "MDY", "IJH", "IJR", "VTI", "EFA", "EEM", "NVDL", "TSLL", "MSTU", "MSTX"],
+    "store_min_close": 5.0,
+    "store_min_dollar_volume": 25000000.0,
+    "min_tickers_in_grouped_response": 5000
+  },
+  "screen": {
+    "min_close": 10.0,
+    "min_median_dollar_volume_20": 100000000.0,
+    "dollar_volume_window": 20,
+    "sma_fast": 20,
+    "sma_slow": 50,
+    "rising_lookback": 5,
+    "rs_lookback": 63,
+    "atr_window": 20,
+    "top_n": 10,
+    "warmup_sessions": 70,
+    "interim_warmup": {
+      "label": "INTERIM_20D_WARMUP",
+      "min_sessions": 20,
+      "sma_fast": 10,
+      "sma_slow": 20,
+      "rising_lookback": 0,
+      "rs_lookback": 20,
+      "owner": "2026-12-07: 'Go with Option 3: add an interim warm-up ranking mode (e.g., 20-session return percentile + close > 10 DMA > 20 DMA, clearly labelled `INTERIM_20D_WARMUP`) whenever stored sessions are between 20 and 63, automatically switching to the full 63-session / 20–50 DMA rule once 64 sessions are on disk (2027-02-04). Keep all sealed holdout dates untouched.'",
+      "note": "A different rule from the full screen, and equally untested. Used only while the store holds min_sessions to rs_lookback (63) sessions; from 64 the full rule above applies by itself. No rising-average condition: the owner's words name none. The 20-session return and ATR20 need 21 stored sessions, so a store of exactly 20 shows no name. The universe, the liquidity floor, the top 10 and the levels are those of the full rule."
+    }
+  },
+  "earnings": {
+    "form": "8-K",
+    "item": "2.02",
+    "post_earnings_sessions": [1, 15],
+    "expected_rule_days": 364,
+    "expected_tolerance_days": 7,
+    "min_gap_after_last_days": 45,
+    "history_days": 430,
+    "cross_check_disagreement_days": 7,
+    "cache_hours": 20
+  },
+  "options": {
+    "right": "call",
+    "dte_min": 21,
+    "dte_max": 45,
+    "min_delta": 0.45,
+    "max_spread_pct_of_mid": 10.0,
+    "min_open_interest": 100,
+    "min_volume_today": 25,
+    "max_quote_age_minutes": 20,
+    "quote_source": "MANUAL_OBSERVATION",
+    "opening_range_minutes": [5, 15, 30]
+  },
+  "guardrails": {
+    "premium_stop_pct": 40.0,
+    "forced_exit_dte": 7,
+    "enforcement": "The journal refuses an entry without an invalidation level; the premium stop and the exit-by date are computed, never typed. Nothing here places or cancels an order: a breach left open is recorded as a VIOLATION."
+  },
+  "risk": {
+    "premium_cap_usd": null,
+    "r_definition": "R = premium actually paid for the position: average fill price x 100 x contracts, plus fees",
+    "note": "Owner decision 2, 2026-12-05: no premium cap in CYBORG; the owner sizes freely. The Desk's $400 limit (configs/desk_risk_v1.json) is unchanged and does not apply here."
+  },
+  "baseline": {
+    "atr_multiple": 1.5,
+    "atr": "20-session simple mean of the true range as of the session before the entry session, recomputed from the stored bars when the trade is settled (the plan's figure is shown to the owner and is not the trial's unit)",
+    "rule": "Underlying daily closes. Stop = highest of the entry price and every close since entry, through the previous session, minus 1.5 x ATR. A close below the stop exits at the next session's open. Still open at the close of the exit-by date: exits at that close.",
+    "known_limit": "The baseline ignores the option: it has no 40% premium stop. A result in its favour is not a rule the owner can adopt as it stands.",
+    "no_data_grace_sessions": 5,
+    "slippage_bps": 5.0
+  },
+  "data": {
+    "collection_authorization": "CYBORG-LEADER-v1-SCREEN-COLLECTION-AUTH-1",
+    "authorization_instrument": "US-COMMON-STOCKS",
+    "source": "massive",
+    "eod_ready_et": "18:00",
+    "massive_interval_seconds": 12.5,
+    "reference_refresh_days": 7
+  },
+  "calendar": {
+    "source": "NYSE holidays as approved for TF-PAPER-MNQ-C1-v2 (reports/paper/forward/TF-PAPER-MNQ-C1-v2/CALENDAR.json, retrieved 2026-11-10), plus Labor Day 2026-09-07 for the warm-up. January 2028 is covered so that trades entered up to the forward trial's cutoff can settle",
+    "covered_from": "2026-08-03",
+    "covered_to": "2028-01-31",
+    "nyse_full_holidays": ["2026-09-07", "2026-11-26", "2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26",
+                           "2027-05-31", "2027-06-18", "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24", "2028-01-17"],
+    "early_close_13_00_et": ["2026-11-27", "2026-12-24", "2027-11-26"]
+  }
+}

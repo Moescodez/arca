@@ -1,0 +1,32 @@
+# TERMINAL-4 — confluence scoring weights (research-only)
+
+weights:
+  technical_structure: 20
+  risk_plan_quality: 20
+  strategy_match: 15
+  pattern_validity: 15
+  options_quality: 10
+  earnings_catalyst_timing: 10
+  fundamentals: 5
+  source_quality: 5
+
+labels:
+  high_min: 75
+  moderate_min: 55
+  low_min: 35
+
+penalties:
+  missing_options_data: 8
+  stale_price_data: 10
+  no_valid_risk_plan: 25
+  weak_structure: 15
+  invalidated_pattern: 20
+  earnings_too_close: 12
+  poor_liquidity: 15
+  wide_spread: 10
+  insufficient_backtest_sample: 10
+  conflicting_trend: 12
+  weak_fundamentals: 8
+  evidence_gate_block: 40
+
+research_only: true

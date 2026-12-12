@@ -1,0 +1,39 @@
+{
+  "schema": "tradeify_select_rules_v1",
+  "retrieved": "2026-11-10",
+  "retrieved_by": "Claude Code via the built-in browser, read-only, public help-center pages; no login, no API",
+  "applies_to": "Select accounts purchased on or after 2026-09-01 (post-dashboard-launch 50K target). Older purchases differ where noted.",
+  "units": "money in integer US cents; contracts in MNQ/MES micros",
+  "sources": {
+    "select_evaluation": {"url": "https://help.tradeify.co/en/articles/12853921-select-evaluation-accounts", "page_said": "Updated this week"},
+    "select_300k": {"url": "https://help.tradeify.co/en/articles/17845238-300k-select-account-permanent-plan", "page_said": "Updated over a week ago", "version": "V2"},
+    "payout_policies": {"url": "https://help.tradeify.co/en/articles/12853966-select-flex-and-select-daily-payout-policies", "page_said": "Updated this week"},
+    "pricing": {"url": "https://help.tradeify.co/en/articles/14369021-tradeify-pricing-reference", "page_said": "Updated this week"},
+    "daily_loss_limit": {"url": "https://help.tradeify.co/en/articles/10468321-rules-daily-loss-limit", "page_said": "Updated over 3 weeks ago"}
+  },
+  "conflicts": [
+    "300K: its own page lists a $4,000 daily loss limit on the evaluation and on Select Flex, while the general Select pages say Select evaluations and Select Flex have no DLL. The 300K-specific page is used for 300K.",
+    "50K evaluation target is $3,000 for new purchases; accounts bought before the new dashboard keep $2,500.",
+    "DLL is a soft breach (pause until the next session); the help center warns losses may exceed it before protection triggers. Modelled as liquidation at the limit, which is optimistic."
+  ],
+  "common": {
+    "commission_cents_round_turn": {"MNQ": 182, "MES": 182, "NQ": 576, "ES": 576},
+    "profit_split_trader_percent": 90,
+    "min_payout_cents": 25000,
+    "drawdown": "End of day: the floor trails the highest end-of-day balance by the maximum drawdown and is enforced in real time on net liquidation value; touching it fails the account",
+    "lock": "Funded only: once the end-of-day balance reaches the lock trigger, the floor is fixed at start + $100. A Flex payout before that locks it immediately",
+    "consistency": "Evaluation only: no single day above the stated percent of total profit; minimum 3 trading days at 40%",
+    "funded_scaling": "Contract limit from end-of-day profit, effective the next day, cumulative"
+  },
+  "profiles": {
+    "SELECT_50K_EVAL":  {"kind": "evaluation", "size": "50K", "start_cents": 5000000, "profit_target_cents": 300000, "max_drawdown_cents": 200000, "dll_cents": null, "consistency_percent": 40, "max_micros": 40, "price_cents": 16500, "reset_cents": 10900},
+    "SELECT_100K_EVAL": {"kind": "evaluation", "size": "100K", "start_cents": 10000000, "profit_target_cents": 600000, "max_drawdown_cents": 300000, "dll_cents": null, "consistency_percent": 40, "max_micros": 80, "price_cents": 26500, "reset_cents": 16900},
+    "SELECT_300K_EVAL": {"kind": "evaluation", "size": "300K", "start_cents": 30000000, "profit_target_cents": 1400000, "max_drawdown_cents": 800000, "dll_cents": 400000, "consistency_percent": 40, "max_micros": 160, "price_cents": 57000, "reset_cents": null},
+    "SELECT_50K_FLEX":  {"kind": "funded", "policy": "FLEX", "size": "50K", "start_cents": 5000000, "max_drawdown_cents": 200000, "dll_cents": null, "lock_trigger_cents": 5210000, "scaling": [[0, 20], [150000, 30], [200000, 40]], "winning_day_cents": 15000, "payout_every_winning_days": 5, "payout_percent_of_profit": 50, "payout_cap_cents": 250000},
+    "SELECT_50K_DAILY": {"kind": "funded", "policy": "DAILY", "size": "50K", "start_cents": 5000000, "max_drawdown_cents": 200000, "dll_cents": 100000, "lock_trigger_cents": 5210000, "scaling": [[0, 20], [150000, 30], [200000, 40]], "buffer_cents": 210000, "payout_multiple_of_cycle_profit": 2, "payout_cap_cents": 125000},
+    "SELECT_100K_FLEX": {"kind": "funded", "policy": "FLEX", "size": "100K", "start_cents": 10000000, "max_drawdown_cents": 300000, "dll_cents": null, "lock_trigger_cents": 10310000, "scaling": [[0, 30], [150000, 40], [200000, 50], [300000, 80]], "winning_day_cents": 20000, "payout_every_winning_days": 5, "payout_percent_of_profit": 50, "payout_cap_cents": 350000},
+    "SELECT_100K_DAILY": {"kind": "funded", "policy": "DAILY", "size": "100K", "start_cents": 10000000, "max_drawdown_cents": 250000, "dll_cents": 125000, "lock_trigger_cents": 10260000, "scaling": [[0, 30], [150000, 40], [200000, 50], [300000, 80]], "buffer_cents": 260000, "payout_multiple_of_cycle_profit": 2, "payout_cap_cents": 175000},
+    "SELECT_300K_FLEX": {"kind": "funded", "policy": "FLEX", "size": "300K", "start_cents": 30000000, "max_drawdown_cents": 800000, "dll_cents": 400000, "lock_trigger_cents": 30810000, "scaling": [[0, 30], [150000, 40], [300000, 60], [500000, 100], [700000, 160]], "winning_day_cents": 75000, "payout_every_winning_days": 5, "payout_percent_of_profit": 50, "payout_cap_cents": 1000000},
+    "SELECT_300K_DAILY": {"kind": "funded", "policy": "DAILY", "size": "300K", "start_cents": 30000000, "max_drawdown_cents": 600000, "dll_cents": 300000, "lock_trigger_cents": 30610000, "scaling": [[0, 30], [150000, 40], [300000, 60], [500000, 100], [700000, 160]], "buffer_cents": 610000, "payout_cap_cents": 400000, "new_profit_percent": 50}
+  }
+}

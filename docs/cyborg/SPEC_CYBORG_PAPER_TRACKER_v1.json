@@ -1,0 +1,181 @@
+{
+ "id": "CYBORG-PAPER-TRACKER-v1",
+ "version": 1,
+ "sleeve": "A",
+ "frozen_on": "2026-12-07",
+ "trial_count": 1,
+ "kind": "Forward paper trial. Discovery-level: a result cannot be promoted, sized or traded. Broker execution is off.",
+ "question": "Do the clear Top-10 names of the CYBORG-LEADER-v1 interim-rule list, bought on a break of the prior-day high, earn a positive mean R after costs, and more than the same rule earns on the other liquid uptrend names of the same lists?",
+ "owner_approval": {
+  "record": "CYBORG-LEADER-v1-OWNER-DECISIONS-2026-12-07-PAPER-WEEK",
+  "registration": "Registration: Register the auto-paper tracker as 1 Sleeve A forward paper trial (target sample: first 100 clear-name entries, with an interim Friday 2026-12-11 weekly scorecard). Waive the red-team spec review so we don't miss today's 18:00 ET freeze cutoff.",
+  "rules": "Tracker rules: Approved exactly as written in your table (with the ongoing 100-clear-entry sample plus this Friday's interim scorecard).",
+  "table": {
+   "Candidates": "All 10 names on each day's list, 12-07 to 12-11. Clear names are the headline group; warning names are tracked for comparison only",
+   "Entry": "On the list's own session only: long if the high goes above the prior high. Fill at the prior high, or at the open if it opens above. 5 bps slippage a side, also reported at 10",
+   "Invalidation": "Prior low. Fill there, or at the open if it gaps below",
+   "R": "Entry minus prior low, floored at 0.25 × ATR20. Results are also given in %",
+   "Both levels hit on the entry day": "A daily bar cannot say which came first, so it counts as a full −1R loss and is flagged",
+   "Trail": "The journal's existing baseline: highest close since entry minus 1.5 × ATR20; a close below it exits at the next open",
+   "Time exit": "Friday 12-11 close",
+   "Repeats": "One open trade per ticker",
+   "Benchmarks": "The same rule on every other liquid uptrend name that day (about 300), and plain open-to-Friday-close on the Top 10"
+  },
+  "data_use_record": "CYBORG-LEADER-v1-PAPER-USE-GRANT-1",
+  "data_use": "Data use: \"The paper tracker may read the CYBORG bars from 2026-12-07 to score the watchlist.\""
+ },
+ "red_team": "Waived by the owner for this spec (2026-12-07), to meet the 18:00 ET cutoff. No independent review was made.",
+ "rule": {
+  "id": "CYBORG-PAPER-TRACKER-v1",
+  "sleeve": "A",
+  "what_it_is": "A forward paper trial. Each session's CYBORG-LEADER-v1 Top-10 list is recorded before that session's daily bar exists, then scored on the stored daily bars with one fixed breakout rule. No order is placed. A paper result is development-level at most and cannot promote anything.",
+  "owner_approval": "2026-12-07: 'Register the auto-paper tracker as 1 Sleeve A forward paper trial (target sample: first 100 clear-name entries, with an interim Friday 2026-12-11 weekly scorecard).' and 'Tracker rules: Approved exactly as written in your table (with the ongoing 100-clear-entry sample plus this Friday's interim scorecard).'",
+  "screen": {
+   "id": "CYBORG-LEADER-v1",
+   "rules_sha256": "fa8b8928aa2c687b1a194338ebd9353b38fe6087633b5ae7e89f5b1f76d8c60d",
+   "ranking_mode": "INTERIM_20D_WARMUP",
+   "top_n": 10,
+   "note": "The trial judges the lists ranked by the interim warm-up rule under this rule-set hash. A list ranked by any other rule or rule set (the full 63-session rule ranks from the list for 2027-02-04) is tracked and shown apart, and is never in the sample."
+  },
+  "lists": {
+   "first_session": "2026-12-07",
+   "last_session": "2027-02-03",
+   "candidates": "All names shown on the session's list (the Top 10). Clear names are the headline group: the list's earnings note starts 'no warning inside'. Every other name is a warning name, tracked for comparison only.",
+   "one_list_per_session": "The first list recorded for a session is the one that counts. A later run never replaces it."
+  },
+  "timely": {
+   "rule": "A list counts only if it was recorded in the tracker ledger while the store held no bar for its session, and before the time below on that session, when the session's bars become final. Whether it was recorded before the 09:30 open is recorded and shown as a split.",
+   "eod_ready_et": "18:00"
+  },
+  "entry": {
+   "session": "The list's own session only.",
+   "trigger": "The session's high is above the prior-day high on the list.",
+   "fill": "The prior-day high, or the open if the open is above it."
+  },
+  "invalidation": {
+   "level": "The prior-day low on the list.",
+   "fill": "The prior-day low, or the open if the open is below it.",
+   "entry_day": "If the entry session's low is at or below the prior-day low, a daily bar cannot say which level came first: the trade is a full loss, R = the lower of -1 and the priced result, and it is flagged BOTH_LEVELS_ENTRY_DAY."
+  },
+  "risk_unit": {
+   "definition": "Entry fill before slippage minus the prior-day low, floored at floor_atr_fraction x ATR20 on the list (the screen's 20-session ATR as of the session before the entry).",
+   "floor_atr_fraction": 0.25,
+   "also_reported": "Every result is also given in percent of the entry fill."
+  },
+  "trail": {
+   "atr_multiple": 1.5,
+   "rule": "Stop = highest of the entry fill and every close since entry, through the previous session, minus atr_multiple x ATR20 on the list. A close below the stop exits at the next session's open."
+  },
+  "time_exit": "The close of the last session of the entry's calendar week (Friday 2026-12-11 for the first week).",
+  "order_on_a_later_session": "A trail exit pending from the previous close fills at the open. Otherwise a low at or below the prior-day low fills at that level or the open if lower. Otherwise the week's last session exits at its close. Otherwise the close is compared with the trail.",
+  "repeats": "One open trade per ticker in each book: a name that is still in a trade, or whose trade ends on that session, is skipped.",
+  "costs": {
+   "slippage_bps": 5.0,
+   "slippage_bps_stress": 10.0,
+   "note": "Per side, on the entry and on the exit. No commission is modelled."
+  },
+  "benchmarks": {
+   "pool": "The same entry, invalidation, trail, time exit and repeat rule on every other liquid uptrend name of the same list (the screen's uptrend names below the Top 10), as one separate book. It is the whole population a random draw would sample from. It is not split by clear and warning: earnings tags are read for the Top 10 only.",
+   "plain": "Each Top-10 name bought at the session's open and sold at the close of the week's last session, with the same slippage. It is the direction-only baseline."
+  },
+  "sample": {
+   "primary_group": "clear",
+   "primary_entries": 100,
+   "order": "By session, then by rank on the list.",
+   "min_usable": 60,
+   "min_entry_weeks": 6,
+   "min_coverage": 0.9,
+   "alpha_one_sided": 0.1,
+   "draws": 10000,
+   "seed": 20261207,
+   "evaluation_deadline": "2027-02-12"
+  },
+  "sensitivity_report_only": {
+   "trail_atr_multiple": [
+    0.75,
+    3.0
+   ],
+   "risk_unit_floor_atr_fraction": [
+    0.125,
+    0.5
+   ],
+   "note": "Half and double the two frozen values, on the same lists, shown only with the final evaluation. The verdict uses only the frozen setting. A neighbour never replaces it, and choosing one afterwards is a new, counted trial."
+  },
+  "sleeve_a_max_positions": 10,
+  "broker_execution_enabled": false
+ },
+ "pinned": {
+  "configs/cyborg_paper_tracker_v1.json": "581795ca03b67f557161a523b205c9796f4d998702505da345436689c0b1d6e5",
+  "src/cyborg/paper_tracker.py": "470e1efea8ad6fe02eedd1247747e62b950401a2da20cc3181d62ec73fe4814c"
+ },
+ "recorded_not_pinned": {
+  "configs/cyborg_leader_v1.json": "fa8b8928aa2c687b1a194338ebd9353b38fe6087633b5ae7e89f5b1f76d8c60d",
+  "src/cyborg/screen.py": "2c1b2153e3bee3c2fb8a2d12e227917f3641393fd28a14dd71a86b38dc3de99a",
+  "src/cyborg/paper_ledger.py": "a4fd44045aa10fad7a9df4b26da75e51c8fa6b0a1a7bc7737964effd7f6b66f4",
+  "src/cyborg/rules.py": "2f8a4430c2284c5da76374e1f372f55c01869717443440f51c506e9b4248e71d",
+  "docs/research/proposals/CYBORG_PAPER_TRACKER_v1.yaml": "5c2cec9e97db458ba39a1b15f80e48266ae5fe09f36186780b7c7c249d8b90d9",
+  "docs/cyborg/CYBORG_PAPER_TRACKER_v1.check.json": "b86bb8a8124a29dda2327bb99024d7f5492a4821badab7eee20f36a605ce6937"
+ },
+ "decision_rule": {
+  "sample": "Entries (breakouts) on clear names from lists that are timely and ranked by the registered rule, ordered by session then rank; the first 100. If the list for 2027-02-03 passes with fewer, the sample is what exists.",
+  "when": "Once, when every sample trade is closed: after the 100th entry's week, or after the last list's week. Before that the label is RUNNING_INTERIM_DESCRIPTIVE_NO_VERDICT and every table is descriptive.",
+  "statistic": "Mean R of the closed sample trades at 5 bps slippage a side.",
+  "tests": "One-sided, alpha 0.10, 10,000 sign flips of whole entry weeks (seed in the rule). (1) the mean R is above zero; (2) the mean over entry weeks of (sample mean R minus pool mean R that week) is above zero.",
+  "labels": {
+   "PAPER_SUPPORTED_DEVELOPMENT_ONLY": "both tests pass",
+   "RULE_POSITIVE_RANK_NOT_SHOWN": "test 1 passes, test 2 does not",
+   "NOT_SUPPORTED": "test 1 fails or the mean is not positive",
+   "INSUFFICIENT_SAMPLE": "fewer than 60 closed sample trades or fewer than 6 entry weeks",
+   "INTEGRITY_LIMITED": "closed / (closed + clear names the tracker could not score) below 0.90"
+  },
+  "reported_beside": "Win rate, breakout rate, mean R at 10 bps, the per-trade Sharpe at 5 and 10 bps (cost-fragile when doubling the slippage cuts it by more than 30%), the groups the owner asked for (rank 1-5 against 6-10, POST_EARNINGS against not, clear against warning), the plain open-to-week-close hold, the most positions open at once against the Sleeve A limit of 10, and the report-only neighbours.",
+  "not_permitted": "No result here changes the screen, the list or any rule. A change to the tracker rule is a new version and a new counted trial. The weekly tables are not a reason to stop, extend or re-cut the sample."
+ },
+ "first_list": {
+  "for_session": "2026-12-07",
+  "file": "reports/cyborg/leader_v1/watchlist_2026-12-07.json",
+  "sha256": "231f624f7253e673a7616b681bf129f1c0c228fcaae9b28deab1689b55be6f76",
+  "generated_utc": "2026-12-07T06:07:15.571504+00:00",
+  "as_of_session": "2026-12-04",
+  "note": "Written by the 06:07Z morning run, before Monday's open. The tracker rules were tabled at 06:27Z and approved by the owner at 17:02Z, during Monday's session. The registration is made before any 2026-12-07 bar is in the store. Claude looked at no 2026-12-07 price before the freeze."
+ },
+ "data": {
+  "bars": "Massive grouped daily bars, US common stocks, data/cyborg/leader_v1 (private, gitignored)",
+  "authorization": "CYBORG-LEADER-v1-SCREEN-COLLECTION-AUTH-1",
+  "grant": "CYBORG-LEADER-v1-PAPER-USE-GRANT-1",
+  "scored_from": "2026-12-07",
+  "protected_windows": "Every session is in protected 2026-H2 or later and is forward data collected under the owner's authorization. No sealed holdout date is read: the store starts 2026-11-02 and the tracker scores from 2026-12-07. The store's exposure of the index, gold and context families is on record (CYBORG-LEADER-v1-2026H2-DAILY-EXPOSURE-1).",
+  "licence": "Massive: private research use, on the owner's statement of 2026-11-02. Bars and results stay private."
+ },
+ "gates": {
+  "G1_precedent": "No direct precedent in the registry (check file). Related closed studies are negative: the five-year daily pattern study (-0.038R on 552 trades), H1-H6 daily trend and pullback, sector relative strength (docs/research/DEAD_ENDS.md). The owner was told before approving. This is a forward measurement of one fixed rule, not a search.",
+  "G2_risk_unit": "R = entry fill minus the prior-day low, floored at 0.25 x ATR20. Deviation from the gate's wording: the floor uses the screen's 20-session ATR, not a 14-session one. Synthetic check on the frozen code: tests/test_cyborg_paper_tracker.py (SD of R below 5 on a made-up market). Results are also in percent.",
+  "G3_power": {
+   "n": 100,
+   "alpha_one_sided": 0.1,
+   "power": 0.8,
+   "assumed_sd_r": 1.3,
+   "assumed_design_effect_from_shared_weeks": 2.25,
+   "detectable_mean_r_if_trades_were_independent": 0.276,
+   "detectable_mean_r_with_shared_weeks": 0.414,
+   "at_the_floor_of_60": 0.535,
+   "reading": "The sample can show only a large edge, roughly 0.3R to 0.4R a trade. A smaller true edge will most likely come out NOT_SUPPORTED. The assumptions are not measured: no bar was opened to set them."
+  },
+  "proposal_check": {
+   "verdict": "NEEDS_WORK",
+   "flags": [
+    "Expected validation sample 0 < 100."
+   ],
+   "exception": "No validation leg. The owner approved one forward sample of 100 entries; the best label is development-level and an independent trial would be needed before any further claim."
+  }
+ },
+ "limits": [
+  "Daily bars cannot order the high and the low inside a session: an entry session that touches both levels is a full loss.",
+  "Fills at the prior high and prior low are assumed, with 5 bps a side. Opening gaps fill at the open. No commission.",
+  "The clear and warning groups depend on the SEC and Finnhub reads of each morning run; an unread filing is a warning name.",
+  "A day without a morning run before 18:00 ET has no list and is simply missing from the sample.",
+  "All trades of a week share that week's market move; the test flips whole weeks for that reason, and about 8 weeks is a small number of them.",
+  "The interim ranking rule is itself untested and is replaced by the full rule on 2027-02-04. A result here says nothing about the full rule.",
+  "Stock breakouts, not options: this says nothing about the owner's 21-45 DTE calls."
+ ]
+}

@@ -1,0 +1,49 @@
+//@version=6
+// ARCA HISTORY PROBE v1: a coverage check, not research (owner-approved 2026-11-17). No signal, no strategy logic.
+// It answers three questions for one symbol and timeframe:
+//   1. How far back the data goes in Deep Backtesting.
+//   2. Whether bars are missing month by month.
+//   3. On how many bars Pine's request.footprint() returns data.
+// Method: on the first bar of each calendar month it opens a 1-contract marker trade and closes it on the next bar.
+// The entry comment carries the previous month's bar count and footprint coverage. Read the List of trades: the first
+// trade is the first month with data. P&L is meaningless; ignore it.
+// Protected windows (src/data_acquisition/protected.py) get no marker trades; there is no override:
+//   - index: 2022-11-01..2024-10-31 and from 2026-01-05;
+//   - gold: from 2026-07-01.
+// Footprint: TradingView classifies buy/sell volume itself (default calculation). That is PROXY delta, not exchange
+// aggressor flags. This probe only measures whether the data exists.
+strategy("ARCA history probe v1", overlay=true, initial_capital=50000, currency=currency.USD, pyramiding=0,
+     default_qty_type=strategy.fixed, default_qty_value=1, commission_type=strategy.commission.cash_per_contract,
+     commission_value=0, slippage=0, backtest_fill_limits_assumption=1, calc_on_order_fills=false,
+     calc_on_every_tick=false, process_orders_on_close=false, use_bar_magnifier=false, margin_long=0, margin_short=0)
+
+family = input.string("auto", "Protected-window family", options=["auto", "index", "gold"])
+fpRowTicks = input.int(100, "Footprint ticks per row", minval=1)
+
+string ET = "America/New_York"
+string fam = family != "auto" ? family : (syminfo.root == "MNQ" or syminfo.root == "NQ" or syminfo.root == "ES" or syminfo.root == "MES") ? "index" : "gold"
+int d8 = year(time, ET) * 10000 + month(time, ET) * 100 + dayofmonth(time, ET)
+bool protectedDay = fam == "index" ? ((d8 >= 20221101 and d8 <= 20241031) or d8 >= 20260105) : d8 >= 20260701
+
+fp = request.footprint(fpRowTicks, 70)
+bool hasFp = not na(fp)
+
+int ym = year(time, ET) * 100 + month(time, ET)
+bool newMonth = ta.change(ym) != 0 or bar_index == 0
+var int barsPrev = 0
+var int fpPrev = 0
+var int barsCur = 0
+var int fpCur = 0
+if newMonth and bar_index > 0
+    barsPrev := barsCur
+    fpPrev := fpCur
+    barsCur := 0
+    fpCur := 0
+barsCur += 1
+fpCur += hasFp ? 1 : 0
+
+if strategy.position_size != 0
+    strategy.close_all(comment="COV_EXIT")
+if newMonth and not protectedDay
+    strategy.entry("COV", strategy.long, comment="COV|m=" + str.tostring(ym) + "|prevBars=" + str.tostring(barsPrev) + "|prevFp=" + str.tostring(fpPrev) + "|tf=" + timeframe.period + "|sym=" + syminfo.tickerid)
+

@@ -1,0 +1,9 @@
+{
+  "config_version": "thesisiq_forecast_config_v1",
+  "reference_basis": "last_final_close",
+  "forecast_method": "v2.1",
+  "approved": "Owner, 2026-11-20, ARCA OPERATIONAL ACTIVATION DECISION: 'Approve ThesisIQ A1, A2 and A3: Activate last-final-close forecasting using the new versioned configuration.'",
+  "activated_at": "2026-11-20",
+  "effect": "Each daily weekly-range forecast is built on the scorer's last final close (src/learning/journal_scoring.py); the live quote is logged as live_quote_at_logging and not used. Earlier rows are never rewritten.",
+  "rollback": "delete this file: forecasts revert to method v2 (live-quote reference)"
+}

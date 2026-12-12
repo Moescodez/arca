@@ -1,0 +1,381 @@
+//@version=6
+strategy("TF HTF Discovery v1 repair6 callback-free", overlay=true, initial_capital=50000, currency=currency.USD, pyramiding=0, commission_type=strategy.commission.cash_per_contract, commission_value=0.61, slippage=1, backtest_fill_limits_assumption=1, calc_on_order_fills=false, calc_on_every_tick=false, process_orders_on_close=false, use_bar_magnifier=true, margin_long=0, margin_short=0)
+// Technical version of TF-MNQ-HTF-DISCOVERY-01 repair5: same signals, no order-fill recalculation.
+// Brackets go in with the entry, then the target resets from the actual fill at the next bar close.
+// Research only; no alerts or broker calls.
+// Disabled by default: native coverage and source readback must precede outcomes.
+execute = input.bool(false, "Execute registered study")
+family = input.string("OR_RETEST", "Registered family", options=["OR_RETEST", "TREND_PULLBACK", "STRUCTURE_RECLAIM"])
+exitRule = input.string("2R", "Registered exit", options=["2R", "3R", "STRUCTURE_TRAIL"])
+string TZ = "America/New_York"
+float TICK = 0.25
+float POINT = syminfo.root == "MES" ? 5.0 : 2.0
+var array<int> admittedDates = array.from(20250317, 20250318, 20250319, 20250320, 20250321, 20250324, 20250325, 20250326, 20250327, 20250328, 20250331, 20250401, 20250402, 20250403, 20250404, 20250407, 20250408, 20250409, 20250410, 20250411, 20250414, 20250415, 20250416, 20250417, 20250421, 20250422, 20250423, 20250424, 20250425, 20250428, 20250429, 20250430, 20250501, 20250502, 20250505, 20250506, 20250507, 20250508, 20250509, 20250512, 20250513, 20250514, 20250515, 20250516, 20250519, 20250520, 20250521, 20250522, 20250523, 20250527, 20250528, 20250529, 20250530, 20250602, 20250603, 20250604, 20250605, 20250606, 20250609, 20250610, 20250611, 20250612, 20250613, 20250616, 20250617, 20250618, 20250620, 20250623, 20250624, 20250625, 20250626, 20250627, 20250630, 20250701, 20250702, 20250707, 20250708, 20250709, 20250710, 20250711, 20250714, 20250715, 20250716, 20250717, 20250718, 20250721, 20250722, 20250723, 20250724, 20250725, 20250728, 20250729, 20250730, 20250731, 20250801, 20250804, 20250805, 20250806, 20250807, 20250808, 20250811, 20250812, 20250813, 20250814, 20250815, 20250818, 20250819, 20250820, 20250821, 20250822, 20250825, 20250826, 20250827, 20250828, 20250829, 20250902, 20250903, 20250904, 20250905, 20250908, 20250909, 20250910, 20250911, 20250912, 20250915, 20250916, 20250917, 20250918, 20250919, 20250922, 20250923, 20250924, 20250925, 20250926, 20250929, 20250930, 20251001, 20251002, 20251003, 20251006, 20251007, 20251008, 20251009, 20251010, 20251013, 20251014, 20251015, 20251016, 20251017, 20251020, 20251021, 20251022, 20251023, 20251024, 20251027, 20251028, 20251029, 20251030, 20251031, 20251103, 20251104, 20251105, 20251106, 20251107, 20251110, 20251111, 20251112, 20251113, 20251114, 20251117, 20251118, 20251119, 20251120, 20251121, 20251124, 20251125, 20251126, 20251201, 20251202, 20251203, 20251204, 20251205, 20251208, 20251209, 20251210, 20251211, 20251212, 20251215, 20251216, 20251217, 20251218, 20251219, 20251222, 20251223, 20251226, 20251229, 20251230, 20251231, 20260102)
+var array<int> evaluationDates = array.from(20250414, 20250415, 20250416, 20250417, 20250421, 20250422, 20250423, 20250424, 20250425, 20250428, 20250429, 20250430, 20250501, 20250502, 20250505, 20250506, 20250507, 20250508, 20250509, 20250512, 20250513, 20250514, 20250515, 20250516, 20250519, 20250520, 20250521, 20250522, 20250523, 20250527, 20250528, 20250529, 20250530, 20250602, 20250603, 20250604, 20250605, 20250606, 20250609, 20250610, 20250611, 20250612, 20250613, 20250616, 20250617, 20250618, 20250620, 20250623, 20250624, 20250625, 20250626, 20250627, 20250630, 20250701, 20250702, 20250707, 20250708, 20250709, 20250710, 20250711, 20250714, 20250715, 20250716, 20250717, 20250718, 20250721, 20250722, 20250723, 20250724, 20250725, 20250728, 20250729, 20250730, 20250731, 20250801, 20250804, 20250805, 20250806, 20250807, 20250808, 20250811, 20250812, 20250813, 20250814, 20250815, 20250818, 20250819, 20250820, 20250821, 20250822, 20250825, 20250826, 20250827, 20250828, 20250829, 20250902, 20250903, 20250904, 20250905, 20250908, 20250909, 20250910, 20250911, 20250912, 20250915, 20250916, 20250917, 20250918, 20250919, 20250922, 20250923, 20250924, 20250925, 20250926, 20250929, 20250930, 20251001, 20251002, 20251003, 20251006, 20251007, 20251008, 20251009, 20251010, 20251013, 20251014, 20251015, 20251016, 20251017, 20251020, 20251021, 20251022, 20251023, 20251024, 20251027, 20251028, 20251029, 20251030, 20251031, 20251103, 20251104, 20251105, 20251106, 20251107, 20251110, 20251111, 20251112, 20251113, 20251114, 20251117, 20251118, 20251119, 20251120, 20251121, 20251124, 20251125, 20251126, 20251201, 20251202, 20251203, 20251204, 20251205, 20251208, 20251209, 20251210, 20251211, 20251212, 20251215, 20251216, 20251217, 20251218, 20251219, 20251222, 20251223, 20251226, 20251229, 20251230, 20251231, 20260102)
+var array<int> rollDates = syminfo.root == "MES" ? array.from(20250318, 20250617, 20250916, 20251216) : array.from(20250319, 20250617, 20250917, 20251216)
+f_day(int t) => year(t, TZ)*10000 + month(t, TZ)*100 + dayofmonth(t, TZ)
+f_minute(int t) => hour(t, TZ)*60 + minute(t, TZ)
+f_ema(float old, float value, int length) => na(old) ? value : old + 2.0/(length+1)*(value-old)
+int d = f_day(time)
+int m = f_minute(time)
+int mc = f_minute(time_close)
+int tf = int(timeframe.in_seconds()/60)
+bool validChart = (syminfo.root == "MNQ" or syminfo.root == "MES") and (tf == 5 or tf == 15) and chart.is_standard
+bool admitted = array.includes(admittedDates, d) and m >= 570 and mc <= 960
+bool evaluation = array.includes(evaluationDates, d)
+bool entryDate = evaluation and not array.includes(rollDates, d)
+// Price-only context: fill callbacks cannot affect accumulated detector state.
+f_detector() =>
+    var int day = 0
+    var float emaEntry = na
+    var float previousEMA = na
+    var float previousClose = na
+    var float low1 = na
+    var float low2 = na
+    var float high1 = na
+    var float high2 = na
+    var int entryBars = 0
+    var float orHigh = na
+    var float orLow = na
+    var int orBars = 0
+    var int armDirection = 0
+    var int armTime = na
+    var int armBar = -1
+    // Aggregate completed chart bars into RTH-anchored 15m and 1h bars.
+    // This avoids unfinished request.security values and filters unauthorized dates.
+    var float h15 = na
+    var float l15 = na
+    var int n15 = 0
+    var float h60close = na
+    var int n60 = 0
+    var float e15 = na
+    var float c15 = na
+    var int count15 = 0
+    var float e60fast = na
+    var float e60slow = na
+    var float c60 = na
+    var int count60 = 0
+    var array<float> slowHistory = array.new_float()
+    var array<float> highs15 = array.new_float()
+    var array<float> lows15 = array.new_float()
+    var float support = na
+    var float oldSupport = na
+    var float resistance = na
+    var float oldResistance = na
+    var int supportIndex = -1000
+    var int resistanceIndex = -1000
+    var int warmDates = 0
+    var int evalDates = 0
+    var int completeDates = 0
+    var int sessionBars = 0
+    var int nativeBars = 0
+    var int missingBars = 0
+    var int previousTime = na
+    var int firstInput = na
+    var int lastInput = na
+    
+    bool hourLong = false
+    bool hourShort = false
+    bool supportValid = false
+    bool resistanceValid = false
+    bool structureLong = false
+    bool structureShort = false
+    bool longSetup = false
+    bool shortSetup = false
+    float longStop = na
+    float shortStop = na
+    float signalSupport = na
+    float signalResistance = na
+    if validChart and admitted
+        if d != day
+            if day != 0
+                if sessionBars == 390/tf
+                    completeDates += 1
+                else
+                    missingBars += int(390/tf)-sessionBars
+            day := d
+            sessionBars := 0
+            orHigh := na
+            orLow := na
+            orBars := 0
+            armDirection := 0
+            n15 := 0
+            n60 := 0
+            h15 := na
+            l15 := na
+            if evaluation
+                evalDates += 1
+            else
+                warmDates += 1
+        sessionBars += 1
+        nativeBars += 1
+        firstInput := na(firstInput) ? time : firstInput
+        lastInput := time_close
+        previousEMA := emaEntry
+        emaEntry := f_ema(emaEntry, close, 20)
+        entryBars += 1
+        // Hour values can be used once this signal close confirms the hour.
+        n60 += 1
+        h60close := close
+        bool endHour = (mc-570)%60 == 0 or mc == 960
+        if endHour
+            int required60 = int(mc == 960 ? 30/tf : 60/tf)
+            if n60 == required60
+                e60fast := f_ema(e60fast, h60close, 20)
+                e60slow := f_ema(e60slow, h60close, 50)
+                c60 := h60close
+                count60 += 1
+                array.push(slowHistory, e60slow)
+                if array.size(slowHistory) > 4
+                    array.shift(slowHistory)
+            n60 := 0
+        hourLong := count60 >= 53 and array.size(slowHistory) == 4 and c60 > e60fast and e60fast > e60slow and e60slow > array.get(slowHistory, 0)
+        hourShort := count60 >= 53 and array.size(slowHistory) == 4 and c60 < e60fast and e60fast < e60slow and e60slow < array.get(slowHistory, 0)
+        signalSupport := support
+        signalResistance := resistance
+        // 15m state is still from before this entry bar opened.
+        supportValid := count15-supportIndex <= 78 and not na(support) and not na(oldSupport)
+        resistanceValid := count15-resistanceIndex <= 78 and not na(resistance) and not na(oldResistance)
+        structureLong := supportValid and support > oldSupport and c15 > e15
+        structureShort := resistanceValid and resistance < oldResistance and c15 < e15
+        if m < 585
+            orHigh := na(orHigh) ? high : math.max(orHigh, high)
+            orLow := na(orLow) ? low : math.min(orLow, low)
+            orBars += 1
+        if armDirection != 0 and (time_close-armTime > 45*60000 or mc > 690 or (armDirection == 1 and close < orLow) or (armDirection == -1 and close > orHigh))
+            armDirection := 0
+        longSetup := false
+        shortSetup := false
+        longStop := na
+        shortStop := na
+        if family == "OR_RETEST" and orBars == 15/tf and mc > 585
+            longSetup := armDirection == 1 and bar_index > armBar and low <= orHigh and close >= orHigh+TICK and close > open
+            shortSetup := armDirection == -1 and bar_index > armBar and high >= orLow and close <= orLow-TICK and close < open
+            longStop := math.min(low, support)-TICK
+            shortStop := math.max(high, resistance)+TICK
+            if longSetup or shortSetup
+                armDirection := 0
+            else if armDirection == 0
+                if close >= orHigh+TICK and previousClose <= orHigh
+                    armDirection := 1
+                    armTime := time_close
+                    armBar := bar_index
+                else if close <= orLow-TICK and previousClose >= orLow
+                    armDirection := -1
+                    armTime := time_close
+                    armBar := bar_index
+        if family == "TREND_PULLBACK"
+            longSetup := previousClose > previousEMA and low <= emaEntry and close >= emaEntry+TICK and close > open
+            shortSetup := previousClose < previousEMA and high >= emaEntry and close <= emaEntry-TICK and close < open
+            longStop := math.min(math.min(low, math.min(low1, low2)), support)-TICK
+            shortStop := math.max(math.max(high, math.max(high1, high2)), resistance)+TICK
+        if family == "STRUCTURE_RECLAIM"
+            longSetup := low <= support-TICK and close >= support+TICK and close > open
+            shortSetup := high >= resistance+TICK and close <= resistance-TICK and close < open
+            longStop := low-TICK
+            shortStop := high+TICK
+        // Update 15m levels after decisions so they are never used prematurely.
+        h15 := na(h15) ? high : math.max(h15, high)
+        l15 := na(l15) ? low : math.min(l15, low)
+        n15 += 1
+        if (mc-570)%15 == 0
+            if n15 == 15/tf
+                c15 := close
+                e15 := f_ema(e15, close, 20)
+                count15 += 1
+                array.push(highs15, h15)
+                array.push(lows15, l15)
+                if array.size(highs15) > 5
+                    array.shift(highs15)
+                    array.shift(lows15)
+                if array.size(highs15) == 5
+                    float ph = array.get(highs15, 2)
+                    float pl = array.get(lows15, 2)
+                    bool isHigh = ph > array.get(highs15, 0) and ph > array.get(highs15, 1) and ph > array.get(highs15, 3) and ph > array.get(highs15, 4)
+                    bool isLow = pl < array.get(lows15, 0) and pl < array.get(lows15, 1) and pl < array.get(lows15, 3) and pl < array.get(lows15, 4)
+                    if isHigh
+                        oldResistance := resistance
+                        resistance := ph
+                        resistanceIndex := count15-2
+                    if isLow
+                        oldSupport := support
+                        support := pl
+                        supportIndex := count15-2
+            h15 := na
+            l15 := na
+            n15 := 0
+        previousClose := close
+        low2 := low1
+        low1 := low
+        high2 := high1
+        high1 := high
+    [emaEntry, signalSupport, signalResistance, hourLong, hourShort, supportValid, resistanceValid, structureLong, structureShort, longSetup, shortSetup, longStop, shortStop, entryBars, warmDates, evalDates, completeDates, sessionBars, nativeBars, count60, count15]
+[emaEntry, support, resistance, hourLong, hourShort, supportValid, resistanceValid, structureLong, structureShort, longSetup, shortSetup, longStop, shortStop, entryBars, warmDates, evalDates, completeDates, sessionBars, nativeBars, count60, count15] = request.security(syminfo.tickerid, timeframe.period, f_detector(), gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_off)
+
+// Timestamp-only coverage certification in the same native calculation range.
+// No price or performance outcomes are emitted in audit mode.
+auditMode = input.bool(false, "Coverage receipt only: no orders")
+f_coverage() =>
+    var int auditDay = 0
+    var int auditN = 0
+    var int auditTotal = 0
+    var int auditDates = 0
+    var int auditWarm = 0
+    var int auditEval = 0
+    var int auditBad = 0
+    if validChart and admitted
+        if d != auditDay
+            if auditDay != 0 and auditN != 390/tf
+                auditBad += 1
+            auditDay := d
+            auditN := 0
+            auditDates += 1
+            if evaluation
+                auditEval += 1
+            else
+                auditWarm += 1
+        if m != 570+auditN*tf or time_close-time != tf*60000
+            auditBad += 1
+        auditN += 1
+        auditTotal += 1
+    [auditTotal, auditDates, auditWarm, auditEval, auditBad+(auditDay != 0 and auditN != 390/tf ? 1 : 0)]
+[auditTotal, auditDates, auditWarm, auditEval, auditBad] = request.security(syminfo.tickerid, timeframe.period, f_coverage(), gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_off)
+if auditMode and barstate.islast
+    bool ok = auditTotal == 199*390/tf and auditDates == 199 and auditWarm == 20 and auditEval == 179 and auditBad == 0
+    runtime.error("COVERAGE_RECEIPT " + (ok ? "PASS" : "FAIL") + " tf="+str.tostring(tf)+" bars="+str.tostring(auditTotal)+" dates="+str.tostring(auditDates)+" warm="+str.tostring(auditWarm)+" eval="+str.tostring(auditEval)+" bad="+str.tostring(auditBad))
+
+// Runs once per confirmed bar. Position changes are seen at the close of the bar they happened in.
+var float seenPosition = 0.0
+var int seenClosed = 0
+bool closedNow = strategy.closedtrades != seenClosed
+bool newEntry = strategy.position_size != 0 and seenPosition == 0
+bool roundTripNow = closedNow and strategy.position_size == 0 and seenPosition == 0
+seenPosition := strategy.position_size
+seenClosed := strategy.closedtrades
+var int lastExitBar = -1
+var int day = 0
+var int filledToday = 0
+var float dayStart = 50000
+var float highEOD = 50000
+var float floorEquity = 48000
+var bool accountStopped = false
+var bool dailyStopped = false
+var float originalStop = na
+var float stopPrice = na
+var float entryPrice = na
+var float initialR = na
+var bool trailing = false
+var int pendingBar = -1
+var int pendingDirection = 0
+var int invalidR = 0
+var int riskRejects = 0
+var int cutoffMisses = 0
+if closedNow
+    lastExitBar := bar_index
+    // Flat fill callback: closed equity is known without future bar prices.
+    if strategy.position_size == 0
+        accountStopped := accountStopped or 50000+strategy.netprofit <= floorEquity
+        dailyStopped := dailyStopped or 50000+strategy.netprofit <= dayStart-500
+if roundTripNow
+    filledToday += 1
+if newEntry
+    filledToday += 1
+    pendingBar := -1
+    pendingDirection := 0
+    entryPrice := strategy.position_avg_price
+    initialR := strategy.position_size > 0 ? entryPrice-originalStop : originalStop-entryPrice
+    stopPrice := originalStop
+    trailing := false
+    if initialR <= 0
+        invalidR += 1
+        strategy.close_all(comment="Invalid actual fill risk", immediately=true)
+    else
+        float target = exitRule == "STRUCTURE_TRAIL" ? na : entryPrice + math.sign(strategy.position_size)*initialR*(exitRule == "2R" ? 2 : 3)
+        strategy.exit("Protect", "Entry", stop=stopPrice, limit=target)
+if barstate.isconfirmed
+    if validChart and admitted
+        if d != day
+            if day != 0
+                highEOD := math.max(highEOD, 50000+strategy.netprofit)
+                floorEquity := math.max(floorEquity, math.min(50000, highEOD-2000))
+                if strategy.position_size != 0
+                    cutoffMisses += 1
+            day := d
+            dayStart := 50000+strategy.netprofit
+            filledToday := 0
+            dailyStopped := false
+            strategy.cancel("Entry")
+            pendingBar := -1
+        if pendingBar >= 0 and bar_index > pendingBar
+            strategy.cancel("Entry")
+            pendingBar := -1
+            pendingDirection := 0
+        // Close-level risk monitor is explicitly NOT intrabar survival certification.
+        accountStopped := accountStopped or strategy.equity <= floorEquity
+        dailyStopped := dailyStopped or strategy.equity <= dayStart-500
+        if execute and not auditMode and (accountStopped or dailyStopped)
+            strategy.cancel_all()
+            strategy.close_all(comment="Observed risk breach", immediately=true)
+        if strategy.position_size != 0 and initialR > 0
+            int direction = strategy.position_size > 0 ? 1 : -1
+            if exitRule == "STRUCTURE_TRAIL"
+                trailing := trailing or direction*(close-entryPrice) >= initialR
+                if trailing
+                    float candidate = direction == 1 and supportValid ? support-TICK : direction == -1 and resistanceValid ? resistance+TICK : stopPrice
+                    stopPrice := direction == 1 ? math.max(stopPrice, candidate) : math.min(stopPrice, candidate)
+                    if direction*(stopPrice-close) >= 0
+                        strategy.close("Entry", comment="Structure crossed close")
+            float target = exitRule == "STRUCTURE_TRAIL" ? na : entryPrice+direction*initialR*(exitRule == "2R" ? 2 : 3)
+            strategy.exit("Protect", "Entry", stop=stopPrice, limit=target)
+        bool signalWindow = mc >= 590 and mc <= 690
+        int direction = longSetup and hourLong and structureLong ? 1 : shortSetup and hourShort and structureShort ? -1 : 0
+        if execute and not auditMode and entryDate and signalWindow and entryBars >= 20 and strategy.position_size == 0 and lastExitBar != bar_index and filledToday < 2 and not accountStopped and not dailyStopped and direction != 0
+            float limitPrice = close+direction*TICK
+            float selectedStop = direction == 1 ? longStop : shortStop
+            float budget = math.min(250, math.min(0.005*(50000+strategy.netprofit), math.min(500-(dayStart-(50000+strategy.netprofit)), 50000+strategy.netprofit-floorEquity-1)))
+            float unitRisk = math.abs(limitPrice-selectedStop)*POINT+3*TICK*POINT+1.22
+            int quantity = int(math.min(10, math.floor(budget/unitRisk)))
+            if budget > 0 and quantity >= 1 and direction*(limitPrice-selectedStop) > 0 and volume > 0 and quantity <= math.floor(volume*0.01)
+                originalStop := selectedStop
+                strategy.entry("Entry", direction == 1 ? strategy.long : strategy.short, qty=quantity, limit=limitPrice)
+                float plannedTarget = exitRule == "STRUCTURE_TRAIL" ? na : limitPrice+direction*math.abs(limitPrice-selectedStop)*(exitRule == "2R" ? 2 : 3)
+                strategy.exit("Protect", "Entry", stop=selectedStop, limit=plannedTarget)
+                pendingBar := bar_index
+                pendingDirection := direction
+            else
+                riskRejects += 1
+        if mc >= 945
+            strategy.cancel("Entry")
+            if execute and not auditMode and strategy.position_size != 0
+                strategy.close_all(comment="15:45 forced flat", immediately=true)
+            pendingBar := -1
+plot(emaEntry, "Admitted input EMA20", color=color.orange)
+plot(support, "Causal support", color=color.green)
+plot(resistance, "Causal resistance", color=color.red)
+plot(nativeBars, "Admitted native bars", display=display.data_window)
+plot(warmDates, "Warmup dates", display=display.data_window)
+plot(evalDates, "Evaluation dates", display=display.data_window)
+plot(completeDates + (sessionBars == 390/tf ? 1 : 0), "Complete dates", display=display.data_window)
+plot(invalidR, "Invalid actual risk", display=display.data_window)
+plot(riskRejects, "Sizing rejections", display=display.data_window)
+plot(cutoffMisses, "Overnight cutoff failures", display=display.data_window)
+var table status = table.new(position.top_right, 2, 5)
+if barstate.islast
+    table.cell(status, 0, 0, "TF HTF v1 / "+family+" / "+exitRule)
+    table.cell(status, 1, 0, execute ? "EXPLORATORY" : "DIAGNOSTIC: NO ORDERS")
+    table.cell(status, 0, 1, "Warm / evaluation / complete")
+    table.cell(status, 1, 1, str.tostring(warmDates)+" / "+str.tostring(evalDates)+" / "+str.tostring(completeDates+(sessionBars == 390/tf ? 1 : 0)))
+    table.cell(status, 0, 2, "Native admitted bars")
+    table.cell(status, 1, 2, str.tostring(nativeBars))
+    table.cell(status, 0, 3, "Account survival")
+    table.cell(status, 1, 3, "NOT ESTABLISHED: intrabar evidence required")
+    table.cell(status, 0, 4, "Invalid risk / cutoff failures")
+    table.cell(status, 1, 4, str.tostring(invalidR)+" / "+str.tostring(cutoffMisses))
+
+// Acceptance gates: never substitute a partial run.
+if execute and not auditMode and barstate.islast
+    if auditTotal != 199*390/tf or auditDates != 199 or auditWarm != 20 or auditEval != 179 or auditBad != 0
+        runtime.error("COVERAGE_GATE_FAIL: incomplete registered native window")
+    if nativeBars != auditTotal or completeDates+(sessionBars == 390/tf ? 1 : 0) != 199
+        runtime.error("DETECTOR_GATE_FAIL: state does not cover all admitted bars")
+

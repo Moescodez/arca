@@ -1,0 +1,62 @@
+# TERMINAL-8 — Prompt templates (versioned)
+
+version: "1.0"
+
+prompts:
+  ticker_research_brief:
+    task: "Produce a structured research brief from the evidence packet only."
+    rules:
+      - "Cite internal evidence section IDs or source tags."
+      - "State missing data explicitly."
+      - "No buy/sell/trade language."
+      - "Separate System View and Analyst View."
+    output_schema: AIResearchBrief
+
+  ai_thesis_tab:
+    task: "Synthesize AI thesis tab content from evidence packet."
+    rules:
+      - "Include bullish, bearish, neutral cases."
+      - "List conflicts and missing evidence."
+      - "Mark manual_review_required when data incomplete."
+    output_schema: TickerThesisReview
+
+  news_digest_synthesis:
+    task: "Summarize source-tagged news clusters and thesis impact."
+    rules:
+      - "Cite source tags per article cluster."
+      - "Identify source conflicts."
+      - "Do not reproduce full articles."
+    output_schema: NewsDigestReview
+
+  options_research_review:
+    task: "Explain options research quality without recommending contracts."
+    rules:
+      - "Use options_research artifact only."
+      - "Flag missing Greeks/chain data."
+      - "No contract buy/sell recommendations."
+    output_schema: OptionsResearchReview
+
+  confluence_explanation:
+    task: "Explain confluence score in plain English."
+    rules:
+      - "Reference score breakdown components."
+      - "State what blocks promotion."
+    output_schema: ConfluenceExplanation
+
+  evidence_conflict_review:
+    task: "Explain contradictions across evidence sources."
+    rules:
+      - "List each conflict with source references."
+    output_schema: EvidenceConflictReview
+
+  supervisor_daily_ai_review:
+    task: "Summarize AI layer health and tickers needing refresh."
+    rules:
+      - "No auto-run expensive LLM calls."
+    output_schema: SupervisorAIReview
+
+  missing_data_explanation:
+    task: "Explain what is missing and how to refresh."
+    rules:
+      - "Provide exact CLI refresh commands."
+    output_schema: AIResearchBrief

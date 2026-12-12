@@ -1,0 +1,777 @@
+{
+ "proposal": "docs/research/proposals/CYBORG_PAPER_TRACKER_v1.yaml",
+ "verdict": "NEEDS_WORK",
+ "classification": {
+  "family": "prior_session_levels",
+  "families": [
+   "prior_session_levels",
+   "level_sweep_reclaim",
+   "intraday_momentum"
+  ],
+  "mechanism": "reaction at prior-session or overnight levels (open, high, low, close)",
+  "kind": "trial",
+  "horizon": "daily",
+  "markets": []
+ },
+ "prior": {
+  "family": "prior_session_levels",
+  "families": [
+   "prior_session_levels",
+   "level_sweep_reclaim",
+   "intraday_momentum"
+  ],
+  "mechanism": "reaction at prior-session or overnight levels (open, high, low, close)",
+  "evidence_verdict": "RELATED_ONLY: no equivalent precedent",
+  "mixed_evidence": false,
+  "probe": {
+   "specific": [
+    "prior_session_levels",
+    "level_sweep_reclaim",
+    "intraday_momentum"
+   ],
+   "broad": [],
+   "sub": {},
+   "markets": [
+    "US COMMON STOCKS"
+   ],
+   "horizon": "daily",
+   "timeframes": [
+    1440
+   ],
+   "provenance": {
+    "mechanism": "inferred",
+    "markets": "specified",
+    "horizon": "specified",
+    "timeframe": "inferred"
+   },
+   "words": [
+    "atr",
+    "bars",
+    "beats",
+    "book",
+    "both",
+    "bought",
+    "break",
+    "breakout",
+    "carries",
+    "claimed",
+    "clear",
+    "common",
+    "continuation",
+    "continue",
+    "cyborg",
+    "daily",
+    "earn",
+    "earns",
+    "edge",
+    "forward"
+   ]
+  },
+  "direct": [],
+  "related": [
+   {
+    "strategy_id": "ARCA-PDOC-BRT-SCREEN-v1",
+    "families": [
+     "prior_session_levels",
+     "level_sweep_reclaim"
+    ],
+    "markets": [
+     "NQ"
+    ],
+    "horizon": "intraday",
+    "timeframe": "1m/5m",
+    "latest_status": "RESULT recorded",
+    "closed": false,
+    "why": "shares mechanism ['level_sweep_reclaim', 'prior_session_levels']; different market ['NQ']; different horizon (intraday); different timeframe [1, 5]"
+   },
+   {
+    "strategy_id": "NOISEBAND-NQ-v1-C1",
+    "families": [
+     "level_sweep_reclaim",
+     "intraday_momentum"
+    ],
+    "markets": [
+     "NQ"
+    ],
+    "horizon": "intraday",
+    "timeframe": "1m",
+    "latest_status": "INSUFFICIENT_SAMPLE",
+    "closed": true,
+    "why": "shares mechanism ['intraday_momentum', 'level_sweep_reclaim']; different market ['NQ']; different horizon (intraday); different timeframe [1]"
+   },
+   {
+    "strategy_id": "apa-stage2-RTY-5m-previous_session_high-breakout_retest-v1",
+    "families": [
+     "prior_session_levels",
+     "level_sweep_reclaim"
+    ],
+    "markets": [
+     "RTY"
+    ],
+    "horizon": "intraday",
+    "timeframe": "5m",
+    "latest_status": "DEVELOPMENT_EXPLORATORY_COMPLETE",
+    "closed": false,
+    "why": "shares mechanism ['level_sweep_reclaim', 'prior_session_levels']; different market ['RTY']; different horizon (intraday); different timeframe [5]"
+   },
+   {
+    "strategy_id": "apa-stage2-RTY-5m-previous_session_high-failed_breakout_reclaim-v1",
+    "families": [
+     "prior_session_levels",
+     "level_sweep_reclaim"
+    ],
+    "markets": [
+     "RTY"
+    ],
+    "horizon": "intraday",
+    "timeframe": "5m",
+    "latest_status": "DEVELOPMENT_EXPLORATORY_COMPLETE",
+    "closed": false,
+    "why": "shares mechanism ['level_sweep_reclaim', 'prior_session_levels']; different market ['RTY']; different horizon (intraday); different timeframe [5]"
+   },
+   {
+    "strategy_id": "apa-stage2-RTY-5m-previous_session_low-breakout_retest-v1",
+    "families": [
+     "prior_session_levels",
+     "level_sweep_reclaim"
+    ],
+    "markets": [
+     "RTY"
+    ],
+    "horizon": "intraday",
+    "timeframe": "5m",
+    "latest_status": "DEVELOPMENT_EXPLORATORY_COMPLETE",
+    "closed": false,
+    "why": "shares mechanism ['level_sweep_reclaim', 'prior_session_levels']; different market ['RTY']; different horizon (intraday); different timeframe [5]"
+   },
+   {
+    "strategy_id": "apa-stage2-RTY-5m-previous_session_low-failed_breakout_reclaim-v1",
+    "families": [
+     "prior_session_levels",
+     "level_sweep_reclaim"
+    ],
+    "markets": [
+     "RTY"
+    ],
+    "horizon": "intraday",
+    "timeframe": "5m",
+    "latest_status": "DEVELOPMENT_EXPLORATORY_COMPLETE",
+    "closed": false,
+    "why": "shares mechanism ['level_sweep_reclaim', 'prior_session_levels']; different market ['RTY']; different horizon (intraday); different timeframe [5]"
+   },
+   {
+    "strategy_id": "apa-stage2-M2K-5m-previous_session_high-breakout_retest-v1",
+    "families": [
+     "prior_session_levels",
+     "level_sweep_reclaim"
+    ],
+    "markets": [
+     "RTY"
+    ],
+    "horizon": "intraday",
+    "timeframe": "5m",
+    "latest_status": "DEVELOPMENT_EXPLORATORY_COMPLETE",
+    "closed": false,
+    "why": "shares mechanism ['level_sweep_reclaim', 'prior_session_levels']; different market ['RTY']; different horizon (intraday); different timeframe [5]"
+   },
+   {
+    "strategy_id": "apa-stage2-M2K-5m-previous_session_high-failed_breakout_reclaim-v1",
+    "families": [
+     "prior_session_levels",
+     "level_sweep_reclaim"
+    ],
+    "markets": [
+     "RTY"
+    ],
+    "horizon": "intraday",
+    "timeframe": "5m",
+    "latest_status": "DEVELOPMENT_EXPLORATORY_COMPLETE",
+    "closed": false,
+    "why": "shares mechanism ['level_sweep_reclaim', 'prior_session_levels']; different market ['RTY']; different horizon (intraday); different timeframe [5]"
+   },
+   {
+    "strategy_id": "apa-stage2-M2K-5m-previous_session_low-breakout_retest-v1",
+    "families": [
+     "prior_session_levels",
+     "level_sweep_reclaim"
+    ],
+    "markets": [
+     "RTY"
+    ],
+    "horizon": "intraday",
+    "timeframe": "5m",
+    "latest_status": "DEVELOPMENT_EXPLORATORY_COMPLETE",
+    "closed": false,
+    "why": "shares mechanism ['level_sweep_reclaim', 'prior_session_levels']; different market ['RTY']; different horizon (intraday); different timeframe [5]"
+   },
+   {
+    "strategy_id": "apa-stage2-M2K-5m-previous_session_low-failed_breakout_reclaim-v1",
+    "families": [
+     "prior_session_levels",
+     "level_sweep_reclaim"
+    ],
+    "markets": [
+     "RTY"
+    ],
+    "horizon": "intraday",
+    "timeframe": "5m",
+    "latest_status": "DEVELOPMENT_EXPLORATORY_COMPLETE",
+    "closed": false,
+    "why": "shares mechanism ['level_sweep_reclaim', 'prior_session_levels']; different market ['RTY']; different horizon (intraday); different timeframe [5]"
+   },
+   {
+    "strategy_id": "ARCA-EXPLOSIVE-MOVE-SCREEN-v1",
+    "families": [
+     "prior_session_levels",
+     "vwap_reversion",
+     "intraday_momentum",
+     "volatility_magnitude"
+    ],
+    "markets": [
+     "GOLD",
+     "NQ"
+    ],
+    "horizon": "intraday",
+    "timeframe": "5m from 1m",
+    "latest_status": "RESULT recorded",
+    "closed": false,
+    "why": "shares mechanism ['intraday_momentum', 'prior_session_levels']; different market ['GOLD', 'NQ']; different horizon (intraday); different timeframe [1, 5]"
+   },
+   {
+    "strategy_id": "apa-stage2-RTY-5m-previous_session_high-rejection-v1",
+    "families": [
+     "prior_session_levels",
+     "level_sweep_reclaim"
+    ],
+    "markets": [
+     "RTY"
+    ],
+    "horizon": "intraday",
+    "timeframe": "5m",
+    "latest_status": "DEVELOPMENT_EXPLORATORY_COMPLETE",
+    "closed": false,
+    "why": "shares mechanism ['level_sweep_reclaim', 'prior_session_levels']; different market ['RTY']; different horizon (intraday); different timeframe [5]"
+   }
+  ],
+  "weak": [
+   {
+    "strategy_id": "ALPHA-SCAN-v2-AS03-NEWS8K-LONG",
+    "families": [],
+    "markets": [],
+    "horizon": "daily",
+    "timeframe": "1D",
+    "latest_status": "DISPOSITION recorded",
+    "closed": false,
+    "why": "8 shared words, no mechanism match"
+   },
+   {
+    "strategy_id": "TF-CLAUDE-MES-B3-LONG-EARLIER-ES-v1",
+    "families": [
+     "trade_first_B_pullback",
+     "sizing_account"
+    ],
+    "markets": [
+     "ES"
+    ],
+    "horizon": "intraday",
+    "timeframe": "1m execution / 5m signals",
+    "latest_status": "INSUFFICIENT_SAMPLE",
+    "closed": true,
+    "why": "7 shared words, no mechanism match"
+   },
+   {
+    "strategy_id": "D1_LONGER_HORIZON_V1_DISCOVERY",
+    "families": [
+     "d1_trend_pullback_calendar",
+     "calendar_turn_of_month",
+     "trend_following_breakout",
+     "trend_pullback",
+     "data_execution"
+    ],
+    "markets": [
+     "GOLD",
+     "NQ"
+    ],
+    "horizon": "daily",
+    "timeframe": "1D TradingView, simulated execution, back-adjusted",
+    "latest_status": "PROMOTED_H5_NQ_OTHERS_CLOSED",
+    "closed": true,
+    "why": "7 shared words, no mechanism match"
+   },
+   {
+    "strategy_id": "D1_H5_NQ_VALIDATION_V1",
+    "families": [
+     "d1_trend_pullback_calendar",
+     "trend_pullback"
+    ],
+    "markets": [
+     "NQ"
+    ],
+    "horizon": "daily",
+    "timeframe": "1D TradingView, simulated execution, back-adjusted",
+    "latest_status": "CLOSED_NOT_VALIDATED",
+    "closed": true,
+    "why": "7 shared words, no mechanism match"
+   },
+   {
+    "strategy_id": "PRE-EARN-DRIFT-v1-T1-ALL",
+    "families": [],
+    "markets": [],
+    "horizon": "daily",
+    "timeframe": "1D",
+    "latest_status": "NOT_SUPPORTED",
+    "closed": true,
+    "why": "7 shared words, no mechanism match"
+   },
+   {
+    "strategy_id": "U0_LIQUID_CONTROL__ORB_FVG_RETURN__1M__ATR_RUNNER",
+    "families": [
+     "opening_range_breakout"
+    ],
+    "markets": [
+     "EQUITIES",
+     "NQ"
+    ],
+    "horizon": "intraday",
+    "timeframe": "1min execution; 1min signal",
+    "latest_status": "WITHDRAWN_UNRUN",
+    "closed": true,
+    "why": "6 shared words, no mechanism match"
+   }
+  ],
+  "superseded": [
+   {
+    "strategy_id": "TF-PAPER-MNQ-C1-R2-S1",
+    "families": [
+     "level_sweep_reclaim"
+    ],
+    "markets": [
+     "NQ"
+    ],
+    "horizon": "forward",
+    "timeframe": "5m signals, 1m resting-limit v2 execution, 09:30-16:00 ET",
+    "latest_status": "SUPERSEDED",
+    "closed": true,
+    "why": "shares mechanism ['level_sweep_reclaim']; different market ['NQ']; different horizon (forward); different timeframe [1, 5]; SUPERSEDED: disposition SUPERSEDED: None"
+   },
+   {
+    "strategy_id": "TF-PAPER-MNQ-C1-R3_2-S1",
+    "families": [
+     "level_sweep_reclaim"
+    ],
+    "markets": [
+     "NQ"
+    ],
+    "horizon": "forward",
+    "timeframe": "5m signals, 1m resting-limit v2 execution, 09:30-16:00 ET",
+    "latest_status": "SUPERSEDED",
+    "closed": true,
+    "why": "shares mechanism ['level_sweep_reclaim']; different market ['NQ']; different horizon (forward); different timeframe [1, 5]; SUPERSEDED: disposition SUPERSEDED: None"
+   },
+   {
+    "strategy_id": "TF-PAPER-MNQ-C1-R5_2-S1",
+    "families": [
+     "level_sweep_reclaim"
+    ],
+    "markets": [
+     "NQ"
+    ],
+    "horizon": "forward",
+    "timeframe": "5m signals, 1m resting-limit v2 execution, 09:30-16:00 ET",
+    "latest_status": "SUPERSEDED",
+    "closed": true,
+    "why": "shares mechanism ['level_sweep_reclaim']; different market ['NQ']; different horizon (forward); different timeframe [1, 5]; SUPERSEDED: disposition SUPERSEDED: None"
+   },
+   {
+    "strategy_id": "TF-PAPER-MNQ-C1-R3-S1",
+    "families": [
+     "level_sweep_reclaim"
+    ],
+    "markets": [
+     "NQ"
+    ],
+    "horizon": "forward",
+    "timeframe": "5m signals, 1m resting-limit v2 execution, 09:30-16:00 ET",
+    "latest_status": "SUPERSEDED",
+    "closed": true,
+    "why": "shares mechanism ['level_sweep_reclaim']; different market ['NQ']; different horizon (forward); different timeframe [1, 5]; SUPERSEDED: disposition SUPERSEDED: None"
+   },
+   {
+    "strategy_id": "TF-PAPER-MNQ-C1-R2-S3",
+    "families": [
+     "level_sweep_reclaim"
+    ],
+    "markets": [
+     "NQ"
+    ],
+    "horizon": "forward",
+    "timeframe": "5m signals, 1m resting-limit v2 execution, 09:30-16:00 ET",
+    "latest_status": "SUPERSEDED",
+    "closed": true,
+    "why": "shares mechanism ['level_sweep_reclaim']; different market ['NQ']; different horizon (forward); different timeframe [1, 5]; SUPERSEDED: disposition SUPERSEDED: None"
+   },
+   {
+    "strategy_id": "TF-PAPER-MNQ-C1-RANDOM-R2-S1",
+    "families": [
+     "level_sweep_reclaim"
+    ],
+    "markets": [
+     "NQ"
+    ],
+    "horizon": "forward",
+    "timeframe": "5m signals, 1m resting-limit v2 execution, 09:30-16:00 ET",
+    "latest_status": "SUPERSEDED",
+    "closed": true,
+    "why": "shares mechanism ['level_sweep_reclaim']; different market ['NQ']; different horizon (forward); different timeframe [1, 5]; SUPERSEDED: disposition SUPERSEDED: None"
+   }
+  ],
+  "invalidated": [
+   {
+    "strategy_id": "TF-PAPER-MNQ-C1-R2-S1",
+    "families": [
+     "level_sweep_reclaim"
+    ],
+    "markets": [
+     "NQ"
+    ],
+    "horizon": "forward",
+    "timeframe": "5m signals, 1m resting-limit v2 execution, 09:30-16:00 ET",
+    "latest_status": "SUPERSEDED",
+    "closed": true,
+    "why": "shares mechanism ['level_sweep_reclaim']; different market ['NQ']; different horizon (forward); different timeframe [1, 5]; SUPERSEDED: disposition SUPERSEDED: None"
+   },
+   {
+    "strategy_id": "TF-PAPER-MNQ-C1-R3_2-S1",
+    "families": [
+     "level_sweep_reclaim"
+    ],
+    "markets": [
+     "NQ"
+    ],
+    "horizon": "forward",
+    "timeframe": "5m signals, 1m resting-limit v2 execution, 09:30-16:00 ET",
+    "latest_status": "SUPERSEDED",
+    "closed": true,
+    "why": "shares mechanism ['level_sweep_reclaim']; different market ['NQ']; different horizon (forward); different timeframe [1, 5]; SUPERSEDED: disposition SUPERSEDED: None"
+   },
+   {
+    "strategy_id": "TF-PAPER-MNQ-C1-R5_2-S1",
+    "families": [
+     "level_sweep_reclaim"
+    ],
+    "markets": [
+     "NQ"
+    ],
+    "horizon": "forward",
+    "timeframe": "5m signals, 1m resting-limit v2 execution, 09:30-16:00 ET",
+    "latest_status": "SUPERSEDED",
+    "closed": true,
+    "why": "shares mechanism ['level_sweep_reclaim']; different market ['NQ']; different horizon (forward); different timeframe [1, 5]; SUPERSEDED: disposition SUPERSEDED: None"
+   },
+   {
+    "strategy_id": "TF-PAPER-MNQ-C1-R3-S1",
+    "families": [
+     "level_sweep_reclaim"
+    ],
+    "markets": [
+     "NQ"
+    ],
+    "horizon": "forward",
+    "timeframe": "5m signals, 1m resting-limit v2 execution, 09:30-16:00 ET",
+    "latest_status": "SUPERSEDED",
+    "closed": true,
+    "why": "shares mechanism ['level_sweep_reclaim']; different market ['NQ']; different horizon (forward); different timeframe [1, 5]; SUPERSEDED: disposition SUPERSEDED: None"
+   },
+   {
+    "strategy_id": "TF-PAPER-MNQ-C1-R2-S3",
+    "families": [
+     "level_sweep_reclaim"
+    ],
+    "markets": [
+     "NQ"
+    ],
+    "horizon": "forward",
+    "timeframe": "5m signals, 1m resting-limit v2 execution, 09:30-16:00 ET",
+    "latest_status": "SUPERSEDED",
+    "closed": true,
+    "why": "shares mechanism ['level_sweep_reclaim']; different market ['NQ']; different horizon (forward); different timeframe [1, 5]; SUPERSEDED: disposition SUPERSEDED: None"
+   },
+   {
+    "strategy_id": "TF-PAPER-MNQ-C1-RANDOM-R2-S1",
+    "families": [
+     "level_sweep_reclaim"
+    ],
+    "markets": [
+     "NQ"
+    ],
+    "horizon": "forward",
+    "timeframe": "5m signals, 1m resting-limit v2 execution, 09:30-16:00 ET",
+    "latest_status": "SUPERSEDED",
+    "closed": true,
+    "why": "shares mechanism ['level_sweep_reclaim']; different market ['NQ']; different horizon (forward); different timeframe [1, 5]; SUPERSEDED: disposition SUPERSEDED: None"
+   }
+  ],
+  "requires_review": [
+   {
+    "strategy_id": "TF-MNQ-IMOM-v1-E-LONG",
+    "families": [
+     "intraday_momentum",
+     "data_execution"
+    ],
+    "markets": [
+     "NQ"
+    ],
+    "horizon": "intraday",
+    "timeframe": "1m",
+    "latest_status": "WITHDRAWN_UNRUN",
+    "closed": true,
+    "why": "shares mechanism ['intraday_momentum']; different market ['NQ']; different horizon (intraday); different timeframe [1]; validity not established: TF-MNQ-IMOM-v1-TECHNICAL-FAILURE-1"
+   },
+   {
+    "strategy_id": "TF-MNQ-IMOM-v1-E-ACCOUNT",
+    "families": [
+     "intraday_momentum",
+     "data_execution"
+    ],
+    "markets": [
+     "NQ"
+    ],
+    "horizon": "intraday",
+    "timeframe": "1m",
+    "latest_status": "WITHDRAWN_UNRUN",
+    "closed": true,
+    "why": "shares mechanism ['intraday_momentum']; different market ['NQ']; different horizon (intraday); different timeframe [1]; validity not established: TF-MNQ-IMOM-v1-TECHNICAL-FAILURE-1"
+   },
+   {
+    "strategy_id": "TF-MNQ-IMOM-v1-E-CONTROL",
+    "families": [
+     "intraday_momentum",
+     "data_execution"
+    ],
+    "markets": [
+     "NQ"
+    ],
+    "horizon": "intraday",
+    "timeframe": "1m",
+    "latest_status": "WITHDRAWN_UNRUN",
+    "closed": true,
+    "why": "shares mechanism ['intraday_momentum']; different market ['NQ']; different horizon (intraday); different timeframe [1]; validity not established: TF-MNQ-IMOM-v1-TECHNICAL-FAILURE-1"
+   },
+   {
+    "strategy_id": "TF-MNQ-IMOM-v1-E-PRIMARY",
+    "families": [
+     "intraday_momentum",
+     "data_execution"
+    ],
+    "markets": [
+     "NQ"
+    ],
+    "horizon": "intraday",
+    "timeframe": "1m",
+    "latest_status": "WITHDRAWN_UNRUN",
+    "closed": true,
+    "why": "shares mechanism ['intraday_momentum']; different market ['NQ']; different horizon (intraday); different timeframe [1]; validity not established: TF-MNQ-IMOM-v1-TECHNICAL-FAILURE-1"
+   },
+   {
+    "strategy_id": "TF-MNQ-IMOM-v1-E-STRESS",
+    "families": [
+     "intraday_momentum",
+     "data_execution"
+    ],
+    "markets": [
+     "NQ"
+    ],
+    "horizon": "intraday",
+    "timeframe": "1m",
+    "latest_status": "WITHDRAWN_UNRUN",
+    "closed": true,
+    "why": "shares mechanism ['intraday_momentum']; different market ['NQ']; different horizon (intraday); different timeframe [1]; validity not established: TF-MNQ-IMOM-v1-TECHNICAL-FAILURE-1"
+   },
+   {
+    "strategy_id": "TF-MNQ-IMOM-v1-D-MES",
+    "families": [
+     "intraday_momentum",
+     "data_execution"
+    ],
+    "markets": [
+     "ES",
+     "NQ"
+    ],
+    "horizon": "intraday",
+    "timeframe": "1m",
+    "latest_status": "STAGE-D-GATE recorded",
+    "closed": false,
+    "why": "shares mechanism ['intraday_momentum']; different market ['ES', 'NQ']; different horizon (intraday); different timeframe [1]; validity not established: TF-MNQ-IMOM-v1-TECHNICAL-FAILURE-1"
+   }
+  ],
+  "counts": {
+   "DIRECT": 0,
+   "RELATED": 150,
+   "WEAK": 539,
+   "INVALIDATED": 90,
+   "REQUIRES_REVIEW": 22
+  },
+  "examples": [],
+  "other_market_examples": [
+   {
+    "strategy_id": "NOISEBAND-NQ-v1-C1",
+    "families": [
+     "level_sweep_reclaim",
+     "intraday_momentum"
+    ],
+    "markets": [
+     "NQ"
+    ],
+    "horizon": "intraday",
+    "timeframe": "1m",
+    "latest_status": "INSUFFICIENT_SAMPLE",
+    "closed": true,
+    "why": "shares mechanism ['intraday_momentum', 'level_sweep_reclaim']; different market ['NQ']; different horizon (intraday); different timeframe [1]"
+   }
+  ],
+  "other_horizon_examples": [],
+  "same_family_market_horizon": 0,
+  "closed_of_those": 0,
+  "same_family_other_markets": 12,
+  "closed_other_markets": 1,
+  "keyword_hits": 630,
+  "keyword_examples": [
+   {
+    "strategy_id": "TF-GOLD-SESSION-G3-v1",
+    "families": [
+     "opening_range_breakout",
+     "intraday_momentum",
+     "gold_session"
+    ],
+    "markets": [
+     "GOLD"
+    ],
+    "horizon": "intraday",
+    "timeframe": "5m signals, 1m execution, session-anchored",
+    "latest_status": "FAILED_ECONOMIC_HYPOTHESIS",
+    "closed": true,
+    "why": null
+   },
+   {
+    "strategy_id": "TF-GOLD-IMOM-SETTLE-v1",
+    "families": [
+     "intraday_momentum"
+    ],
+    "markets": [
+     "GOLD"
+    ],
+    "horizon": "intraday",
+    "timeframe": "1m: GC signal at 13:00 ET, MGC execution 13:00-13:30 ET",
+    "latest_status": "WITHDRAWN_UNRUN",
+    "closed": true,
+    "why": null
+   },
+   {
+    "strategy_id": "TF-MNQ-IMOM-v1-D-MES",
+    "families": [
+     "intraday_momentum",
+     "data_execution"
+    ],
+    "markets": [
+     "ES",
+     "NQ"
+    ],
+    "horizon": "intraday",
+    "timeframe": "1m",
+    "latest_status": "STAGE-D-GATE recorded",
+    "closed": false,
+    "why": null
+   },
+   {
+    "strategy_id": "TF-MNQ-IMOM-v1-D-MNQ",
+    "families": [
+     "intraday_momentum",
+     "data_execution"
+    ],
+    "markets": [
+     "NQ"
+    ],
+    "horizon": "intraday",
+    "timeframe": "1m",
+    "latest_status": "STAGE-D-GATE recorded",
+    "closed": false,
+    "why": null
+   },
+   {
+    "strategy_id": "TF-MNQ-IMOM-v1-E-ACCOUNT",
+    "families": [
+     "intraday_momentum",
+     "data_execution"
+    ],
+    "markets": [
+     "NQ"
+    ],
+    "horizon": "intraday",
+    "timeframe": "1m",
+    "latest_status": "WITHDRAWN_UNRUN",
+    "closed": true,
+    "why": null
+   },
+   {
+    "strategy_id": "TF-MNQ-IMOM-v1-E-CONTROL",
+    "families": [
+     "intraday_momentum",
+     "data_execution"
+    ],
+    "markets": [
+     "NQ"
+    ],
+    "horizon": "intraday",
+    "timeframe": "1m",
+    "latest_status": "WITHDRAWN_UNRUN",
+    "closed": true,
+    "why": null
+   },
+   {
+    "strategy_id": "TF-MNQ-IMOM-v1-E-LONG",
+    "families": [
+     "intraday_momentum",
+     "data_execution"
+    ],
+    "markets": [
+     "NQ"
+    ],
+    "horizon": "intraday",
+    "timeframe": "1m",
+    "latest_status": "WITHDRAWN_UNRUN",
+    "closed": true,
+    "why": null
+   },
+   {
+    "strategy_id": "TF-MNQ-IMOM-v1-E-PRIMARY",
+    "families": [
+     "intraday_momentum",
+     "data_execution"
+    ],
+    "markets": [
+     "NQ"
+    ],
+    "horizon": "intraday",
+    "timeframe": "1m",
+    "latest_status": "WITHDRAWN_UNRUN",
+    "closed": true,
+    "why": null
+   }
+  ]
+ },
+ "related_findings": [],
+ "sample": {
+  "expected_discovery": 104.0,
+  "expected_validation": 0.0
+ },
+ "flags": [
+  "Expected validation sample 0 < 100."
+ ],
+ "notes": [
+  "The same mechanism was unsuccessful in other market(s) ['NQ']: NOISEBAND-NQ-v1-C1 (related, not equivalent). Proposer states what materially differs: The closed daily-pattern studies (the five-year daily pattern study at -0.038R on 552 trades, H1-H6 daily trend and pullback, sector relative strength) searched historical data for a rule. This trial searches nothing: it is one fixed rule, approved by the owner as written, scored forward only, on lists recorded before their session's bar exists, to measure the list the owner already reads each morning. No historical bar is opened, no parameter is chosen from data, and the result cannot be promoted. It is a measurement of an untested screen, not a reopened search for daily chart patterns.",
+  "Invalidated or superseded records exist and are not current evidence: TF-PAPER-MNQ-C1-R2-S1, TF-PAPER-MNQ-C1-R3_2-S1, TF-PAPER-MNQ-C1-R5_2-S1, TF-PAPER-MNQ-C1-R3-S1.",
+  "Records whose validity is not established (review before citing): TF-MNQ-IMOM-v1-E-LONG, TF-MNQ-IMOM-v1-E-ACCOUNT, TF-MNQ-IMOM-v1-E-CONTROL, TF-MNQ-IMOM-v1-E-PRIMARY.",
+  "Twin coverage rule: no twin may be dropped on information after the real entry; report coverage and the unpaired trades' mean.",
+  "Free disk 13.7 GB (the C1 forward run blocks below 2 GB)."
+ ]
+}

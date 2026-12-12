@@ -1,0 +1,79 @@
+{
+  "purpose": "Historical research files overwritten by tests whose originals cannot be recovered. Results that depend on them are INTEGRITY_LIMITED: they may be read and cited with this label but cannot support any validation or promotion.",
+  "created": "2026-11-13",
+  "source": "reports/research/test_pollution_2026-11-12/INVENTORY.json (amendment 3 correction)",
+  "files": {
+    "reports/futures/tradingview_m2k_validation/preflight_audit.json": {
+      "status": "INTEGRITY_LIMITED",
+      "rewritten_by": "pre-guard pytest run, 2026-11-10 02:25-02:32 ET (before the first local backup at 02:49 ET)",
+      "replacement": "NONE. The original is unrecoverable locally; do not regenerate, re-derive or substitute it.",
+      "evidence": "audited_at = 2026-11-10T07:32:04.315833+00:00",
+      "original_record": "registry result_sha256 4eec90c0a252651a... in event 8f242b63836a (2026-10-26); no copy of the bytes",
+      "dependent_findings": [
+        {
+          "kind": "registry_outcome",
+          "event_id": "8f242b63836a8c3d1bdc97351f86dab853b659721e56c5b6f70fc109f476b842",
+          "strategy_id": "tv-m2k-1m-confirmed-breakout-3r-fixed-q2-validation-v1",
+          "status": "VALIDATION_BLOCKED_PROTOCOL_INCOMPLETE"
+        }
+      ],
+      "current_sha256": "c0a50d0202c1dc1b91eea41ae3eccdaee65c86cc49120253a80493c935e50b4c"
+    },
+    "reports/futures/tradingview_m2k_validation/recovery_v1/v3_validation_result_v2.json": {
+      "status": "INTEGRITY_LIMITED",
+      "rewritten_by": "pre-guard pytest run, 2026-11-10 02:25-02:32 ET (before the first local backup at 02:49 ET)",
+      "replacement": "NONE. The original is unrecoverable locally; do not regenerate, re-derive or substitute it.",
+      "evidence": "file mtime 2026-11-10 02:32:10 ET inside the test-run window; every local backup is later",
+      "original_record": "none known",
+      "dependent_findings": [
+        {
+          "kind": "operational_status",
+          "readers": [
+            "src/research/futures_operations_status.py",
+            "src/research/m2k_shadow_pipeline.py"
+          ]
+        },
+        {
+          "kind": "document",
+          "path": "docs/research/ARCA_PROFITABILITY_RESEARCH_BRIEF_2026-11-12.md",
+          "claim": "M2K confirmed breakout v3, 115 trades, +$216 at 1 tick, -$204 at 3 ticks, BLOCKED"
+        },
+        {
+          "kind": "strategy",
+          "strategy_id": "tv-m2k-1m-confirmed-breakout-3r-fixed-q2-independent-validation-v3",
+          "note": "its registry outcome cites v3_validation_result.json (not rewritten); only the v2 recomputation is limited"
+        }
+      ],
+      "current_sha256": "c8bbfddde81d6b784176a0e3180a06857cdc8c10a2a29f5ece0fa2ff84a7fba2"
+    },
+    "reports/futures/indicator_filter_experiment/reconciliation_v1/reconciliation.json": {
+      "status": "INTEGRITY_LIMITED",
+      "rewritten_by": "pre-guard pytest run, 2026-11-10 02:25-02:32 ET (before the first local backup at 02:49 ET)",
+      "replacement": "NONE. The original is unrecoverable locally; do not regenerate, re-derive or substitute it.",
+      "evidence": "file mtime 2026-11-10 02:28:04 ET inside the test-run window",
+      "original_record": "none known",
+      "dependent_findings": [
+        {
+          "kind": "analysis",
+          "strategy_id": "explore-opening-range-continuation-v1",
+          "note": "B/E per-trade cost reconciliation; the registered outcomes cite results.json, which was not rewritten"
+        }
+      ],
+      "current_sha256": "22c35ffe5135d508c7cd7d11040daed4cf945b583b04d9d621892d3fdc1408e7"
+    },
+    "reports/futures/indicator_filter_experiment/reconciliation_v1/checksums.json": {
+      "status": "INTEGRITY_LIMITED",
+      "rewritten_by": "pre-guard pytest run, 2026-11-10 02:25-02:32 ET (before the first local backup at 02:49 ET)",
+      "replacement": "NONE. The original is unrecoverable locally; do not regenerate, re-derive or substitute it.",
+      "evidence": "file mtime 2026-11-10 02:28:04 ET inside the test-run window",
+      "original_record": "none known",
+      "dependent_findings": [
+        {
+          "kind": "seal",
+          "note": "the folder's checksum seal was itself rewritten; it cannot attest to the originals"
+        }
+      ],
+      "current_sha256": "7b286515b95566e0eda854760ba6e8756c4ddda307c0ef5e3e66226470844675"
+    }
+  }
+}

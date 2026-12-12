@@ -1,0 +1,64 @@
+# ThesisIQ — user strategy definition for Strategy Match Engine
+# Research-only. Used for backtest/match scoring — not trade execution.
+
+name: default_swing_research
+description: Structure-first swing research with volume and R/R gates
+
+preferred_setup_types:
+  - breakout_retest
+  - bull_flag
+  - falling_wedge
+  - higher_high_higher_low
+
+trend_filters:
+  require_daily_not_bearish: true
+  allow_neutral_on_watchlist: true
+  preferred_weekly_bias: bullish
+
+ema_alignment:
+  require_price_above_ema_20: false
+  prefer_ema_20_above_ema_50: true
+  ema_stack_bonus: true
+
+volume_confirmation:
+  min_relative_volume: 0.9
+  prefer_volume_spike: false
+
+rsi:
+  long_min: 45
+  long_max: 72
+  avoid_overbought_above: 78
+
+structure:
+  max_distance_to_support_pct: 8.0
+  max_distance_to_resistance_pct: 15.0
+  prefer_near_support_entry: true
+
+pattern_preference:
+  - bull_flag
+  - falling_wedge
+  - double_bottom
+  - breakout_retest
+
+risk:
+  minimum_rr: 1.5
+  max_invalidation_distance_pct: 12.0
+  require_structural_invalidation: true
+
+earnings:
+  avoid_entry_within_days: 2
+  flag_pre_earnings_watchlist: true
+
+market_regime:
+  require_spy_not_strong_bearish: false
+  vix_elevated_penalty: true
+
+data_quality:
+  minimum_data_status: OK
+  minimum_backtest_sample_size: 8
+  warn_if_sample_below: 15
+
+scoring:
+  strong_match_min: 75
+  moderate_match_min: 55
+  weak_match_min: 35

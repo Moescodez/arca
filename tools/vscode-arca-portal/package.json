@@ -1,0 +1,46 @@
+{
+  "name": "arca-portal",
+  "displayName": "Arca Command Portal",
+  "description": "One-click launcher for the Arca Command Portal (127.0.0.1; read-only views plus scoped desk actions). No dependencies, no network calls beyond the loopback health check.",
+  "version": "0.1.0",
+  "publisher": "arca",
+  "private": true,
+  "license": "MIT",
+  "engines": { "vscode": "^1.80.0" },
+  "categories": ["Other"],
+  "main": "./extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "contributes": {
+    "commands": [
+      { "command": "arcaPortal.open", "title": "Arca: Open Command Portal", "icon": "$(pulse)" },
+      { "command": "arcaPortal.stop", "title": "Arca: Stop Command Portal (the one this window started)" },
+      { "command": "arcaPortal.showLog", "title": "Arca: Show Command Portal Log" }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        { "id": "arcaPortal", "title": "Arca", "icon": "media/arca.svg" }
+      ]
+    },
+    "views": {
+      "arcaPortal": [
+        { "id": "arcaPortal.home", "name": "Command Portal" }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "arcaPortal.home",
+        "contents": "Read-only research command center on 127.0.0.1.\n[Open Arca Portal](command:arcaPortal.open)\n[Stop Portal](command:arcaPortal.stop)\n[Show Log](command:arcaPortal.showLog)\nViews: Overview · Desk · Sleeves · Research · Governance. Press ⌘K inside the portal to search."
+      }
+    ],
+    "configuration": {
+      "title": "Arca Command Portal",
+      "properties": {
+        "arcaPortal.port": { "type": "number", "default": 8740, "description": "Loopback port of the portal (configs/arca_portal_v1.json)." },
+        "arcaPortal.openIn": { "type": "string", "enum": ["browser", "simpleBrowser"], "default": "browser", "description": "Open in the system browser or in VS Code's Simple Browser tab." },
+        "arcaPortal.pythonPath": { "type": "string", "default": ".venv/bin/python", "description": "Python used to start scripts/arca_portal.py, relative to the repository root." },
+        "arcaPortal.repoPath": { "type": "string", "default": "", "description": "Repository root. Empty: the open workspace folder that contains scripts/arca_portal.py, else the path install.sh recorded." },
+        "arcaPortal.openOnViewClick": { "type": "boolean", "default": true, "description": "Open the portal when the Arca Activity Bar view is shown." }
+      }
+    }
+  }
+}

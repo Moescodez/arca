@@ -1,0 +1,35 @@
+//@version=6
+// ARCA BENCH-LONG-RTH v1: the every-session long benchmark (TF-MNQ-FOMCC-v1's ALL arm without the FOMC calendar).
+// Long 1 contract on a limit at the close of the 09:30-09:31 ET bar, valid for 3 bars; stop 0.70% below the limit,
+// rounded down to the tick; flat at 15:55 ET. No request.security, no repainting, no same-bar fills of the signal bar.
+strategy("ARCA BENCH-LONG-RTH v1", overlay = true, initial_capital = 50000, default_qty_type = strategy.fixed, default_qty_value = 1,
+     pyramiding = 0, commission_type = strategy.commission.cash_per_contract, commission_value = 0.61, slippage = 1,
+     backtest_fill_limits_assumption = 1, margin_long = 0, margin_short = 0, process_orders_on_close = false,
+     calc_on_every_tick = false, calc_on_order_fills = false)
+
+startT  = input.time(timestamp("America/New_York", 2025, 4, 14, 0, 0), "Start (ET)")
+endT    = input.time(timestamp("America/New_York", 2026, 1, 2, 23, 59), "End (ET)")
+stopPct = input.float(0.70, "Stop % below the limit", step = 0.01)
+
+if timeframe.period != "1"
+    runtime.error("ARCA BENCH-LONG-RTH v1 must run on a 1-minute chart")
+
+inRange = time >= startT and time <= endT
+hh = hour(time, "America/New_York")
+mm = minute(time, "America/New_York")
+var int armed = 0
+
+if inRange and hh == 9 and mm == 30 and strategy.position_size == 0
+    lim = close
+    stp = math.floor(lim * (1 - stopPct / 100) / syminfo.mintick) * syminfo.mintick
+    strategy.entry("L", strategy.long, limit = lim)
+    strategy.exit("STOP", "L", stop = stp)
+    armed := 3
+else if armed > 0
+    armed -= 1
+    if armed == 0 and strategy.position_size == 0
+        strategy.cancel("L")
+
+if hh == 15 and mm == 54
+    strategy.cancel("L")
+    strategy.close_all(comment = "FLAT_1555")

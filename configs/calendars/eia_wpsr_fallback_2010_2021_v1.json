@@ -1,0 +1,4349 @@
+{
+ "id": "eia_wpsr_fallback_2010_2021_v1",
+ "for": "FLOWTREND-CL-v1",
+ "generated_by": "src/research/flowtrend_cl.calendar_document",
+ "coverage": [
+  "2010-06-06",
+  "2021-06-30"
+ ],
+ "timezone": "America/New_York",
+ "columns": "date, skip_from, skip_until (5-minute bar ends, inclusive), reason",
+ "variant": "literal",
+ "rule": {
+  "wednesday": {
+   "skip_from": "09:00",
+   "skip_until": "11:10"
+  },
+  "holiday_week": {
+   "holiday_weekdays": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "skip_weekdays": [
+    3
+   ],
+   "skip_from": "09:00",
+   "skip_until": "11:10"
+  }
+ },
+ "owner_words": "fallback EIA calendar (skipping Wednesday mornings and holiday-week Thursday mornings from 09:00\u201311:15 ET)",
+ "label": "Fallback by rule, not a release archive. Shutdown and weather delays are not captured. Under the literal rule, delayed releases at 11:00 or later and Friday releases are not cleared, so the dead 'CL EIA initial-reaction momentum' row is not excluded on those days (about 82 Thursdays; the 0.95 rank cap is the only other guard).",
+ "federal_holidays_observed": {
+  "2010-07-05": "Independence Day",
+  "2010-09-06": "Labor Day",
+  "2010-10-11": "Columbus Day",
+  "2010-11-11": "Veterans Day",
+  "2010-11-25": "Thanksgiving Day",
+  "2010-12-24": "Christmas Day",
+  "2010-12-31": "New Year's Day",
+  "2011-01-17": "Martin Luther King Jr. Day",
+  "2011-02-21": "Washington's Birthday",
+  "2011-05-30": "Memorial Day",
+  "2011-07-04": "Independence Day",
+  "2011-09-05": "Labor Day",
+  "2011-10-10": "Columbus Day",
+  "2011-11-11": "Veterans Day",
+  "2011-11-24": "Thanksgiving Day",
+  "2011-12-26": "Christmas Day",
+  "2012-01-02": "New Year's Day",
+  "2012-01-16": "Martin Luther King Jr. Day",
+  "2012-02-20": "Washington's Birthday",
+  "2012-05-28": "Memorial Day",
+  "2012-07-04": "Independence Day",
+  "2012-09-03": "Labor Day",
+  "2012-10-08": "Columbus Day",
+  "2012-11-12": "Veterans Day",
+  "2012-11-22": "Thanksgiving Day",
+  "2012-12-25": "Christmas Day",
+  "2013-01-01": "New Year's Day",
+  "2013-01-21": "Martin Luther King Jr. Day",
+  "2013-02-18": "Washington's Birthday",
+  "2013-05-27": "Memorial Day",
+  "2013-07-04": "Independence Day",
+  "2013-09-02": "Labor Day",
+  "2013-10-14": "Columbus Day",
+  "2013-11-11": "Veterans Day",
+  "2013-11-28": "Thanksgiving Day",
+  "2013-12-25": "Christmas Day",
+  "2014-01-01": "New Year's Day",
+  "2014-01-20": "Martin Luther King Jr. Day",
+  "2014-02-17": "Washington's Birthday",
+  "2014-05-26": "Memorial Day",
+  "2014-07-04": "Independence Day",
+  "2014-09-01": "Labor Day",
+  "2014-10-13": "Columbus Day",
+  "2014-11-11": "Veterans Day",
+  "2014-11-27": "Thanksgiving Day",
+  "2014-12-25": "Christmas Day",
+  "2015-01-01": "New Year's Day",
+  "2015-01-19": "Martin Luther King Jr. Day",
+  "2015-02-16": "Washington's Birthday",
+  "2015-05-25": "Memorial Day",
+  "2015-07-03": "Independence Day",
+  "2015-09-07": "Labor Day",
+  "2015-10-12": "Columbus Day",
+  "2015-11-11": "Veterans Day",
+  "2015-11-26": "Thanksgiving Day",
+  "2015-12-25": "Christmas Day",
+  "2016-01-01": "New Year's Day",
+  "2016-01-18": "Martin Luther King Jr. Day",
+  "2016-02-15": "Washington's Birthday",
+  "2016-05-30": "Memorial Day",
+  "2016-07-04": "Independence Day",
+  "2016-09-05": "Labor Day",
+  "2016-10-10": "Columbus Day",
+  "2016-11-11": "Veterans Day",
+  "2016-11-24": "Thanksgiving Day",
+  "2016-12-26": "Christmas Day",
+  "2017-01-02": "New Year's Day",
+  "2017-01-16": "Martin Luther King Jr. Day",
+  "2017-02-20": "Washington's Birthday",
+  "2017-05-29": "Memorial Day",
+  "2017-07-04": "Independence Day",
+  "2017-09-04": "Labor Day",
+  "2017-10-09": "Columbus Day",
+  "2017-11-10": "Veterans Day",
+  "2017-11-23": "Thanksgiving Day",
+  "2017-12-25": "Christmas Day",
+  "2018-01-01": "New Year's Day",
+  "2018-01-15": "Martin Luther King Jr. Day",
+  "2018-02-19": "Washington's Birthday",
+  "2018-05-28": "Memorial Day",
+  "2018-07-04": "Independence Day",
+  "2018-09-03": "Labor Day",
+  "2018-10-08": "Columbus Day",
+  "2018-11-12": "Veterans Day",
+  "2018-11-22": "Thanksgiving Day",
+  "2018-12-25": "Christmas Day",
+  "2019-01-01": "New Year's Day",
+  "2019-01-21": "Martin Luther King Jr. Day",
+  "2019-02-18": "Washington's Birthday",
+  "2019-05-27": "Memorial Day",
+  "2019-07-04": "Independence Day",
+  "2019-09-02": "Labor Day",
+  "2019-10-14": "Columbus Day",
+  "2019-11-11": "Veterans Day",
+  "2019-11-28": "Thanksgiving Day",
+  "2019-12-25": "Christmas Day",
+  "2020-01-01": "New Year's Day",
+  "2020-01-20": "Martin Luther King Jr. Day",
+  "2020-02-17": "Washington's Birthday",
+  "2020-05-25": "Memorial Day",
+  "2020-07-03": "Independence Day",
+  "2020-09-07": "Labor Day",
+  "2020-10-12": "Columbus Day",
+  "2020-11-11": "Veterans Day",
+  "2020-11-26": "Thanksgiving Day",
+  "2020-12-25": "Christmas Day",
+  "2021-01-01": "New Year's Day",
+  "2021-01-18": "Martin Luther King Jr. Day",
+  "2021-02-15": "Washington's Birthday",
+  "2021-05-31": "Memorial Day",
+  "2021-06-18": "Juneteenth"
+ },
+ "non_decision_weekdays": {
+  "2010-07-05": "federal holiday: Independence Day",
+  "2010-09-06": "federal holiday: Labor Day",
+  "2010-10-11": "federal holiday: Columbus Day",
+  "2010-11-11": "federal holiday: Veterans Day",
+  "2010-11-25": "federal holiday: Thanksgiving Day",
+  "2010-11-26": "day after Thanksgiving",
+  "2010-12-24": "federal holiday: Christmas Day",
+  "2010-12-31": "federal holiday: New Year's Day",
+  "2011-01-17": "federal holiday: Martin Luther King Jr. Day",
+  "2011-02-21": "federal holiday: Washington's Birthday",
+  "2011-04-22": "Good Friday",
+  "2011-05-30": "federal holiday: Memorial Day",
+  "2011-07-04": "federal holiday: Independence Day",
+  "2011-09-05": "federal holiday: Labor Day",
+  "2011-10-10": "federal holiday: Columbus Day",
+  "2011-11-11": "federal holiday: Veterans Day",
+  "2011-11-24": "federal holiday: Thanksgiving Day",
+  "2011-11-25": "day after Thanksgiving",
+  "2011-12-26": "federal holiday: Christmas Day",
+  "2012-01-02": "federal holiday: New Year's Day",
+  "2012-01-16": "federal holiday: Martin Luther King Jr. Day",
+  "2012-02-20": "federal holiday: Washington's Birthday",
+  "2012-04-06": "Good Friday",
+  "2012-05-28": "federal holiday: Memorial Day",
+  "2012-07-04": "federal holiday: Independence Day",
+  "2012-09-03": "federal holiday: Labor Day",
+  "2012-10-08": "federal holiday: Columbus Day",
+  "2012-11-12": "federal holiday: Veterans Day",
+  "2012-11-22": "federal holiday: Thanksgiving Day",
+  "2012-11-23": "day after Thanksgiving",
+  "2012-12-24": "24 December",
+  "2012-12-25": "federal holiday: Christmas Day",
+  "2013-01-01": "federal holiday: New Year's Day",
+  "2013-01-21": "federal holiday: Martin Luther King Jr. Day",
+  "2013-02-18": "federal holiday: Washington's Birthday",
+  "2013-03-29": "Good Friday",
+  "2013-05-27": "federal holiday: Memorial Day",
+  "2013-07-04": "federal holiday: Independence Day",
+  "2013-09-02": "federal holiday: Labor Day",
+  "2013-10-14": "federal holiday: Columbus Day",
+  "2013-11-11": "federal holiday: Veterans Day",
+  "2013-11-28": "federal holiday: Thanksgiving Day",
+  "2013-11-29": "day after Thanksgiving",
+  "2013-12-24": "24 December",
+  "2013-12-25": "federal holiday: Christmas Day",
+  "2014-01-01": "federal holiday: New Year's Day",
+  "2014-01-20": "federal holiday: Martin Luther King Jr. Day",
+  "2014-02-17": "federal holiday: Washington's Birthday",
+  "2014-04-18": "Good Friday",
+  "2014-05-26": "federal holiday: Memorial Day",
+  "2014-07-04": "federal holiday: Independence Day",
+  "2014-09-01": "federal holiday: Labor Day",
+  "2014-10-13": "federal holiday: Columbus Day",
+  "2014-11-11": "federal holiday: Veterans Day",
+  "2014-11-27": "federal holiday: Thanksgiving Day",
+  "2014-11-28": "day after Thanksgiving",
+  "2014-12-24": "24 December",
+  "2014-12-25": "federal holiday: Christmas Day",
+  "2015-01-01": "federal holiday: New Year's Day",
+  "2015-01-19": "federal holiday: Martin Luther King Jr. Day",
+  "2015-02-16": "federal holiday: Washington's Birthday",
+  "2015-04-03": "Good Friday",
+  "2015-05-25": "federal holiday: Memorial Day",
+  "2015-07-03": "federal holiday: Independence Day",
+  "2015-09-07": "federal holiday: Labor Day",
+  "2015-10-12": "federal holiday: Columbus Day",
+  "2015-11-11": "federal holiday: Veterans Day",
+  "2015-11-26": "federal holiday: Thanksgiving Day",
+  "2015-11-27": "day after Thanksgiving",
+  "2015-12-24": "24 December",
+  "2015-12-25": "federal holiday: Christmas Day",
+  "2016-01-01": "federal holiday: New Year's Day",
+  "2016-01-18": "federal holiday: Martin Luther King Jr. Day",
+  "2016-02-15": "federal holiday: Washington's Birthday",
+  "2016-03-25": "Good Friday",
+  "2016-05-30": "federal holiday: Memorial Day",
+  "2016-07-04": "federal holiday: Independence Day",
+  "2016-09-05": "federal holiday: Labor Day",
+  "2016-10-10": "federal holiday: Columbus Day",
+  "2016-11-11": "federal holiday: Veterans Day",
+  "2016-11-24": "federal holiday: Thanksgiving Day",
+  "2016-11-25": "day after Thanksgiving",
+  "2016-12-26": "federal holiday: Christmas Day",
+  "2017-01-02": "federal holiday: New Year's Day",
+  "2017-01-16": "federal holiday: Martin Luther King Jr. Day",
+  "2017-02-20": "federal holiday: Washington's Birthday",
+  "2017-04-14": "Good Friday",
+  "2017-05-29": "federal holiday: Memorial Day",
+  "2017-07-04": "federal holiday: Independence Day",
+  "2017-09-04": "federal holiday: Labor Day",
+  "2017-10-09": "federal holiday: Columbus Day",
+  "2017-11-10": "federal holiday: Veterans Day",
+  "2017-11-23": "federal holiday: Thanksgiving Day",
+  "2017-11-24": "day after Thanksgiving",
+  "2017-12-25": "federal holiday: Christmas Day",
+  "2018-01-01": "federal holiday: New Year's Day",
+  "2018-01-15": "federal holiday: Martin Luther King Jr. Day",
+  "2018-02-19": "federal holiday: Washington's Birthday",
+  "2018-03-30": "Good Friday",
+  "2018-05-28": "federal holiday: Memorial Day",
+  "2018-07-04": "federal holiday: Independence Day",
+  "2018-09-03": "federal holiday: Labor Day",
+  "2018-10-08": "federal holiday: Columbus Day",
+  "2018-11-12": "federal holiday: Veterans Day",
+  "2018-11-22": "federal holiday: Thanksgiving Day",
+  "2018-11-23": "day after Thanksgiving",
+  "2018-12-24": "24 December",
+  "2018-12-25": "federal holiday: Christmas Day",
+  "2019-01-01": "federal holiday: New Year's Day",
+  "2019-01-21": "federal holiday: Martin Luther King Jr. Day",
+  "2019-02-18": "federal holiday: Washington's Birthday",
+  "2019-04-19": "Good Friday",
+  "2019-05-27": "federal holiday: Memorial Day",
+  "2019-07-04": "federal holiday: Independence Day",
+  "2019-09-02": "federal holiday: Labor Day",
+  "2019-10-14": "federal holiday: Columbus Day",
+  "2019-11-11": "federal holiday: Veterans Day",
+  "2019-11-28": "federal holiday: Thanksgiving Day",
+  "2019-11-29": "day after Thanksgiving",
+  "2019-12-24": "24 December",
+  "2019-12-25": "federal holiday: Christmas Day",
+  "2020-01-01": "federal holiday: New Year's Day",
+  "2020-01-20": "federal holiday: Martin Luther King Jr. Day",
+  "2020-02-17": "federal holiday: Washington's Birthday",
+  "2020-04-10": "Good Friday",
+  "2020-04-20": "April 2020 negative-price dates",
+  "2020-04-21": "April 2020 negative-price dates",
+  "2020-04-22": "April 2020 negative-price dates",
+  "2020-05-25": "federal holiday: Memorial Day",
+  "2020-07-03": "federal holiday: Independence Day",
+  "2020-09-07": "federal holiday: Labor Day",
+  "2020-10-12": "federal holiday: Columbus Day",
+  "2020-11-11": "federal holiday: Veterans Day",
+  "2020-11-26": "federal holiday: Thanksgiving Day",
+  "2020-11-27": "day after Thanksgiving",
+  "2020-12-24": "24 December",
+  "2020-12-25": "federal holiday: Christmas Day",
+  "2021-01-01": "federal holiday: New Year's Day",
+  "2021-01-18": "federal holiday: Martin Luther King Jr. Day",
+  "2021-02-15": "federal holiday: Washington's Birthday",
+  "2021-04-02": "Good Friday",
+  "2021-05-31": "federal holiday: Memorial Day",
+  "2021-06-18": "federal holiday: Juneteenth"
+ },
+ "rows": [
+  {
+   "date": "2010-06-09",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2010-06-16",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2010-06-23",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2010-06-30",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2010-07-07",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2010-07-08",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2010-07-05 Independence Day): delayed release"
+  },
+  {
+   "date": "2010-07-14",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2010-07-21",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2010-07-28",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2010-08-04",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2010-08-11",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2010-08-18",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2010-08-25",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2010-09-01",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2010-09-08",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2010-09-09",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2010-09-06 Labor Day): delayed release"
+  },
+  {
+   "date": "2010-09-15",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2010-09-22",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2010-09-29",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2010-10-06",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2010-10-13",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2010-10-14",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2010-10-11 Columbus Day): delayed release"
+  },
+  {
+   "date": "2010-10-20",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2010-10-27",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2010-11-03",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2010-11-10",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2010-11-11",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2010-11-11 Veterans Day): delayed release"
+  },
+  {
+   "date": "2010-11-17",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2010-11-24",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2010-11-25",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2010-11-25 Thanksgiving Day): delayed release"
+  },
+  {
+   "date": "2010-12-01",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2010-12-08",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2010-12-15",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2010-12-22",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2010-12-29",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-01-05",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-01-12",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-01-19",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-01-20",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2011-01-17 Martin Luther King Jr. Day): delayed release"
+  },
+  {
+   "date": "2011-01-26",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-02-02",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-02-09",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-02-16",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-02-23",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-02-24",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2011-02-21 Washington's Birthday): delayed release"
+  },
+  {
+   "date": "2011-03-02",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-03-09",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-03-16",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-03-23",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-03-30",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-04-06",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-04-13",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-04-20",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-04-27",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-05-04",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-05-11",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-05-18",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-05-25",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-06-01",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-06-02",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2011-05-30 Memorial Day): delayed release"
+  },
+  {
+   "date": "2011-06-08",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-06-15",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-06-22",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-06-29",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-07-06",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-07-07",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2011-07-04 Independence Day): delayed release"
+  },
+  {
+   "date": "2011-07-13",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-07-20",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-07-27",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-08-03",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-08-10",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-08-17",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-08-24",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-08-31",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-09-07",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-09-08",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2011-09-05 Labor Day): delayed release"
+  },
+  {
+   "date": "2011-09-14",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-09-21",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-09-28",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-10-05",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-10-12",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-10-13",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2011-10-10 Columbus Day): delayed release"
+  },
+  {
+   "date": "2011-10-19",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-10-26",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-11-02",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-11-09",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-11-16",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-11-23",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-11-24",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2011-11-24 Thanksgiving Day): delayed release"
+  },
+  {
+   "date": "2011-11-30",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-12-07",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-12-14",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-12-21",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-12-28",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2011-12-29",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2011-12-26 Christmas Day): delayed release"
+  },
+  {
+   "date": "2012-01-04",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-01-05",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2012-01-02 New Year's Day): delayed release"
+  },
+  {
+   "date": "2012-01-11",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-01-18",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-01-19",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2012-01-16 Martin Luther King Jr. Day): delayed release"
+  },
+  {
+   "date": "2012-01-25",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-02-01",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-02-08",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-02-15",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-02-22",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-02-23",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2012-02-20 Washington's Birthday): delayed release"
+  },
+  {
+   "date": "2012-02-29",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-03-07",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-03-14",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-03-21",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-03-28",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-04-04",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-04-11",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-04-18",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-04-25",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-05-02",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-05-09",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-05-16",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-05-23",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-05-30",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-05-31",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2012-05-28 Memorial Day): delayed release"
+  },
+  {
+   "date": "2012-06-06",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-06-13",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-06-20",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-06-27",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-07-04",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-07-05",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2012-07-04 Independence Day): delayed release"
+  },
+  {
+   "date": "2012-07-11",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-07-18",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-07-25",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-08-01",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-08-08",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-08-15",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-08-22",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-08-29",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-09-05",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-09-06",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2012-09-03 Labor Day): delayed release"
+  },
+  {
+   "date": "2012-09-12",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-09-19",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-09-26",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-10-03",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-10-10",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-10-11",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2012-10-08 Columbus Day): delayed release"
+  },
+  {
+   "date": "2012-10-17",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-10-24",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-10-31",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-11-07",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-11-14",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-11-15",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2012-11-12 Veterans Day): delayed release"
+  },
+  {
+   "date": "2012-11-21",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-11-22",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2012-11-22 Thanksgiving Day): delayed release"
+  },
+  {
+   "date": "2012-11-28",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-12-05",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-12-12",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-12-19",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-12-26",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2012-12-27",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2012-12-25 Christmas Day): delayed release"
+  },
+  {
+   "date": "2013-01-02",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-01-03",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2013-01-01 New Year's Day): delayed release"
+  },
+  {
+   "date": "2013-01-09",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-01-16",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-01-23",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-01-24",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2013-01-21 Martin Luther King Jr. Day): delayed release"
+  },
+  {
+   "date": "2013-01-30",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-02-06",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-02-13",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-02-20",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-02-21",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2013-02-18 Washington's Birthday): delayed release"
+  },
+  {
+   "date": "2013-02-27",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-03-06",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-03-13",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-03-20",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-03-27",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-04-03",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-04-10",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-04-17",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-04-24",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-05-01",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-05-08",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-05-15",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-05-22",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-05-29",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-05-30",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2013-05-27 Memorial Day): delayed release"
+  },
+  {
+   "date": "2013-06-05",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-06-12",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-06-19",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-06-26",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-07-03",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-07-04",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2013-07-04 Independence Day): delayed release"
+  },
+  {
+   "date": "2013-07-10",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-07-17",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-07-24",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-07-31",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-08-07",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-08-14",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-08-21",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-08-28",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-09-04",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-09-05",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2013-09-02 Labor Day): delayed release"
+  },
+  {
+   "date": "2013-09-11",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-09-18",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-09-25",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-10-02",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-10-09",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-10-16",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-10-17",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2013-10-14 Columbus Day): delayed release"
+  },
+  {
+   "date": "2013-10-23",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-10-30",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-11-06",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-11-13",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-11-14",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2013-11-11 Veterans Day): delayed release"
+  },
+  {
+   "date": "2013-11-20",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-11-27",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-11-28",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2013-11-28 Thanksgiving Day): delayed release"
+  },
+  {
+   "date": "2013-12-04",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-12-11",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-12-18",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-12-25",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2013-12-26",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2013-12-25 Christmas Day): delayed release"
+  },
+  {
+   "date": "2014-01-01",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-01-02",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2014-01-01 New Year's Day): delayed release"
+  },
+  {
+   "date": "2014-01-08",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-01-15",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-01-22",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-01-23",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2014-01-20 Martin Luther King Jr. Day): delayed release"
+  },
+  {
+   "date": "2014-01-29",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-02-05",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-02-12",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-02-19",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-02-20",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2014-02-17 Washington's Birthday): delayed release"
+  },
+  {
+   "date": "2014-02-26",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-03-05",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-03-12",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-03-19",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-03-26",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-04-02",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-04-09",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-04-16",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-04-23",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-04-30",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-05-07",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-05-14",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-05-21",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-05-28",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-05-29",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2014-05-26 Memorial Day): delayed release"
+  },
+  {
+   "date": "2014-06-04",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-06-11",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-06-18",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-06-25",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-07-02",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-07-09",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-07-16",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-07-23",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-07-30",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-08-06",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-08-13",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-08-20",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-08-27",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-09-03",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-09-04",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2014-09-01 Labor Day): delayed release"
+  },
+  {
+   "date": "2014-09-10",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-09-17",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-09-24",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-10-01",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-10-08",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-10-15",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-10-16",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2014-10-13 Columbus Day): delayed release"
+  },
+  {
+   "date": "2014-10-22",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-10-29",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-11-05",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-11-12",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-11-13",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2014-11-11 Veterans Day): delayed release"
+  },
+  {
+   "date": "2014-11-19",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-11-26",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-11-27",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2014-11-27 Thanksgiving Day): delayed release"
+  },
+  {
+   "date": "2014-12-03",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-12-10",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-12-17",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-12-24",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2014-12-25",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2014-12-25 Christmas Day): delayed release"
+  },
+  {
+   "date": "2014-12-31",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-01-01",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2015-01-01 New Year's Day): delayed release"
+  },
+  {
+   "date": "2015-01-07",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-01-14",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-01-21",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-01-22",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2015-01-19 Martin Luther King Jr. Day): delayed release"
+  },
+  {
+   "date": "2015-01-28",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-02-04",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-02-11",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-02-18",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-02-19",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2015-02-16 Washington's Birthday): delayed release"
+  },
+  {
+   "date": "2015-02-25",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-03-04",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-03-11",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-03-18",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-03-25",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-04-01",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-04-08",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-04-15",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-04-22",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-04-29",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-05-06",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-05-13",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-05-20",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-05-27",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-05-28",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2015-05-25 Memorial Day): delayed release"
+  },
+  {
+   "date": "2015-06-03",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-06-10",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-06-17",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-06-24",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-07-01",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-07-08",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-07-15",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-07-22",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-07-29",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-08-05",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-08-12",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-08-19",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-08-26",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-09-02",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-09-09",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-09-10",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2015-09-07 Labor Day): delayed release"
+  },
+  {
+   "date": "2015-09-16",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-09-23",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-09-30",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-10-07",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-10-14",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-10-15",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2015-10-12 Columbus Day): delayed release"
+  },
+  {
+   "date": "2015-10-21",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-10-28",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-11-04",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-11-11",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-11-12",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2015-11-11 Veterans Day): delayed release"
+  },
+  {
+   "date": "2015-11-18",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-11-25",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-11-26",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2015-11-26 Thanksgiving Day): delayed release"
+  },
+  {
+   "date": "2015-12-02",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-12-09",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-12-16",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-12-23",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2015-12-30",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-01-06",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-01-13",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-01-20",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-01-21",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2016-01-18 Martin Luther King Jr. Day): delayed release"
+  },
+  {
+   "date": "2016-01-27",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-02-03",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-02-10",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-02-17",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-02-18",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2016-02-15 Washington's Birthday): delayed release"
+  },
+  {
+   "date": "2016-02-24",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-03-02",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-03-09",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-03-16",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-03-23",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-03-30",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-04-06",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-04-13",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-04-20",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-04-27",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-05-04",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-05-11",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-05-18",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-05-25",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-06-01",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-06-02",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2016-05-30 Memorial Day): delayed release"
+  },
+  {
+   "date": "2016-06-08",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-06-15",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-06-22",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-06-29",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-07-06",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-07-07",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2016-07-04 Independence Day): delayed release"
+  },
+  {
+   "date": "2016-07-13",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-07-20",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-07-27",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-08-03",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-08-10",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-08-17",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-08-24",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-08-31",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-09-07",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-09-08",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2016-09-05 Labor Day): delayed release"
+  },
+  {
+   "date": "2016-09-14",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-09-21",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-09-28",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-10-05",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-10-12",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-10-13",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2016-10-10 Columbus Day): delayed release"
+  },
+  {
+   "date": "2016-10-19",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-10-26",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-11-02",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-11-09",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-11-16",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-11-23",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-11-24",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2016-11-24 Thanksgiving Day): delayed release"
+  },
+  {
+   "date": "2016-11-30",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-12-07",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-12-14",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-12-21",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-12-28",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2016-12-29",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2016-12-26 Christmas Day): delayed release"
+  },
+  {
+   "date": "2017-01-04",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-01-05",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2017-01-02 New Year's Day): delayed release"
+  },
+  {
+   "date": "2017-01-11",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-01-18",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-01-19",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2017-01-16 Martin Luther King Jr. Day): delayed release"
+  },
+  {
+   "date": "2017-01-25",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-02-01",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-02-08",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-02-15",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-02-22",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-02-23",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2017-02-20 Washington's Birthday): delayed release"
+  },
+  {
+   "date": "2017-03-01",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-03-08",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-03-15",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-03-22",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-03-29",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-04-05",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-04-12",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-04-19",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-04-26",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-05-03",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-05-10",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-05-17",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-05-24",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-05-31",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-06-01",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2017-05-29 Memorial Day): delayed release"
+  },
+  {
+   "date": "2017-06-07",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-06-14",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-06-21",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-06-28",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-07-05",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-07-06",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2017-07-04 Independence Day): delayed release"
+  },
+  {
+   "date": "2017-07-12",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-07-19",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-07-26",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-08-02",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-08-09",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-08-16",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-08-23",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-08-30",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-09-06",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-09-07",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2017-09-04 Labor Day): delayed release"
+  },
+  {
+   "date": "2017-09-13",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-09-20",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-09-27",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-10-04",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-10-11",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-10-12",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2017-10-09 Columbus Day): delayed release"
+  },
+  {
+   "date": "2017-10-18",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-10-25",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-11-01",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-11-08",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-11-15",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-11-22",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-11-23",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2017-11-23 Thanksgiving Day): delayed release"
+  },
+  {
+   "date": "2017-11-29",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-12-06",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-12-13",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-12-20",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-12-27",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2017-12-28",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2017-12-25 Christmas Day): delayed release"
+  },
+  {
+   "date": "2018-01-03",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-01-04",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2018-01-01 New Year's Day): delayed release"
+  },
+  {
+   "date": "2018-01-10",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-01-17",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-01-18",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2018-01-15 Martin Luther King Jr. Day): delayed release"
+  },
+  {
+   "date": "2018-01-24",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-01-31",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-02-07",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-02-14",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-02-21",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-02-22",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2018-02-19 Washington's Birthday): delayed release"
+  },
+  {
+   "date": "2018-02-28",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-03-07",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-03-14",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-03-21",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-03-28",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-04-04",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-04-11",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-04-18",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-04-25",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-05-02",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-05-09",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-05-16",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-05-23",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-05-30",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-05-31",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2018-05-28 Memorial Day): delayed release"
+  },
+  {
+   "date": "2018-06-06",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-06-13",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-06-20",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-06-27",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-07-04",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-07-05",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2018-07-04 Independence Day): delayed release"
+  },
+  {
+   "date": "2018-07-11",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-07-18",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-07-25",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-08-01",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-08-08",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-08-15",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-08-22",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-08-29",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-09-05",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-09-06",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2018-09-03 Labor Day): delayed release"
+  },
+  {
+   "date": "2018-09-12",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-09-19",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-09-26",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-10-03",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-10-10",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-10-11",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2018-10-08 Columbus Day): delayed release"
+  },
+  {
+   "date": "2018-10-17",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-10-24",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-10-31",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-11-07",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-11-14",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-11-15",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2018-11-12 Veterans Day): delayed release"
+  },
+  {
+   "date": "2018-11-21",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-11-22",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2018-11-22 Thanksgiving Day): delayed release"
+  },
+  {
+   "date": "2018-11-28",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-12-05",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-12-12",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-12-19",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-12-26",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2018-12-27",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2018-12-25 Christmas Day): delayed release"
+  },
+  {
+   "date": "2019-01-02",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-01-03",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2019-01-01 New Year's Day): delayed release"
+  },
+  {
+   "date": "2019-01-09",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-01-16",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-01-23",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-01-24",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2019-01-21 Martin Luther King Jr. Day): delayed release"
+  },
+  {
+   "date": "2019-01-30",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-02-06",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-02-13",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-02-20",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-02-21",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2019-02-18 Washington's Birthday): delayed release"
+  },
+  {
+   "date": "2019-02-27",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-03-06",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-03-13",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-03-20",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-03-27",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-04-03",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-04-10",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-04-17",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-04-24",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-05-01",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-05-08",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-05-15",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-05-22",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-05-29",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-05-30",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2019-05-27 Memorial Day): delayed release"
+  },
+  {
+   "date": "2019-06-05",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-06-12",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-06-19",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-06-26",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-07-03",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-07-04",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2019-07-04 Independence Day): delayed release"
+  },
+  {
+   "date": "2019-07-10",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-07-17",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-07-24",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-07-31",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-08-07",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-08-14",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-08-21",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-08-28",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-09-04",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-09-05",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2019-09-02 Labor Day): delayed release"
+  },
+  {
+   "date": "2019-09-11",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-09-18",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-09-25",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-10-02",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-10-09",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-10-16",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-10-17",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2019-10-14 Columbus Day): delayed release"
+  },
+  {
+   "date": "2019-10-23",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-10-30",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-11-06",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-11-13",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-11-14",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2019-11-11 Veterans Day): delayed release"
+  },
+  {
+   "date": "2019-11-20",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-11-27",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-11-28",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2019-11-28 Thanksgiving Day): delayed release"
+  },
+  {
+   "date": "2019-12-04",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-12-11",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-12-18",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-12-25",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2019-12-26",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2019-12-25 Christmas Day): delayed release"
+  },
+  {
+   "date": "2020-01-01",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-01-02",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2020-01-01 New Year's Day): delayed release"
+  },
+  {
+   "date": "2020-01-08",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-01-15",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-01-22",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-01-23",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2020-01-20 Martin Luther King Jr. Day): delayed release"
+  },
+  {
+   "date": "2020-01-29",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-02-05",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-02-12",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-02-19",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-02-20",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2020-02-17 Washington's Birthday): delayed release"
+  },
+  {
+   "date": "2020-02-26",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-03-04",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-03-11",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-03-18",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-03-25",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-04-01",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-04-08",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-04-15",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-04-22",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-04-29",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-05-06",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-05-13",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-05-20",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-05-27",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-05-28",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2020-05-25 Memorial Day): delayed release"
+  },
+  {
+   "date": "2020-06-03",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-06-10",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-06-17",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-06-24",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-07-01",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-07-08",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-07-15",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-07-22",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-07-29",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-08-05",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-08-12",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-08-19",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-08-26",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-09-02",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-09-09",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-09-10",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2020-09-07 Labor Day): delayed release"
+  },
+  {
+   "date": "2020-09-16",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-09-23",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-09-30",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-10-07",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-10-14",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-10-15",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2020-10-12 Columbus Day): delayed release"
+  },
+  {
+   "date": "2020-10-21",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-10-28",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-11-04",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-11-11",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-11-12",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2020-11-11 Veterans Day): delayed release"
+  },
+  {
+   "date": "2020-11-18",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-11-25",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-11-26",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2020-11-26 Thanksgiving Day): delayed release"
+  },
+  {
+   "date": "2020-12-02",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-12-09",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-12-16",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-12-23",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2020-12-30",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2021-01-06",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2021-01-13",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2021-01-20",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2021-01-21",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2021-01-18 Martin Luther King Jr. Day): delayed release"
+  },
+  {
+   "date": "2021-01-27",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2021-02-03",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2021-02-10",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2021-02-17",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2021-02-18",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2021-02-15 Washington's Birthday): delayed release"
+  },
+  {
+   "date": "2021-02-24",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2021-03-03",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2021-03-10",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2021-03-17",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2021-03-24",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2021-03-31",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2021-04-07",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2021-04-14",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2021-04-21",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2021-04-28",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2021-05-05",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2021-05-12",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2021-05-19",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2021-05-26",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2021-06-02",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2021-06-03",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "holiday week (2021-05-31 Memorial Day): delayed release"
+  },
+  {
+   "date": "2021-06-09",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2021-06-16",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2021-06-23",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  },
+  {
+   "date": "2021-06-30",
+   "skip_from": "09:00",
+   "skip_until": "11:10",
+   "reason": "Wednesday: standard 10:30 ET release"
+  }
+ ]
+}

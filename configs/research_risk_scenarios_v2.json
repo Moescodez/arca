@@ -1,0 +1,80 @@
+{
+ "id": "ARCA-RESEARCH-RISK-SCENARIO-v2",
+ "adopted": "2026-11-25",
+ "approval": "Owner, 2026-11-25: 'anything below 300 is not' (meaningful), actual trades 'like 500 each depends on the setup', then 'ok' to 'make $500 the primary backtest size' with $250 and $1,000 kept beside it",
+ "doc": "docs/research/RESEARCH_RISK_SCENARIO_v1.md (method unchanged; only the headline amount changed)",
+ "not_changed": "MNQ-C1's frozen $250 risk rule, every registered trial, the paper-execution protocols, and the R thresholds of research admission gates v2; the sizing method, products, fees, stress and funded-account fit rules of v1; every saved result",
+ "scenarios_usd": [
+  250,
+  500,
+  1000
+ ],
+ "primary_usd": 500,
+ "sizing": {
+  "method": "contracts = floor(nominal risk / planned risk per contract); planned risk per contract = (stop distance in ticks + reserve ticks) x tick value + round-trip fee (the paper kernel's sizing). Zero contracts means the trade is not executable at that risk",
+  "reserve_ticks": 2,
+  "fills": "the saved ledger's fills, which already include the modelled slippage; the same price for every contract (no market impact beyond the liquidity cap)",
+  "stress_extra_ticks_per_side": 2,
+  "liquidity_share_of_prior_5_minute_volume_max": 0.01
+ },
+ "products": {
+  "MNQ": {
+   "tick": 0.25,
+   "tick_value": 0.5,
+   "round_trip_fee": 1.22,
+   "mini": "NQ",
+   "mini_round_trip_fee": null
+  },
+  "MES": {
+   "tick": 0.25,
+   "tick_value": 1.25,
+   "round_trip_fee": 1.22,
+   "mini": "ES",
+   "mini_round_trip_fee": null
+  },
+  "MGC": {
+   "tick": 0.1,
+   "tick_value": 1.0,
+   "round_trip_fee": 1.92,
+   "mini": "GC",
+   "mini_round_trip_fee": 4.32
+  },
+  "source": "frozen research values: src/paper_execution/profiles.py (index micros $1.22, MGC $1.92) and src/paper_execution/topstep_rules.py (GC $4.32). NQ and ES fees are not on file, so index strategies are sized in micros only"
+ },
+ "funded_accounts": {
+  "source": "frozen research values in src/paper_execution/topstep_rules.py, not current vendor rules",
+  "50K": {
+   "mll": 2000,
+   "dll": 1000,
+   "max_micros": 50,
+   "max_mgc": 30,
+   "max_gc": 3
+  },
+  "100K": {
+   "mll": 3000,
+   "dll": 2000,
+   "max_micros": 100,
+   "max_mgc": 60,
+   "max_gc": 6
+  },
+  "150K": {
+   "mll": 4500,
+   "dll": 3000,
+   "max_micros": 150,
+   "max_mgc": 90,
+   "max_gc": 9
+  },
+  "fit": "max closed-trade drawdown < MLL, worst single-trade and worst single-day loss < DLL, and contracts within the account's limit; touch counts as breach"
+ },
+ "capital": "self-funded capital so the historical maximum drawdown is at most 50% (2 x drawdown) or 25% (4 x drawdown) of capital; exchange margin is not on file and is not included",
+ "report": [
+  "net expectancy in R and dollars",
+  "gross, net and stressed net",
+  "maximum drawdown in R and dollars",
+  "worst losing streak (trades and dollars)",
+  "worst day",
+  "required capital and funded-account fit",
+  "contract quantities, risk utilisation, trades not executable, liquidity breaches"
+ ],
+ "supersedes": "ARCA-RESEARCH-RISK-SCENARIO-v1 (configs/research_risk_scenarios_v1.json, kept unchanged; primary was $1,000)"
+}

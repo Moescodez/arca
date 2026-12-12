@@ -1,0 +1,37 @@
+{
+ "id": "ARCA-DESK-SEC-EVENTS-v1",
+ "status": "ACTIVE for src/desk/sec_events.py (owner 2026-11-27: 'do your thing', after the day-trader-skill vet named 8-K item flags as the idea worth keeping)",
+ "label": "Event-risk context from SEC EDGAR 8-K filings. A warning, never a signal and never a block; implies no edge.",
+ "watch": {
+  "tickers": ["AAPL", "MSFT", "NVDA", "AMZN", "META", "GOOGL", "AVGO", "TSLA", "COST", "NFLX"],
+  "why": "the largest Nasdaq-100 weights, which drive QQQ and so TQQQ/SQQQ; the owner may edit this list"
+ },
+ "forms": ["8-K", "8-K/A"],
+ "lookback": "filings whose SEC filingDate is today or the previous weekday (ET dates)",
+ "high_impact_items": {
+  "1.03": "bankruptcy or receivership",
+  "1.05": "material cybersecurity incident",
+  "2.02": "results of operations (earnings)",
+  "2.06": "material impairment",
+  "3.01": "delisting notice or failure to meet listing rule",
+  "4.02": "past financial statements no longer reliable",
+  "5.01": "change in control",
+  "5.02": "officer or director departure or appointment"
+ },
+ "other_items": {
+  "1.01": "material agreement", "1.02": "termination of material agreement", "2.01": "acquisition or disposition",
+  "2.03": "new material obligation", "2.04": "triggering event on an obligation", "2.05": "exit or disposal costs",
+  "3.02": "unregistered equity sale", "3.03": "change to holders' rights", "4.01": "auditor change",
+  "5.03": "charter or bylaw amendment", "5.07": "shareholder vote results", "7.01": "Regulation FD disclosure",
+  "8.01": "other events", "9.01": "financial statements and exhibits"
+ },
+ "sec_access": {
+  "user_agent_env": "SEC_EDGAR_USER_AGENT (or the older SEC_USER_AGENT)",
+  "user_agent_rule": "SEC requires a User-Agent naming the requester with a contact email. The owner puts it in .env themselves; Claude never writes, prints or stores it (private data rule).",
+  "max_requests_per_second": 8,
+  "ticker_map_url": "https://www.sec.gov/files/company_tickers.json",
+  "submissions_url": "https://data.sec.gov/submissions/CIK{cik10}.json",
+  "ticker_map_cache": "data/desk/sec_cache/company_tickers.json (public SEC file, refreshed when older than 7 days)"
+ },
+ "storage": "Filings are shown, not stored. Only SEC's public ticker-to-CIK map is cached. SEC EDGAR data is public US government information."
+}

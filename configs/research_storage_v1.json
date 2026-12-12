@@ -1,0 +1,11 @@
+{
+ "id": "ARCA-RESEARCH-STORAGE-v1",
+ "adopted": "2026-11-13",
+ "purpose": "Storage-light research (owner, 2026-11-13): TradingView runs the historical backtests; Arca keeps compact strategy files, the official exports, JSON metadata and hashes. No raw multi-year candle downloads.",
+ "min_free_gb": 6.0,
+ "why_min_free": "MNQ-C1's forward health check warns below 5 GB and fails below 2 GB; new research writes stop at 6 GB so they can never threaten the collector or the forward evaluation",
+ "research_tree": "reports/research",
+ "research_budget_mb": 500,
+ "per_run_max_mb": 25,
+ "retention": "Evidence is immutable: nothing is deleted automatically. An identical file (same sha256) is stored once. Licensed datasets and backups are never touched by this policy."
+}

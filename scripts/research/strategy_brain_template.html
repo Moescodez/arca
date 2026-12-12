@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arca Strategy Brain</title>
+<style>
+:root{
+  --bg:#0f1115;--panel:#161a21;--panel2:#1c212a;--line:#2a313c;--text:#e6e9ef;--muted:#8b94a3;--faint:#5b6473;
+  --accent:#7aa2ff;--win:#2fbf71;--loss:#ef5350;--warn:#f0b429;--or:rgba(122,162,255,.10);--orline:#7aa2ff;
+  --prior:#c792ea;--ema20:#f0b429;--ema50:#4dd0e1;--entry:#e6e9ef;--chip:#232934;
+  --up:#2fbf71;--down:#ef5350;
+}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){
+  --bg:#f6f7f9;--panel:#ffffff;--panel2:#f1f3f6;--line:#dde1e7;--text:#1b2230;--muted:#5f6b7a;--faint:#9aa4b2;
+  --accent:#2f5bd3;--or:rgba(47,91,211,.08);--orline:#2f5bd3;--prior:#8e44ad;--ema20:#c98a00;--ema50:#0097a7;--entry:#1b2230;--chip:#eef1f5;
+}}
+:root[data-theme="light"]{--bg:#f6f7f9;--panel:#ffffff;--panel2:#f1f3f6;--line:#dde1e7;--text:#1b2230;--muted:#5f6b7a;--faint:#9aa4b2;
+  --accent:#2f5bd3;--or:rgba(47,91,211,.08);--orline:#2f5bd3;--prior:#8e44ad;--ema20:#c98a00;--ema50:#0097a7;--entry:#1b2230;--chip:#eef1f5;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+header{display:flex;align-items:center;gap:16px;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0;font-weight:650;letter-spacing:.2px}
+header .sub{color:var(--muted);font-size:12.5px}
+header .sp{flex:1}
+button,select,input{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:5px 9px}
+button{cursor:pointer}button:hover{border-color:var(--accent)}
+.wrap{display:grid;grid-template-columns:300px 1fr;min-height:calc(100vh - 56px)}
+nav{border-right:1px solid var(--line);background:var(--panel);overflow:auto;max-height:calc(100vh - 56px);position:sticky;top:56px;padding:10px}
+nav input{width:100%;margin-bottom:8px}
+.fam{margin:12px 4px 4px;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.7px}
+.strat{padding:7px 8px;border-radius:8px;cursor:pointer;margin:2px 0}
+.strat:hover{background:var(--panel2)}.strat.on{background:var(--panel2);outline:1px solid var(--accent)}
+.strat .nm{font-size:13px}
+.mk{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.chip{font-size:11px;padding:1px 6px;border-radius:10px;background:var(--chip);color:var(--muted);border:1px solid transparent;cursor:pointer}
+.chip.on{border-color:var(--accent);color:var(--text)}
+.pos{color:var(--win)}.neg{color:var(--loss)}.wn{color:var(--warn)}
+main{padding:18px 22px;max-width:1500px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 10px}.card h3{font-size:13px;margin:0 0 8px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+.title{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.title h2{font-size:19px;margin:0}
+.badge{font-size:11.5px;padding:2px 8px;border-radius:10px;background:var(--chip);color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:12px}
+.kpi{background:var(--panel2);border-radius:9px;padding:8px 10px}.kpi .l{font-size:11.5px;color:var(--muted)}.kpi .v{font-size:17px;font-weight:620;font-variant-numeric:tabular-nums}
+.grid2{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}
+.pipe{counter-reset:s;list-style:none;margin:0;padding:0}
+.pipe li{position:relative;padding:6px 0 6px 34px;border-left:2px solid var(--line);margin-left:11px}
+.pipe li::before{counter-increment:s;content:counter(s);position:absolute;left:-12px;top:5px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:11.5px;display:grid;place-items:center;font-weight:650}
+.pipe li.c::before{background:var(--faint)}
+.funnel .row{display:grid;grid-template-columns:190px 1fr 60px;gap:8px;align-items:center;margin:5px 0;font-size:12.5px}
+.bar{height:12px;border-radius:6px;background:var(--panel2);overflow:hidden}.bar i{display:block;height:100%}
+table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--muted);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;position:sticky;top:0;background:var(--panel)}
+tr.sel td{background:var(--panel2)} tbody tr{cursor:pointer} tbody tr:hover td{background:var(--panel2)}
+.flag{font-size:10.5px;padding:1px 6px;border-radius:9px;background:rgba(240,180,41,.14);color:var(--warn);margin-right:3px}
+.tbl{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:9px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.chartbox{position:relative}
+svg text{fill:var(--muted);font-size:11px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:14px;height:3px;margin-right:5px;vertical-align:middle;background:var(--c)}
+.narr{font-size:13.5px;line-height:1.6}.narr ol{padding-left:20px;margin:6px 0}.narr li{margin:4px 0}
+.narr b{font-weight:620}
+.note{font-size:12px;color:var(--muted)}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12px;display:none;z-index:3;white-space:nowrap;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.diag td:first-child{white-space:normal}
+.empty{color:var(--muted);padding:20px;text-align:center}
+@media (max-width:1000px){.wrap{grid-template-columns:1fr}nav{position:static;max-height:none}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Arca Strategy Brain</h1>
+  <div class="sub">How Arca reads the chart, takes or refuses each signal, and manages every backtest trade · local and private · development results, not validation</div>
+  <div class="sp"></div>
+  <button id="theme" title="Toggle light/dark">◐</button>
+</header>
+<div class="wrap">
+  <nav><input id="q" placeholder="Filter strategies…"><div id="list"></div></nav>
+  <main id="main"><div class="empty">Pick a strategy on the left.</div></main>
+</div>
+<div class="tip" id="tip"></div>
+<script>const DATA=/*__DATA__*/null;</script>
+<script>
+(function(){
+const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=(x,d=2)=>x==null||Number.isNaN(x)?"—":Number(x).toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d});
+const money=x=>x==null?"—":(x<0?"−$":"$")+fmt(Math.abs(x),0);
+const cls=x=>x==null?"":x>0?"pos":x<0?"neg":"";
+const TICK={MNQ:.25,MES:.25,NQ:.25,ES:.25,M2K:.1,MGC:.1};
+const DISP={FILLED:"Taken (filled)",RISK_OR_LIQUIDITY_CAP:"Refused: risk or liquidity cap",HTF_MISMATCH:"Refused: higher timeframe disagrees",
+  POSITION_OPEN:"Skipped: already in a trade",DAILY_TRADE_CAP:"Skipped: 2 entries already today",ROLL_SESSION_EXCLUDED:"Skipped: contract roll day",
+  IOC_PRICE_LIMIT_NOT_FILLED:"Missed: price ran past the limit",GAP_INVALIDATED_STOP:"Missed: gapped through the stop",ENTRY_BAR_MISSING:"Missed: no entry bar",
+  NO_TRADE_RR:"Refused: reward:risk below 1",NO_TRADE_NO_TARGET:"Refused: no structural target",ACCOUNT_BREACHED:"Stopped: account limit breached"};
+const FLAG={WIDE_STOP:["Wide stop","Stop more than 2 ATR away: one loss costs a lot of room, few contracts fit the risk cap."],
+  TIGHT_STOP:["Tight stop","Stop under 0.4 ATR: inside normal noise, easy to get tagged."],
+  CHASED_ENTRY:["Chased entry","Filled more than 0.2 ATR from the signal close."],
+  STOP_TARGET_SAME_MINUTE:["Stop & target same minute","Both hit inside one minute; Arca books the stop (conservative)."],
+  WAS_PLUS_1R_THEN_LOST:["Was +1R, then lost","Trade reached at least +1R in its favour, then reversed to a loss: exit management problem."],
+  TIME_EXIT:["Time exit 15:55","Neither stop nor target by the close; flattened at 15:55."],
+  STOPPED_WITHIN_5MIN:["Stopped within 5 min","Loss within 5 minutes of entry: entry timing or stop placement problem."],
+  MISSED_2R_MOVE:["Lost, but 2R was there","Stopped out although price later moved 2R in the trade's direction that session: stop too tight or entry too early."]};
+const REASON={STOP:"Stop hit",TARGET_2R:"2R target hit",TARGET:"Target hit",TARGET_3R:"3R target hit",TARGET_STRUCTURAL:"Structural target hit",
+  TRAIL_STOP:"Trailing stop hit",FORCED_FLAT_1555:"Flat at 15:55",GAP_STOP:"Gapped through stop",EOD:"End of day",FLAT_1545:"Flat at 15:45"};
+
+const S=DATA.strategies, ALL=DATA.trades, SES=DATA.sessions;
+const TR=ALL.filter(t=>!t.signal_only), SIG=ALL.filter(t=>t.signal_only);
+const byS={};for(const t of TR)(byS[t.sid]??=[]).push(t);
+const sigS={};for(const t of SIG)(sigS[t.sid]??=[]).push(t);
+const state={sid:null,tradeIdx:0,filter:"all",flag:null,tf:null,full:false};
+
+// ---------- sidebar
+function famKey(s){return (s.group==="htf_v2"?"Higher-timeframe filtered (1h + 15m)":s.group==="orb_owner"?"Your ORB method":s.group==="gold"?"Gold (MGC)":s.family)}
+function nameKey(s){return s.group==="trade_first"?s.config+" · "+s.name:s.group==="htf_v2"?s.name:s.name}
+function avgR(sid){const a=(byS[sid]||[]).map(t=>t.r).filter(x=>x!=null);return a.length?a.reduce((p,c)=>p+c,0)/a.length:null}
+function renderList(){
+  const q=$("#q").value.toLowerCase(), groups={};
+  for(const s of S){if(q&&!(s.name+" "+s.market+" "+s.config+" "+famKey(s)).toLowerCase().includes(q))continue;
+    const f=famKey(s), n=nameKey(s);((groups[f]??={})[n]??=[]).push(s)}
+  let h="";for(const f of Object.keys(groups)){h+=`<div class="fam">${esc(f)}</div>`;
+    for(const n of Object.keys(groups[f])){const arr=groups[f][n];const on=arr.some(s=>s.id===state.sid);
+      h+=`<div class="strat${on?" on":""}"><div class="nm">${esc(n)}</div><div class="mk">`+
+        arr.map(s=>{const r=avgR(s.id),k=(byS[s.id]||[]).length;return `<span class="chip${s.id===state.sid?" on":""}" data-sid="${esc(s.id)}" title="${k} trades, avg ${fmt(r)}R">${esc(s.market)} <b class="${cls(r)}">${r==null?"·":fmt(r,2)}</b></span>`}).join("")+`</div></div>`}}
+  $("#list").innerHTML=h||'<div class="empty">No match</div>';
+  $("#list").querySelectorAll(".chip").forEach(c=>c.onclick=()=>select(c.dataset.sid));
+}
+$("#q").oninput=renderList;
+$("#theme").onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==="dark"?"light":r.dataset.theme==="light"?"dark":(matchMedia("(prefers-color-scheme: light)").matches?"dark":"light");if(state.sid)drawChart()};
+
+// ---------- strategy view
+function select(sid){state.sid=sid;state.tradeIdx=0;state.filter="all";state.flag=null;state.full=false;
+  const s=S.find(x=>x.id===sid);state.tf=s.tf||5;renderList();renderStrategy()}
+function trades(){let a=(byS[state.sid]||[]).slice().sort((x,y)=>x.entry_time<y.entry_time?-1:1);
+  if(state.filter==="win")a=a.filter(t=>t.r>0);if(state.filter==="loss")a=a.filter(t=>t.r<=0);
+  if(state.flag)a=a.filter(t=>(t.flags||[]).includes(state.flag));return a}
+function renderStrategy(){
+  const s=S.find(x=>x.id===state.sid), m=s.metrics||{}, all=byS[s.id]||[];
+  const wins=all.filter(t=>t.r>0).length, rs=all.map(t=>t.r).filter(x=>x!=null);
+  const aR=rs.length?rs.reduce((a,b)=>a+b,0)/rs.length:null;
+  const kp=[["Trades",all.length,""],["Win rate",all.length?fmt(100*wins/all.length,0)+"%":"—",""],["Avg net R",aR==null?"—":fmt(aR,3)+"R",cls(aR)],
+    ["Net P&L (base)",money(m.net),cls(m.net)],["Net P&L (3-tick stress)",money(m.stress_net),cls(m.stress_net)],["Profit factor",typeof m.pf==="number"?fmt(m.pf):m.pf??"—",""],
+    ["Max drawdown",m.max_dd==null?"—":money(-Math.abs(m.max_dd)),""],["Worst losing streak",m.streak??"—",""]];
+  const fun=s.funnel||{}, tot=Object.values(fun).reduce((a,b)=>a+b,0)||1, fk=Object.keys(fun).sort((a,b)=>fun[b]-fun[a]);
+  const funnel=fk.map(k=>`<div class="row"><div title="${esc(k)}">${esc(DISP[k]||k)}</div><div class="bar"><i style="width:${100*fun[k]/tot}%;background:${k==="FILLED"?"var(--win)":k.startsWith("NO_TRADE")||k.includes("CAP")||k.includes("MISMATCH")?"var(--warn)":"var(--faint)"}"></i></div><div>${fun[k]}</div></div>`).join("");
+  // diagnostics
+  const fc={};for(const t of all)for(const f of t.flags||[])(fc[f]??=[]).push(t);
+  const diag=Object.keys(fc).sort((a,b)=>fc[b].length-fc[a].length).map(f=>{const a=fc[f].map(t=>t.r).filter(x=>x!=null),r=a.length?a.reduce((p,c)=>p+c,0)/a.length:null;
+    return `<tr data-flag="${f}"><td><b>${esc(FLAG[f]?.[0]||f)}</b><div class="note">${esc(FLAG[f]?.[1]||"")}</div></td><td>${fc[f].length}</td><td>${fmt(100*fc[f].length/all.length,0)}%</td><td class="${cls(r)}">${fmt(r,2)}R</td></tr>`}).join("");
+  $("#main").innerHTML=`
+  <div class="card"><div class="title"><h2>${esc(s.name)}</h2><span class="badge">${esc(s.market)}</span><span class="badge">${esc(famKey(s))}</span><span class="badge">${esc(s.config)}</span><span class="badge">${s.tf||5}m signals</span></div>
+    <div class="kpis">${kp.map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="v ${k[2]}">${k[1]}</div></div>`).join("")}</div>
+    <div class="note" style="margin-top:8px">Source: ${esc(s.source)} · ${all.length<30?"<b class='wn'>Fewer than 30 trades: treat every number here as anecdotal.</b>":"Development data (2025 for futures), already used for research: not independent evidence."}</div></div>
+  <div class="grid2">
+    <div class="card"><h3>How Arca thinks: the rule, step by step</h3><ol class="pipe">${(s.steps||[]).map(x=>`<li>${esc(x)}</li>`).join("")}${(s.common||[]).map(x=>`<li class="c">${esc(x)}</li>`).join("")}</ol></div>
+    <div class="card"><h3>What happened to every signal</h3><div class="funnel">${funnel||'<div class="note">No decision log saved for this run.</div>'}</div>
+      <div class="note" style="margin-top:6px">Each signal Arca detected, and why it was taken or refused. Refusals show where the rules or the risk limits block trades.</div></div>
+  </div>
+  <div class="card"><h3>Where it goes wrong: automatic diagnostics</h3>${diag?`<div class="tbl" style="max-height:none"><table class="diag"><thead><tr><th>Pattern</th><th>Trades</th><th>Share</th><th>Avg R of those</th></tr></thead><tbody>${diag}</tbody></table></div><div class="note" style="margin-top:6px">Click a pattern to list only those trades below. A trade can show several patterns.</div>`:'<div class="note">No pattern flagged.</div>'}</div>
+  <div class="card"><h3>Equity in R, trade by trade</h3><svg id="eq" width="100%" height="120"></svg></div>
+  <div class="card"><div class="toolbar"><h3 style="margin:0">Trades</h3>
+     <select id="flt"><option value="all">All trades</option><option value="win">Winners</option><option value="loss">Losers</option></select>
+     <span id="flagchip"></span><span class="sp" style="flex:1"></span>
+     <button id="prev">◀ Prev</button><button id="next">Next ▶</button></div>
+     <div class="tbl"><table><thead><tr><th>#</th><th>Date</th><th>Side</th><th>Entry</th><th>Exit</th><th>Result</th><th>Net R</th><th>Net $</th><th>Patterns</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+  <div class="card"><div class="toolbar"><h3 style="margin:0" id="ctitle">Chart</h3><span style="flex:1"></span>
+     <button id="tf1">1m</button><button id="tf5">5m</button><button id="full">Full session</button></div>
+     <div class="chartbox"><svg id="chart" width="100%" height="460"></svg></div>
+     <div class="legend"><span style="--c:var(--orline)">Opening range 09:30-09:45</span><span style="--c:var(--prior)">Prior session high/low</span><span style="--c:var(--ema20)">EMA20 (5m)</span><span style="--c:var(--ema50)">EMA50 (5m)</span><span style="--c:var(--win)">Target</span><span style="--c:var(--loss)">Stop</span><span style="--c:var(--entry)">Entry</span><span style="--c:var(--warn)">Signals refused</span></div></div>
+  <div class="card"><h3>Arca's reasoning for this trade</h3><div class="narr" id="narr"></div></div>`;
+  $("#flt").onchange=e=>{state.filter=e.target.value;state.tradeIdx=0;renderTrades()};
+  $("#main").querySelectorAll("tr[data-flag]").forEach(r=>r.onclick=()=>{state.flag=r.dataset.flag;state.tradeIdx=0;renderTrades();$("#tb").scrollIntoView({block:"nearest",behavior:"smooth"})});
+  $("#prev").onclick=()=>{state.tradeIdx=Math.max(0,state.tradeIdx-1);renderTrades()};
+  $("#next").onclick=()=>{state.tradeIdx=Math.min(trades().length-1,state.tradeIdx+1);renderTrades()};
+  $("#tf1").onclick=()=>{state.tf=1;drawChart()};$("#tf5").onclick=()=>{state.tf=5;drawChart()};
+  $("#full").onclick=()=>{state.full=!state.full;drawChart()};
+  drawEquity(all);renderTrades();
+}
+function renderTrades(){
+  const a=trades();
+  $("#flagchip").innerHTML=state.flag?`<span class="flag" style="cursor:pointer">${esc(FLAG[state.flag]?.[0]||state.flag)} ✕</span>`:"";
+  if(state.flag)$("#flagchip span").onclick=()=>{state.flag=null;state.tradeIdx=0;renderTrades()};
+  $("#tb").innerHTML=a.map((t,i)=>`<tr class="${i===state.tradeIdx?"sel":""}" data-i="${i}"><td>${i+1}</td><td>${t.session}</td><td>${t.dir>0?"Long":"Short"}</td>
+    <td>${hm(t.entry_time)} @ ${fmt(t.entry,2)}</td><td>${hm(t.exit_time)} @ ${fmt(t.exit,2)}</td><td>${esc(REASON[t.reason]||t.reason)}</td>
+    <td class="${cls(t.r)}">${fmt(t.r,2)}</td><td class="${cls(t.net)}">${money(t.net)}</td><td>${(t.flags||[]).map(f=>`<span class="flag">${esc(FLAG[f]?.[0]||f)}</span>`).join("")}</td></tr>`).join("")||`<tr><td colspan="9" class="empty">No trades for this filter.</td></tr>`;
+  $("#tb").querySelectorAll("tr[data-i]").forEach(r=>r.onclick=()=>{state.tradeIdx=+r.dataset.i;renderTrades()});
+  const sel=$("#tb tr.sel");if(sel)sel.scrollIntoView({block:"nearest"});
+  drawChart();
+}
+const hm=s=>s?String(s).slice(11,16):"";
+const mins=hhmm=>{const [h,m]=hhmm.split(":").map(Number);return h*60+m-570};
+
+function drawEquity(all){
+  const svg=$("#eq"),W=svg.clientWidth||900,H=120,P=24;const a=all.slice().sort((x,y)=>x.entry_time<y.entry_time?-1:1);
+  let c=0;const pts=[0,...a.map(t=>c+=(t.r??0))];const lo=Math.min(0,...pts),hi=Math.max(0,...pts),sp=hi-lo||1;
+  const X=i=>P+i*(W-2*P)/Math.max(1,pts.length-1),Y=v=>H-P/2-(v-lo)*(H-P)/sp;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  svg.innerHTML=`<line x1="${P}" x2="${W-P}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)"/>
+   <polyline fill="none" stroke="${c>=0?"var(--win)":"var(--loss)"}" stroke-width="2" points="${pts.map((v,i)=>X(i)+","+Y(v)).join(" ")}"/>
+   <text x="${P}" y="12">cumulative R: ${fmt(c,2)} over ${a.length} trades</text>`;
+}
+
+// ---------- chart
+function drawChart(){
+  const a=trades(), t=a[state.tradeIdx], svg=$("#chart"), s=S.find(x=>x.id===state.sid);
+  if(!t){svg.innerHTML=`<text x="20" y="30">No trade selected.</text>`;$("#narr").innerHTML="";return}
+  const ses=(SES[t.market]||{})[t.session];
+  if(!ses){svg.innerHTML=`<text x="20" y="30">No bars saved for ${t.session}.</text>`;return}
+  const use1=state.tf===1&&ses.bars1, bars=use1?ses.bars1:ses.bars5, step=use1?1:5;
+  $("#tf1").disabled=!ses.bars1;
+  const sigEnd=mins(hm(t.signal_time)), entM=mins(hm(t.entry_time)), exM=mins(hm(t.exit_time));
+  const start=state.full?0:Math.max(0,Math.min(sigEnd-60,0)), end=state.full?390:Math.min(390,Math.max(exM+45,sigEnd+90,150));
+  const vis=bars.filter(b=>mins(b[0])>=start&&mins(b[0])<end);
+  const levels=[t.entry,t.stop,t.target,ses.or.high,ses.or.low].filter(x=>x!=null);
+  let lo=Math.min(...vis.map(b=>b[3]),...levels),hi=Math.max(...vis.map(b=>b[2]),...levels);
+  const pad=(hi-lo)*.06;lo-=pad;hi+=pad;
+  const W=svg.clientWidth||1100,H=460,L=8,R=70,T=14,B=26,cw=(W-L-R)/((end-start)/step);
+  const X=m=>L+(m-start)/step*cw, Y=p=>T+(hi-p)*(H-T-B)/(hi-lo);
+  const st=getComputedStyle(document.documentElement);
+  let g=`<rect x="0" y="0" width="${W}" height="${H}" fill="transparent"/>`;
+  // grid & time labels
+  for(let m=start;m<=end;m+=30){g+=`<line x1="${X(m)}" x2="${X(m)}" y1="${T}" y2="${H-B}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${X(m)+2}" y="${H-8}">${String(Math.floor((m+570)/60)).padStart(2,"0")}:${String((m+570)%60).padStart(2,"0")}</text>`}
+  const nt=5;for(let i=0;i<=nt;i++){const p=lo+(hi-lo)*i/nt;g+=`<text x="${W-R+6}" y="${Y(p)+4}">${fmt(p,2)}</text>`}
+  // opening range box
+  if(start<15)g+=`<rect x="${X(0)}" y="${Y(ses.or.high)}" width="${X(15)-X(0)}" height="${Math.max(1,Y(ses.or.low)-Y(ses.or.high))}" fill="var(--or)"/>`;
+  const hl=(p,c,label,dash)=>p==null||p<lo||p>hi?"":`<line x1="${L}" x2="${W-R}" y1="${Y(p)}" y2="${Y(p)}" stroke="${c}" stroke-width="1.2" ${dash?'stroke-dasharray="5 4"':""}/><text x="${L+4}" y="${Y(p)-3}" style="fill:${c}">${label} ${fmt(p,2)}</text>`;
+  g+=hl(ses.or.high,"var(--orline)","OR high",true)+hl(ses.or.low,"var(--orline)","OR low",true);
+  if(ses.prior){for(const [k,lab] of [["high","Prior high"],["low","Prior low"]]){const p=ses.prior[k];
+    if(p>=lo&&p<=hi)g+=hl(p,"var(--prior)",lab,true);else g+=`<text x="${W-R-150}" y="${p>hi?T+10:H-B-4}" style="fill:var(--prior)">${lab} ${fmt(p,2)} ${p>hi?"↑":"↓"} off chart</text>`}}
+  // EMAs (5m)
+  if(ses.ema20){const line=(arr,c)=>{const pts=ses.bars5.map((b,i)=>arr[i]==null||mins(b[0])<start||mins(b[0])>=end?null:`${X(mins(b[0])+5)},${Y(arr[i])}`).filter(Boolean);return pts.length?`<polyline fill="none" stroke="${c}" stroke-width="1.3" opacity=".9" points="${pts.join(" ")}"/>`:""};
+    g+=line(ses.ema20,"var(--ema20)")+line(ses.ema50,"var(--ema50)")}
+  // signal bar highlight
+  const sigStart=sigEnd-(s.tf||5);
+  g+=`<rect x="${X(sigStart)}" y="${T}" width="${Math.max(2,X(sigEnd)-X(sigStart))}" height="${H-T-B}" fill="var(--accent)" opacity=".10"/>`;
+  // candles
+  for(const b of vis){const m=mins(b[0]),x=X(m),w=Math.max(1,cw*.7),up=b[4]>=b[1],c=up?"var(--up)":"var(--down)";
+    g+=`<line x1="${x+cw*.35}" x2="${x+cw*.35}" y1="${Y(b[2])}" y2="${Y(b[3])}" stroke="${c}"/><rect x="${x+cw*.35-w/2}" y="${Y(Math.max(b[1],b[4]))}" width="${w}" height="${Math.max(1,Math.abs(Y(b[1])-Y(b[4])))}" fill="${c}" data-b='${JSON.stringify(b)}'/>`}
+  // trade levels between entry and exit
+  const x0=X(entM),x1=Math.max(X(exM+1),x0+6);
+  if(t.target!=null)g+=`<rect x="${x0}" y="${Y(Math.max(t.entry,t.target))}" width="${x1-x0}" height="${Math.abs(Y(t.entry)-Y(t.target))}" fill="var(--win)" opacity=".10"/>`;
+  if(t.stop!=null)g+=`<rect x="${x0}" y="${Y(Math.max(t.entry,t.stop))}" width="${x1-x0}" height="${Math.abs(Y(t.entry)-Y(t.stop))}" fill="var(--loss)" opacity=".10"/>`;
+  const seg=(p,c,lab)=>p==null?"":`<line x1="${x0}" x2="${x1}" y1="${Y(p)}" y2="${Y(p)}" stroke="${c}" stroke-width="2"/><text x="${x1+4}" y="${Y(p)+4}" style="fill:${c};font-weight:600">${lab}</text>`;
+  g+=seg(t.target,"var(--win)","target")+seg(t.stop,"var(--loss)","stop")+seg(t.entry,"var(--entry)","entry");
+  // other signals that session for this strategy
+  for(const sg of (sigS[state.sid]||[]).filter(x=>x.session===t.session)){const m=mins(hm(sg.signal_time));if(m<start||m>end)continue;
+    const taken=sg.disposition==="FILLED",y=Y(sg.signal_close??t.entry)+(sg.dir>0?16:-16);
+    g+=`<path d="M${X(m)-5},${y} l5,${sg.dir>0?-9:9} l5,${sg.dir>0?9:-9}z" fill="${taken?"var(--accent)":"none"}" stroke="${taken?"var(--accent)":"var(--warn)"}" stroke-width="1.5"><title>${esc(hm(sg.signal_time))} ${sg.dir>0?"long":"short"} signal: ${esc(DISP[sg.disposition]||sg.disposition)}</title></path>`}
+  // entry/exit markers & path
+  const won=(t.r??0)>0;
+  g+=`<line x1="${x0}" y1="${Y(t.entry)}" x2="${X(exM)}" y2="${Y(t.exit)}" stroke="${won?"var(--win)":"var(--loss)"}" stroke-width="2" stroke-dasharray="4 3"/>`;
+  g+=`<circle cx="${x0}" cy="${Y(t.entry)}" r="6" fill="var(--entry)" stroke="var(--bg)" stroke-width="2"><title>Entry ${hm(t.entry_time)} @ ${t.entry}</title></circle>`;
+  g+=`<rect x="${X(exM)-5}" y="${Y(t.exit)-5}" width="10" height="10" fill="${won?"var(--win)":"var(--loss)"}" stroke="var(--bg)" stroke-width="2"><title>Exit ${hm(t.exit_time)} @ ${t.exit} (${esc(REASON[t.reason]||t.reason)})</title></rect>`;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.innerHTML=g;
+  $("#ctitle").textContent=`${t.session} · ${t.market} ${ses.contract} · ${t.dir>0?"LONG":"SHORT"} · ${use1?"1-minute":"5-minute"} bars · trade ${state.tradeIdx+1} of ${a.length}`;
+  // tooltips for candles
+  const tip=$("#tip");svg.querySelectorAll("rect[data-b]").forEach(r=>{r.onmousemove=e=>{const b=JSON.parse(r.dataset.b);tip.style.display="block";tip.style.left=(e.pageX+12)+"px";tip.style.top=(e.pageY+12)+"px";tip.innerHTML=`<b>${b[0]}</b> O ${fmt(b[1])} H ${fmt(b[2])} L ${fmt(b[3])} C ${fmt(b[4])}`};r.onmouseleave=()=>tip.style.display="none"});
+  narrate(t,s,ses,bars,step);
+}
+
+// ---------- narration: Arca's reasoning
+function narrate(t,s,ses,bars,step){
+  const tick=TICK[t.market]||.25, d=t.dir, side=d>0?"long":"short", tf=s.tf||5;
+  const b5=ses.bars5, sigEnd=mins(hm(t.signal_time)), sb=b5.find(b=>mins(b[0])===sigEnd-5)||b5.find(b=>mins(b[0])<=sigEnd-5&&mins(b[0])+5>sigEnd-5);
+  const sb1=ses.bars1?ses.bars1.find(b=>mins(b[0])===sigEnd-1):null;
+  let sig=tf===1?sb1:sb;
+  if(tf===15){const g=b5.filter(b=>mins(b[0])>=sigEnd-15&&mins(b[0])<sigEnd);
+    if(g.length)sig=[g[0][0],g[0][1],Math.max(...g.map(b=>b[2])),Math.min(...g.map(b=>b[3])),g[g.length-1][4]]}
+  const ticks=x=>fmt(x/tick,0)+" ticks", risk=t.stop!=null?Math.abs(t.entry-t.stop):null;
+  const steps=[];
+  const ctx=[`Opening range ${fmt(ses.or.low)}–${fmt(ses.or.high)} (${ticks(ses.or.high-ses.or.low)} wide)`];
+  if(ses.prior)ctx.push(`prior session high ${fmt(ses.prior.high)} / low ${fmt(ses.prior.low)}`);
+  if(ses.ema20&&sb){const i=b5.indexOf(sb);if(ses.ema20[i]!=null)ctx.push(`5m EMA20 ${fmt(ses.ema20[i])}, EMA50 ${fmt(ses.ema50[i])} (${ses.ema20[i]>ses.ema50[i]?"up-trend order":"down-trend order"})`)}
+  steps.push(`<b>Context it was watching:</b> ${ctx.join("; ")}.`);
+  if(sig){let why="";const [hhmm,o,h,l,c]=sig;
+    if(s.family==="Opening range"||/\bOR15\b|\bORB\b/.test(s.name)){const lvl=d>0?ses.or.high:ses.or.low;why=`close ${fmt(c)} is ${ticks(d*(c-lvl))} ${d>0?"above OR high":"below OR low"} ${fmt(lvl)}; bar range ${fmt(l)}–${fmt(h)} ${l<=lvl&&lvl<=h?"<b>touched the level</b> (retest)":"did not touch the level"}`}
+    else if((s.family==="Sweep & reclaim"||/swing level sweep/i.test(s.name))&&ses.prior){const lvl=d>0?ses.prior.low:ses.prior.high;why=`${d>0?"low":"high"} ${fmt(d>0?l:h)} swept ${ticks(Math.abs((d>0?l:h)-lvl))} ${d>0?"below the prior low":"above the prior high"} ${fmt(lvl)}, then closed ${fmt(c)}, ${ticks(d*(c-lvl))} back ${d>0?"above":"below"} it`}
+    else if(/pullback/i.test(s.name)&&ses.ema20){const i=b5.indexOf(sb),e=ses.ema20[i];why=e==null?"":`${d>0?"low":"high"} ${fmt(d>0?l:h)} reached EMA20 ${fmt(e)} and closed ${fmt(c)}, ${ticks(d*(c-e))} back on the trend side; candle ${c>o?"green":"red"}`}
+    steps.push(`<b>Signal (${tf}m bar ${hhmm}–${hm(t.signal_time)}):</b> O ${fmt(o)} H ${fmt(h)} L ${fmt(l)} C ${fmt(c)}. ${why}.`)}
+  else steps.push(`<b>Signal</b> at ${hm(t.signal_time)} (bar not in the saved window).`);
+  const sess=(sigS[state.sid]||[]).filter(x=>x.session===t.session);
+  if(sess.length>1)steps.push(`<b>Other signals that day:</b> ${sess.map(x=>`${hm(x.signal_time)} ${x.dir>0?"long":"short"}: ${esc(DISP[x.disposition]||x.disposition)}${x.signal_time===t.signal_time?" (this trade)":""}`).join("; ")}.`);
+  if(risk!=null)steps.push(`<b>Order and risk:</b> ${side} ${t.qty??1} contract${(t.qty??1)>1?"s":""}, filled ${hm(t.entry_time)} at ${fmt(t.entry)}${t.signal_close!=null?` (${ticks(Math.abs(t.entry-t.signal_close))} from the signal close)`:""}. Stop ${fmt(t.stop)} = ${ticks(risk)} risk${t.atr?` (${fmt(risk/t.atr,2)} ATR)`:""}. ${t.target!=null?`Target ${fmt(t.target)} = ${fmt(Math.abs(t.target-t.entry)/risk,2)}R.`:"No fixed target (trailing/structural exit)."}${t.rr_planned?` Planned R:R ${fmt(t.rr_planned,2)}.`:""}`);
+  const path=(ses.bars1||[]).filter(b=>mins(b[0])>=mins(hm(t.entry_time))&&mins(b[0])<=mins(hm(t.exit_time)));
+  let best=t.mfe, worst=t.mae;
+  steps.push(`<b>While in the trade (${t.minutes??"?"} min):</b> ${best!=null?`best move +${fmt(best)} pts (${risk?fmt(best/risk,2)+"R":""}), worst −${fmt(worst)} pts${risk?" ("+fmt(worst/risk,2)+"R)":""}.`:"excursion not recorded for this family."}${t.avail!=null&&risk?` Over the rest of the session price offered up to ${fmt(t.avail/risk,2)}R in the trade's direction.`:""}`);
+  steps.push(`<b>Exit:</b> ${esc(REASON[t.reason]||t.reason)} at ${hm(t.exit_time)}, price ${fmt(t.exit)} → <span class="${cls(t.r)}"><b>${fmt(t.r,2)}R</b> (${money(t.net)})</span>.`);
+  if((t.flags||[]).length)steps.push(`<b>What looks wrong here:</b> ${(t.flags).map(f=>`<span class="flag">${esc(FLAG[f]?.[0]||f)}</span> ${esc(FLAG[f]?.[1]||"")}`).join(" ")}`);
+  $("#narr").innerHTML=`<ol>${steps.map(x=>`<li>${x}</li>`).join("")}</ol><div class="note">Narration is generated from the saved ledger and the session's bars. It describes what the frozen rule did; it is not a new run.</div>`;
+}
+window.addEventListener("resize",()=>{if(state.sid){drawEquity(byS[state.sid]||[]);drawChart()}});
+renderList();
+const first=S.find(s=>s.id==="TF-MNQ-C1")||S[0];if(first)select(first.id);
+})();
+</script>
+</body>
+</html>

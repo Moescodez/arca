@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Arca Command Portal</title>
+  <link rel="icon" href="/static/arca.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="gAccent" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#2a8fa3"/><stop offset="1" stop-color="#56d4ea"/></linearGradient>
+      <linearGradient id="gPass" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#1f8f60"/><stop offset="1" stop-color="#2fcf8a"/></linearGradient>
+    </defs>
+  </svg>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="/static/arca.svg" alt="" class="brand-mark">
+        <div>
+          <div class="brand-name">Arca</div>
+          <div class="brand-sub">Command Portal</div>
+        </div>
+      </div>
+      <nav class="nav" id="nav">
+        <a href="#/overview" data-view="overview"><span class="nav-key">1</span>Command Overview</a>
+        <a href="#/desk" data-view="desk"><span class="nav-key">2</span>5-Agent Desk</a>
+        <a href="#/sleeves" data-view="sleeves"><span class="nav-key">3</span>Sleeves &amp; Trackers</a>
+        <a href="#/research" data-view="research"><span class="nav-key">4</span>Research Ledger</a>
+        <a href="#/governance" data-view="governance"><span class="nav-key">5</span>Governance</a>
+      </nav>
+      <div class="sidebar-foot" id="sidebar-foot">
+        <div class="foot-row"><span class="dot dot-muted"></span><span>connecting…</span></div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow" id="view-eyebrow">Arca · read-only</div>
+          <h1 id="view-title">Command Overview</h1>
+          <div class="subtitle" id="view-sub">Read-only · every figure is read from repo files at request time</div>
+        </div>
+        <div class="topbar-actions">
+          <span class="chip" id="refreshed">—</span>
+          <button class="btn" id="refresh" title="Refresh (R)">Refresh</button>
+          <button class="btn btn-search" id="open-palette" title="Search (⌘K)"><span>Search</span><kbd>⌘K</kbd></button>
+        </div>
+      </header>
+      <section class="content" id="content" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <div id="drawer-title" class="drawer-title"></div>
+      <button class="btn btn-ghost" id="drawer-close" title="Close (Esc)">Close</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <div class="palette-backdrop" id="palette-backdrop" hidden>
+    <div class="palette" role="dialog" aria-label="Search">
+      <input id="palette-input" placeholder="Search strategies, dead ends, registry decisions, tickers…" autocomplete="off" spellcheck="false">
+      <ul id="palette-list"></ul>
+      <div class="palette-foot"><kbd>↑</kbd><kbd>↓</kbd> move <kbd>↵</kbd> open <kbd>esc</kbd> close</div>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"></div>
+  </div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

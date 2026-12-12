@@ -1,0 +1,7 @@
+Trade number,Type,Date and time,Signal,Price USD,Size (qty),Size (value),Net PnL USD,Return %,Commission USD,Favorable excursion USD,Favorable excursion %,Adverse excursion USD,Adverse excursion %,Cumulative PnL USD,Cumulative PnL %,Duration (bars)
+1,Exit long,2025-05-01 15:55,FLAT_1555,20010,1,20000,18.78,0.04,1.22,30,0.06,-10,-0.02,18.78,0.04,385
+1,Entry long,2025-05-01 09:31,L,20000,1,20000,18.78,0.04,1.22,30,0.06,-10,-0.02,18.78,0.04,385
+2,Exit long,2025-05-02 10:12,STOP,19860,1,19900,-281.22,-0.70,1.22,5,0.01,-280,-0.70,-262.44,-0.52,41
+2,Entry long,2025-05-02 09:31,L,20000,1,20000,-281.22,-0.70,1.22,5,0.01,-280,-0.70,-262.44,-0.52,41
+3,Exit long,2025-05-05 15:55,FLAT_1555,20100,1,20100,198.78,0.50,1.22,220,0.55,-20,-0.05,-63.66,-0.13,385
+3,Entry long,2025-05-05 09:31,L,20000,1,20000,198.78,0.50,1.22,220,0.55,-20,-0.05,-63.66,-0.13,385

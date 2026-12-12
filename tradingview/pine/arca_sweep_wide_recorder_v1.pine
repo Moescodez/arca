@@ -1,0 +1,269 @@
+//@version=6
+// ARCA SWEEP-WIDE recorder v1 (spec docs/research/sweep_wide/SPEC_v1.json; owner approved 2026-12-01).
+// Mirrors src/research/sweep_wide.py line for line. Chart: CME_MINI:NQ1! or ES1! (MNQ1! for the parity check), 5 min.
+// Signals, ATR, the 15m trend label, prior levels and roll detection are the C2-SWEEP-15M recorder's, unchanged.
+// Per side and session the first signal that fills is the trade (any trend). Two stops: sweep-bar extreme - 1 tick -
+// k x ATR(14), k = 0.5 and 1.0. Two exits each: 2R and hold to the 15:55 open. Trials r1..r4 = S05_2R, S05_CL, S10_2R,
+// S10_CL. Picks, outcomes and twins are computed from the stored session bars when the next session starts.
+//   entry comment  W|d8=|dir=|j=|htf=|st=|en=|sp5=|sp10=|rk5=|rk10=|best=|tn=|r1..r4=net R|t1..t4=twin mean net R|w1..w4=S,T,C
+// Modes: EVENTS (evidence) and CENSUS (monthly counts only: sweeps, trades, skips; no outcomes).
+// Protected windows (index family) emit nothing: 2022-11-01..2024-10-31 and from 2026-01-03.
+// Prices are read unadjusted whatever the chart's B-ADJ setting; a roll session (contract differs from the prior
+// session's) is detected from a change in the raw-minus-back-adjusted offset and has no signals.
+strategy("ARCA SWEEP-WIDE recorder v1", overlay=true, initial_capital=100000, currency=currency.USD, pyramiding=200,
+     default_qty_type=strategy.fixed, default_qty_value=1, commission_type=strategy.commission.cash_per_contract,
+     commission_value=0, slippage=0, calc_on_order_fills=false, calc_on_every_tick=false, process_orders_on_close=false,
+     margin_long=0, margin_short=0, close_entries_rule="ANY")
+
+mode      = input.string("CENSUS", "Mode", options=["EVENTS", "CENSUS"])
+fromD8    = input.int(20190102, "Emit from (yyyymmdd)")
+toD8      = input.int(20201231, "Emit to (yyyymmdd)")
+nTwins    = input.int(100, "Random twins per signal", minval=1, maxval=200)
+pView     = input.bool(false, "Parity view: compact comments (check only)")
+
+if timeframe.period != "5"
+    runtime.error("Use a 5-minute chart.")
+if syminfo.mintick != 0.25
+    runtime.error("Use NQ1!, ES1!, MNQ1! or MES1! (tick 0.25).")
+
+bool isES = syminfo.root == "ES" or syminfo.root == "MES"
+float TICK = 0.25
+float COST = isES ? 0.86 : 1.41
+string ET = "America/New_York"
+
+// ---------------------------------------------------------------- time
+int m = hour(time, ET) * 60 + minute(time, ET)
+int d8 = year(time, ET) * 10000 + month(time, ET) * 100 + dayofmonth(time, ET)
+int ym = year(time, ET) * 100 + month(time, ET)
+bool rth = m >= 570 and m <= 955
+fmt(float x) => na(x) ? "na" : str.tostring(x, "#.####")
+lcg(int s) => (s * 48271) % 2147483647          // Park-Miller: products < 2^53, exact in Pine and Python
+
+tickToward(float x, int d) =>
+    float q = x / TICK
+    (d > 0 ? math.floor(q + 1e-9) : math.ceil(q - 1e-9)) * TICK
+
+// ---------------------------------------------------------------- unadjusted prices and contract identity
+[rO, rH, rL, rC, rV] = request.security(ticker.modify(syminfo.tickerid, backadjustment = backadjustment.off), timeframe.period, [open, high, low, close, volume], lookahead = barmerge.lookahead_off)
+float aC = request.security(ticker.modify(syminfo.tickerid, backadjustment = backadjustment.on), timeframe.period, close, lookahead = barmerge.lookahead_off)
+var int rollId = 0
+var float lastOff = na
+float off = rC - aC
+if not na(lastOff) and not na(off) and math.abs(off - lastOff) > TICK / 2
+    rollId += 1
+lastOff := na(off) ? lastOff : off
+
+// ---------------------------------------------------------------- state
+var float prevClose = na
+var float atrV = na
+var array<float> trSeed = array.new<float>()
+// 15m trend label (continuous)
+var int qSess = na
+var int qIdx = na
+var int qN = 0
+var float e20 = na
+var float e50 = na
+var int n15 = 0
+var array<float> e50h = array.new<float>()
+var int htf = 0
+
+var int curSess = na
+var bool rollDay = false
+var int sessRoll = na
+var float priorHi = na
+var float priorLo = na
+var float curHi = na
+var float curLo = na
+var array<int> sM = array.new<int>()
+var array<float> sO = array.new<float>()
+var array<float> sH = array.new<float>()
+var array<float> sL = array.new<float>()
+var array<float> sA = array.new<float>()
+var array<int> gD = array.new<int>()
+var array<int> gJ = array.new<int>()
+var array<float> gA = array.new<float>()
+var array<int> gT = array.new<int>()
+var array<float> gC = array.new<float>()
+var array<float> gX = array.new<float>()
+var int nextId = 0
+var int ymPrev = na
+var int cSweep = 0
+var int cTrade = 0
+var int cSkip = 0
+
+// ---------------------------------------------------------------- one entry, both exits (stop first; flat at end)
+sim2(int e, int d, float entry, float stop, float risk, int endI) =>
+    float target = entry + d * 2 * risk
+    float p2 = na
+    string w2 = "C"
+    float pc = na
+    string wc = "C"
+    bool done = false
+    for j = e to endI - 1
+        if not done
+            bool hit = d > 0 ? array.get(sL, j) <= stop : array.get(sH, j) >= stop
+            if hit
+                float px = d > 0 ? math.min(stop, array.get(sO, j)) : math.max(stop, array.get(sO, j))
+                if na(p2)
+                    p2 := px
+                    w2 := "S"
+                pc := px
+                wc := "S"
+                done := true
+            else if na(p2) and (d > 0 ? array.get(sH, j) >= target + TICK : array.get(sL, j) <= target - TICK)
+                p2 := d > 0 ? math.max(target, array.get(sO, j)) : math.min(target, array.get(sO, j))
+                w2 := "T"
+    if na(p2)
+        p2 := array.get(sO, endI)
+    if na(pc)
+        pc := array.get(sO, endI)
+    [p2, w2, pc, wc]
+
+mark(string c) =>
+    strategy.entry("E" + str.tostring(nextId), strategy.long, qty=1, comment=c)
+
+// ---------------------------------------------------------------- marker trades close on the next bar
+if strategy.position_size != 0
+    strategy.close_all(comment="M_EXIT")
+
+// ---------------------------------------------------------------- regular-hours bar
+if rth
+    // ---- session change: finalise the previous session's signals, then reset
+    if na(curSess) or d8 != curSess
+        bool emitPrev = not na(curSess) and not ((curSess >= 20221101 and curSess <= 20241031) or curSess >= 20260103) and curSess >= fromD8 and curSess <= toD8
+        int n = array.size(sO)
+        if emitPrev and n > 0
+            int endI = n - 1
+            for k = 0 to n - 1
+                if array.get(sM, k) == 955
+                    endI := k
+            cSweep += array.size(gD)
+            for side in array.from(1, -1)
+                bool taken = false
+                for s = 0 to array.size(gD) - 1
+                    if array.size(gD) > 0 and not taken and array.get(gD, s) == side
+                        int d = side
+                        int j = array.get(gJ, s)
+                        float a = array.get(gA, s)
+                        int t = array.get(gT, s)
+                        int e = j + 1
+                        float limit = tickToward(array.get(gC, s) + d * 0.25 * a, d)
+                        float stop5 = tickToward(array.get(gX, s) - d * TICK - d * 0.5 * a, d)
+                        float stop10 = tickToward(array.get(gX, s) - d * TICK - d * 1.0 * a, d)
+                        string st = "OK"
+                        float entry = na
+                        if e >= endI
+                            st := "NO_ENTRY_BAR"
+                        else
+                            entry := array.get(sO, e)
+                            if d * (limit - entry) < -1e-9
+                                st := "GAP_SKIP"
+                            else if d * (entry - stop5) <= 1e-9
+                                st := "RISK_NONPOS"
+                        string head = "W|d8=" + str.tostring(curSess) + "|dir=" + str.tostring(d) + "|j=" + str.tostring(j) + "|htf=" + str.tostring(t) + "|st=" + st
+                        if st != "OK"
+                            cSkip += 1
+                            if mode == "EVENTS"
+                                mark(head + "|en=" + fmt(entry) + "|lm=" + fmt(limit))
+                                nextId += 1
+                        else
+                            taken := true
+                            cTrade += 1
+                            if mode == "EVENTS"
+                                float rk5 = d * (entry - stop5)
+                                float rk10 = d * (entry - stop10)
+                                [a2, aw2, ac, awc] = sim2(e, d, entry, stop5, rk5, endI)
+                                [b2, bw2, bc, bwc] = sim2(e, d, entry, stop10, rk10, endI)
+                                float r1 = (d * (a2 - entry) - COST) / rk5
+                                float r2 = (d * (ac - entry) - COST) / rk5
+                                float r3 = (d * (b2 - entry) - COST) / rk10
+                                float r4 = (d * (bc - entry) - COST) / rk10
+                                float best = math.max(0.0, d * (array.get(sO, endI) - entry))
+                                for k = e to endI - 1
+                                    best := math.max(best, d * ((d > 0 ? array.get(sH, k) : array.get(sL, k)) - entry))
+                                float mu5 = rk5 / a
+                                float mu10 = rk10 / a
+                                int seed = (curSess * 2 + (d > 0 ? 1 : 2)) % 2147483647
+                                int ps = endI - e
+                                array<float> tw = array.new<float>(4, 0.0)
+                                int tn = 0
+                                for q = 1 to nTwins
+                                    seed := lcg(seed)
+                                    int i = e + seed % ps
+                                    float o2 = array.get(sO, i)
+                                    float q5 = mu5 * array.get(sA, i - 1)
+                                    float q10 = mu10 * array.get(sA, i - 1)
+                                    if math.min(q5, q10) > 0
+                                        [c2, cw2, cc, cwc] = sim2(i, d, o2, o2 - d * q5, q5, endI)
+                                        [e2, ew2, ec, ewc] = sim2(i, d, o2, o2 - d * q10, q10, endI)
+                                        array.set(tw, 0, array.get(tw, 0) + (d * (c2 - o2) - COST) / q5)
+                                        array.set(tw, 1, array.get(tw, 1) + (d * (cc - o2) - COST) / q5)
+                                        array.set(tw, 2, array.get(tw, 2) + (d * (e2 - o2) - COST) / q10)
+                                        array.set(tw, 3, array.get(tw, 3) + (d * (ec - o2) - COST) / q10)
+                                        tn += 1
+                                string tail = head + "|en=" + fmt(entry) + "|sp5=" + fmt(stop5) + "|sp10=" + fmt(stop10) + "|rk5=" + fmt(rk5) + "|rk10=" + fmt(rk10) + "|best=" + fmt(best) + "|tn=" + str.tostring(tn)
+                                tail += "|r1=" + fmt(r1) + "|r2=" + fmt(r2) + "|r3=" + fmt(r3) + "|r4=" + fmt(r4)
+                                for k = 0 to 3
+                                    tail += "|t" + str.tostring(k + 1) + "=" + (tn > 0 ? fmt(array.get(tw, k) / tn) : "na")
+                                tail += "|w1=" + aw2 + "|w2=" + awc + "|w3=" + bw2 + "|w4=" + bwc
+                                mark(pView ? "P|" + str.tostring(curSess) + "|" + str.tostring(d) + "|" + str.tostring(j) + "|" + fmt(r1) + "|" + fmt(r2) + "|" + fmt(r3) + "|" + fmt(r4) + "|" + (tn > 0 ? fmt(array.get(tw, 0) / tn) : "na") : tail)
+                                nextId += 1
+        rollDay := not na(sessRoll) and rollId != sessRoll
+        sessRoll := rollId
+        if not na(curSess)
+            priorHi := curHi
+            priorLo := curLo
+        curSess := d8
+        curHi := na
+        curLo := na
+        array.clear(sM), array.clear(sO), array.clear(sH), array.clear(sL), array.clear(sA)
+        array.clear(gD), array.clear(gJ), array.clear(gA), array.clear(gT), array.clear(gC), array.clear(gX)
+
+    // ---- monthly census marker (counts only), after the finalised session's counts are in
+    if mode == "CENSUS" and not na(ymPrev) and ym != ymPrev
+        strategy.entry("C" + str.tostring(ymPrev), strategy.long, qty=1, comment="CENSUS|m=" + str.tostring(ymPrev) + "|sweeps=" + str.tostring(cSweep) + "|trades=" + str.tostring(cTrade) + "|skips=" + str.tostring(cSkip))
+        cSweep := 0
+        cTrade := 0
+        cSkip := 0
+    ymPrev := ym
+
+    // ---- ATR(14), Wilder, seeded with the mean of the first 14 true ranges
+    float tr = na(prevClose) ? rH - rL : math.max(rH - rL, math.abs(rH - prevClose), math.abs(rL - prevClose))
+    if na(atrV)
+        array.push(trSeed, tr)
+        if array.size(trSeed) == 14
+            atrV := array.avg(trSeed)
+    else
+        atrV := (atrV * 13 + tr) / 14
+    prevClose := rC
+    array.push(sM, m), array.push(sO, rO), array.push(sH, rH), array.push(sL, rL), array.push(sA, atrV)
+    int n = array.size(sO)
+    curHi := na(curHi) ? rH : math.max(curHi, rH)
+    curLo := na(curLo) ? rL : math.min(curLo, rL)
+    // ---- 15m trend label: a regular-hours 15m bar completes on its third 5m bar
+    int qi = int((m - 570) / 15)
+    if na(qSess) or qSess != d8 or qIdx != qi
+        qSess := d8
+        qIdx := qi
+        qN := 0
+    qN += 1
+    if (m - 570) % 15 == 10 and qN == 3
+        n15 += 1
+        e20 := na(e20) ? rC : rC * (2.0 / 21.0) + e20 * (1 - 2.0 / 21.0)
+        e50 := na(e50) ? rC : rC * (2.0 / 51.0) + e50 * (1 - 2.0 / 51.0)
+        array.push(e50h, e50)
+        if array.size(e50h) > 6
+            array.shift(e50h)
+        if n15 >= 55
+            float slope = e50 - array.get(e50h, 0)
+            htf := e20 > e50 and slope > 0 ? 1 : e20 < e50 and slope < 0 ? -1 : 0
+        else
+            htf := 0
+    // ---- sweep and reclaim of the prior session's high / low
+    int i = n - 1
+    if m >= 580 and m <= 685 and i >= 3 and not na(atrV) and atrV > 0 and not na(priorHi) and not rollDay
+        bool lg = rL <= priorLo - TICK + 1e-9 and rC >= priorLo + TICK - 1e-9
+        bool sh = rH >= priorHi + TICK - 1e-9 and rC <= priorHi - TICK + 1e-9
+        int d = lg and not sh ? 1 : sh and not lg ? -1 : 0
+        if d != 0
+            array.push(gD, d), array.push(gJ, i), array.push(gA, atrV), array.push(gT, htf), array.push(gC, rC), array.push(gX, d > 0 ? rL : rH)

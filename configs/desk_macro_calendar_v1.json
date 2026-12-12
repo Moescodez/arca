@@ -1,0 +1,35 @@
+{
+ "id": "DESK-MACRO-CALENDAR-v1",
+ "purpose": "Scheduled US macro prints for the day desk's Trade Day / No-Trade Day gate. Static: Finnhub's economic calendar is premium on this key (403, 2026-12-11).",
+ "compiled": "2026-12-11 from official schedules via web search; owner should confirm against the live pages, which can move (Fed dates are tentative until the preceding meeting; BLS dates moved after the 2025 funding lapse)",
+ "sources": {
+  "FOMC": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm (revised 2027 schedule, 2026-11-12); https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+  "CPI": "https://www.bls.gov/schedule/news_release/cpi.htm",
+  "NFP": "https://www.bls.gov/schedule/news_release/empSit.htm"
+ },
+ "rules": {
+  "FOMC": {"time_et": "14:00", "blocks_day_trades": true, "why": "statement and press conference land inside the session"},
+  "CPI": {"time_et": "08:30", "blocks_day_trades": false, "why": "printed before the open; the SPY gap check covers the reaction"},
+  "NFP": {"time_et": "08:30", "blocks_day_trades": false, "why": "printed before the open; the SPY gap check covers the reaction"}
+ },
+ "events": [
+  {"kind": "CPI", "date": "2027-01-13", "note": "December 2026 CPI"},
+  {"kind": "FOMC", "date": "2027-01-27"},
+  {"kind": "NFP", "date": "2027-02-05", "note": "January 2027 jobs"},
+  {"kind": "CPI", "date": "2027-02-11", "note": "January 2027 CPI"},
+  {"kind": "CPI", "date": "2027-03-10", "note": "February 2027 CPI"},
+  {"kind": "FOMC", "date": "2027-03-17"},
+  {"kind": "NFP", "date": "2027-04-02", "note": "March 2027 jobs"},
+  {"kind": "FOMC", "date": "2027-04-28"},
+  {"kind": "FOMC", "date": "2027-06-09"},
+  {"kind": "FOMC", "date": "2027-07-28"},
+  {"kind": "FOMC", "date": "2027-09-15"},
+  {"kind": "FOMC", "date": "2027-10-27", "note": "set aside for strategy discussion per the revised schedule"},
+  {"kind": "FOMC", "date": "2027-11-17"}
+ ],
+ "unverified_gaps": [
+  "NFP for December 2026 data (usually the first Friday: about 2027-01-08) and for February 2027 data",
+  "CPI from April 2027 onward",
+  "PCE, GDP, retail sales and other prints are not listed"
+ ]
+}
